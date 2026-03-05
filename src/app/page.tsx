@@ -1,3 +1,119 @@
+
+import { Navbar } from '@/components/layout/Navbar';
+import { HeroSlider } from '@/components/home/HeroSlider';
+import { PhotosphereSection } from '@/components/home/PhotosphereSection';
+import { ChatWidget } from '@/components/chat/ChatWidget';
+import { Button } from '@/components/ui/button';
+import { Utensils, Clock, MapPin, Phone, Instagram, Facebook, Twitter } from 'lucide-react';
+import Link from 'next/link';
+
 export default function Home() {
-  return <></>;
+  return (
+    <main className="min-h-screen">
+      <Navbar />
+      <HeroSlider />
+      
+      {/* Features Summary */}
+      <section className="py-20 bg-secondary/30 relative overflow-hidden">
+        <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-3 gap-12 relative z-10">
+          <div className="flex flex-col items-center text-center">
+            <div className="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mb-6 border border-primary/30">
+              <Utensils className="w-8 h-8 gold-text" />
+            </div>
+            <h3 className="font-headline text-2xl font-bold mb-4">Menu Premium</h3>
+            <p className="text-muted-foreground">Hidangan terbaik yang disiapkan dengan cinta oleh koki berpengalaman kami.</p>
+          </div>
+          <div className="flex flex-col items-center text-center">
+            <div className="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mb-6 border border-primary/30">
+              <Clock className="w-8 h-8 gold-text" />
+            </div>
+            <h3 className="font-headline text-2xl font-bold mb-4">Layanan Cepat</h3>
+            <p className="text-muted-foreground">Kenyamanan Anda adalah prioritas kami, buka setiap hari pukul 11:00 - 23:00.</p>
+          </div>
+          <div className="flex flex-col items-center text-center">
+            <div className="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mb-6 border border-primary/30">
+              <MapPin className="w-8 h-8 gold-text" />
+            </div>
+            <h3 className="font-headline text-2xl font-bold mb-4">Lokasi Strategis</h3>
+            <p className="text-muted-foreground">Terletak di pusat kota, mudah diakses dengan area parkir yang luas.</p>
+          </div>
+        </div>
+      </section>
+
+      <PhotosphereSection />
+
+      {/* Menu Highlight */}
+      <section id="menu" className="py-24 px-6 bg-background">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col md:flex-row items-end justify-between mb-16 gap-6">
+            <div>
+              <span className="gold-text font-bold tracking-widest uppercase text-sm">Kuliner Unggulan</span>
+              <h2 className="font-headline text-5xl font-bold mt-2">Menu Pilihan Kami</h2>
+            </div>
+            <Button variant="outline" className="border-accent text-accent hover:bg-accent hover:text-background">
+              Lihat Menu Lengkap
+            </Button>
+          </div>
+          
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            {[
+              { name: 'Nasi Goreng Ambara', price: 'Rp 85.000', desc: 'Resep rahasia keluarga dengan topping seafood premium.' },
+              { name: 'Wagyu Steak Gold', price: 'Rp 350.000', desc: 'Daging Wagyu A5 pilihan dipanggang dengan mentega emas.' },
+              { name: 'Pasta Truffle', price: 'Rp 145.000', desc: 'Pasta buatan tangan dengan aroma truffle hitam yang kuat.' }
+            ].map((item, i) => (
+              <div key={i} className="group p-8 rounded-2xl bg-secondary/50 border border-white/5 hover:border-accent/50 transition-all duration-300">
+                <div className="flex justify-between items-start mb-4">
+                  <h4 className="font-headline text-2xl font-bold">{item.name}</h4>
+                  <span className="gold-text font-bold">{item.price}</span>
+                </div>
+                <p className="text-muted-foreground font-light">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-secondary/20 pt-20 pb-10 border-t border-white/5">
+        <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-4 gap-12 mb-20">
+          <div className="col-span-1 md:col-span-2">
+            <div className="flex items-center gap-2 mb-6">
+              <Utensils className="w-6 h-6 gold-text" />
+              <span className="font-headline text-2xl font-bold gold-text">Ambara Resto</span>
+            </div>
+            <p className="text-muted-foreground max-w-sm mb-8 leading-relaxed">
+              Membangun kenangan indah melalui hidangan lezat dan suasana yang tak terlupakan sejak tahun 2024.
+            </p>
+            <div className="flex gap-4">
+              <Link href="#" className="p-3 bg-secondary rounded-full hover:bg-accent hover:text-background transition-colors"><Instagram className="w-5 h-5" /></Link>
+              <Link href="#" className="p-3 bg-secondary rounded-full hover:bg-accent hover:text-background transition-colors"><Facebook className="w-5 h-5" /></Link>
+              <Link href="#" className="p-3 bg-secondary rounded-full hover:bg-accent hover:text-background transition-colors"><Twitter className="w-5 h-5" /></Link>
+            </div>
+          </div>
+          <div>
+            <h4 className="font-bold mb-6 text-white uppercase text-sm tracking-widest">Informasi</h4>
+            <ul className="space-y-4 text-muted-foreground">
+              <li><Link href="#tentang" className="hover:text-accent">Tentang Kami</Link></li>
+              <li><Link href="#menu" className="hover:text-accent">Menu Kami</Link></li>
+              <li><Link href="/booking" className="hover:text-accent">Reservasi</Link></li>
+              <li><Link href="/staff/login" className="hover:text-accent">Login Staf</Link></li>
+            </ul>
+          </div>
+          <div>
+            <h4 className="font-bold mb-6 text-white uppercase text-sm tracking-widest">Kontak</h4>
+            <ul className="space-y-4 text-muted-foreground">
+              <li className="flex items-center gap-3"><Phone className="w-4 h-4 gold-text" /> +62 851 1721 8122</li>
+              <li className="flex items-center gap-3"><MapPin className="w-4 h-4 gold-text" /> Pusat Kota, Indonesia</li>
+              <li className="flex items-center gap-3"><Clock className="w-4 h-4 gold-text" /> 11:00 - 23:00 WIB</li>
+            </ul>
+          </div>
+        </div>
+        <div className="text-center text-muted-foreground text-sm border-t border-white/5 pt-10">
+          &copy; 2024 Ambara Resto. Hak Cipta Dilindungi.
+        </div>
+      </footer>
+
+      <ChatWidget />
+    </main>
+  );
 }
