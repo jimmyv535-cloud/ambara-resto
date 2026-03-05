@@ -125,11 +125,13 @@ export function PhotosphereSection() {
   }, []);
 
   return (
-    <section className="py-20 px-6 bg-white">
+    <section className="py-24 px-6 bg-white">
       <div className="max-w-7xl mx-auto text-center">
-        <h2 className="font-headline text-4xl md:text-5xl font-bold mb-6 text-primary">Rasakan Atmosfer Kami</h2>
-        <p className="text-muted-foreground text-lg mb-12 max-w-2xl mx-auto">
-          Ambara Resto dirancang untuk memberikan kenyamanan maksimal bagi setiap tamu kami dengan desain interior yang modern dan hangat.
+        <h2 className="font-headline text-4xl md:text-5xl font-bold mb-6 text-primary">Selamat Datang di Ambara Resto</h2>
+        <p className="text-muted-foreground text-lg mb-12 max-w-3xl mx-auto leading-relaxed">
+          Kami mengundang Anda untuk merasakan perpaduan harmoni rasa dan kenyamanan suasana. 
+          Ambara Resto hadir untuk menghadirkan pengalaman kuliner yang melampaui sekadar hidangan biasa, 
+          disajikan dengan penuh ketulusan di tengah interior yang modern dan hangat.
         </p>
         
         <div className="relative aspect-[21/9] w-full rounded-3xl overflow-hidden shadow-2xl group border border-border bg-muted">
@@ -138,7 +140,7 @@ export function PhotosphereSection() {
           {isLoading && (
             <div className="absolute inset-0 flex flex-col items-center justify-center bg-muted/80 backdrop-blur-sm z-20">
               <Loader2 className="w-10 h-10 text-primary animate-spin mb-4" />
-              <p className="text-sm font-medium text-muted-foreground">Memuat Tampilan 360°...</p>
+              <p className="text-sm font-medium text-muted-foreground">Memuat Tampilan Interaktif...</p>
             </div>
           )}
 
