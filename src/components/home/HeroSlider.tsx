@@ -6,7 +6,6 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const slides = [
   {
@@ -73,7 +72,7 @@ export function HeroSlider() {
                 </Button>
               </Link>
               <Link href="#menu">
-                <Button size="lg" variant="outline" className="h-14 px-10 text-lg rounded-full border-2 border-white text-white hover:bg-white hover:text-primary transition-all">
+                <Button size="lg" className="h-14 px-10 text-lg rounded-full bg-white text-[#1F1B1A] hover:bg-white/90 transition-all border-none shadow-lg">
                   Lihat Menu
                 </Button>
               </Link>
