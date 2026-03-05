@@ -10,17 +10,17 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const slides = [
   {
-    image: PlaceHolderImages.find(img => img.id === 'hero-1')?.imageUrl || null,
+    image: 'https://i.imgur.com/eHXLoN0.png',
     title: 'Kemewahan Dalam Setiap Sajian',
     description: 'Nikmati perpaduan rasa autentik dan internasional dalam suasana yang elegan.',
   },
   {
-    image: PlaceHolderImages.find(img => img.id === 'hero-2')?.imageUrl || null,
+    image: 'https://i.imgur.com/FrUykIY.png',
     title: 'Momen Istimewa Menanti Anda',
     description: 'Tempat sempurna untuk makan malam romantis maupun pertemuan keluarga hangat.',
   },
   {
-    image: PlaceHolderImages.find(img => img.id === 'hero-3')?.imageUrl || null,
+    image: 'https://i.imgur.com/5Nwce9w.png',
     title: 'Cita Rasa Tak Terlupakan',
     description: 'Bahan-bahan pilihan diolah oleh koki profesional untuk kepuasan kuliner Anda.',
   },
@@ -73,7 +73,7 @@ export function HeroSlider() {
                 </Button>
               </Link>
               <Link href="#menu">
-                <Button size="lg" variant="outline" className="h-14 px-10 text-lg rounded-full border-white text-white hover:bg-white hover:text-background">
+                <Button size="lg" variant="outline" className="h-14 px-10 text-lg rounded-full border-2 border-white text-white hover:bg-white hover:text-primary transition-all">
                   Lihat Menu
                 </Button>
               </Link>

@@ -29,7 +29,7 @@ export function Navbar() {
   return (
     <nav className={cn(
       "fixed top-0 left-0 right-0 z-50 transition-all duration-300 px-6 py-4",
-      isScrolled ? "bg-background/90 backdrop-blur-md shadow-lg py-3" : "bg-transparent"
+      isScrolled ? "bg-white/95 backdrop-blur-md shadow-lg py-3" : "bg-transparent"
     )}>
       <div className="max-w-7xl mx-auto flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2 group">
@@ -45,7 +45,10 @@ export function Navbar() {
             <Link 
               key={link.name} 
               href={link.href}
-              className="text-sm font-medium hover:text-accent transition-colors duration-200"
+              className={cn(
+                "text-sm font-medium hover:text-accent transition-colors duration-200",
+                isScrolled ? "text-foreground" : "text-white"
+              )}
             >
               {link.name}
             </Link>
@@ -55,14 +58,20 @@ export function Navbar() {
               <Button className="btn-accent rounded-full px-6">Reservasi Sekarang</Button>
             </Link>
             <Link href="/staff/login">
-              <Button variant="ghost" className="text-muted-foreground hover:text-foreground">Staf</Button>
+              <Button variant="ghost" className={cn(
+                "transition-colors",
+                isScrolled ? "text-muted-foreground hover:text-foreground" : "text-white/80 hover:text-white"
+              )}>Staf</Button>
             </Link>
           </div>
         </div>
 
         {/* Mobile Toggle */}
         <button 
-          className="md:hidden text-foreground p-2"
+          className={cn(
+            "md:hidden p-2 rounded-md",
+            isScrolled ? "text-foreground" : "text-white"
+          )}
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
         >
           {isMobileMenuOpen ? <X /> : <Menu />}
@@ -71,12 +80,12 @@ export function Navbar() {
 
       {/* Mobile Menu */}
       {isMobileMenuOpen && (
-        <div className="md:hidden absolute top-full left-0 right-0 bg-background border-t border-border p-6 flex flex-col gap-4 animate-in slide-in-from-top-4">
+        <div className="md:hidden absolute top-full left-0 right-0 bg-white border-t border-border p-6 flex flex-col gap-4 animate-in slide-in-from-top-4 shadow-xl text-foreground">
           {navLinks.map((link) => (
             <Link 
               key={link.name} 
               href={link.href}
-              className="text-lg font-medium"
+              className="text-lg font-medium hover:text-accent"
               onClick={() => setIsMobileMenuOpen(false)}
             >
               {link.name}
