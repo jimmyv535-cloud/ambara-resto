@@ -1,10 +1,11 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Menu, X, UtensilsCrossed } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export function Navbar() {
@@ -35,10 +36,15 @@ export function Navbar() {
       "fixed top-0 left-0 right-0 z-50 transition-all duration-300 px-6 py-4",
       shouldHaveBackground ? "bg-white shadow-md py-3" : "bg-transparent"
     )}>
-      <div className="max-w-7xl mx-auto flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2 group">
-          <div className="p-2 bg-primary rounded-lg group-hover:bg-accent transition-colors duration-300">
-            <UtensilsCrossed className="w-6 h-6 text-white group-hover:text-background" />
+      <div className="max-w-7xl auto flex items-center justify-between">
+        <Link href="/" className="flex items-center gap-3 group">
+          <div className="relative w-10 h-10 overflow-hidden rounded-lg">
+            <Image 
+              src="https://i.imgur.com/x6SPOOI.png" 
+              alt="Ambara Resto Logo" 
+              fill
+              className="object-contain"
+            />
           </div>
           <span className="font-headline text-2xl font-bold tracking-tight gold-text">Ambara Resto</span>
         </Link>

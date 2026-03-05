@@ -1,12 +1,12 @@
-
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { UtensilsCrossed, Lock, User, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Lock, User, Eye, EyeOff, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { signInWithEmailAndPassword } from 'firebase/auth';
@@ -50,9 +50,14 @@ export default function StaffLoginPage() {
     <main className="min-h-screen flex items-center justify-center p-6 bg-secondary/30">
       <div className="w-full max-w-md bg-card p-10 rounded-3xl border border-border shadow-xl">
         <div className="text-center mb-10">
-          <Link href="/" className="inline-flex items-center gap-2 mb-6 group">
-            <div className="p-3 bg-primary rounded-xl">
-              <UtensilsCrossed className="w-8 h-8 text-white" />
+          <Link href="/" className="inline-flex flex-col items-center gap-4 mb-6 group">
+            <div className="relative w-20 h-20 overflow-hidden rounded-2xl shadow-lg transition-transform group-hover:scale-105">
+              <Image 
+                src="https://i.imgur.com/x6SPOOI.png" 
+                alt="Ambara Resto Logo" 
+                fill
+                className="object-contain bg-white"
+              />
             </div>
             <span className="font-headline text-3xl font-bold text-primary">Ambara</span>
           </Link>
