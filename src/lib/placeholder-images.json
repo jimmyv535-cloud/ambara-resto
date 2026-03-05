@@ -1,3 +1,28 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-1",
+      "description": "Ambara Resto Interior 1",
+      "imageUrl": "https://picsum.photos/seed/ambara1/1920/1080",
+      "imageHint": "restaurant luxury"
+    },
+    {
+      "id": "hero-2",
+      "description": "Ambara Resto Interior 2",
+      "imageUrl": "https://picsum.photos/seed/ambara2/1920/1080",
+      "imageHint": "fine dining"
+    },
+    {
+      "id": "hero-3",
+      "description": "Ambara Resto Food",
+      "imageUrl": "https://picsum.photos/seed/ambara3/1920/1080",
+      "imageHint": "gourmet food"
+    },
+    {
+      "id": "photosphere",
+      "description": "Ambara Resto Atmosphere",
+      "imageUrl": "https://picsum.photos/seed/ambara4/1200/600",
+      "imageHint": "restaurant ambience"
+    }
+  ]
 }

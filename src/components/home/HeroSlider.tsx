@@ -10,17 +10,17 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const slides = [
   {
-    image: PlaceHolderImages.find(img => img.id === 'hero-1')?.imageUrl || '',
+    image: PlaceHolderImages.find(img => img.id === 'hero-1')?.imageUrl || null,
     title: 'Kemewahan Dalam Setiap Sajian',
     description: 'Nikmati perpaduan rasa autentik dan internasional dalam suasana yang elegan.',
   },
   {
-    image: PlaceHolderImages.find(img => img.id === 'hero-2')?.imageUrl || '',
+    image: PlaceHolderImages.find(img => img.id === 'hero-2')?.imageUrl || null,
     title: 'Momen Istimewa Menanti Anda',
     description: 'Tempat sempurna untuk makan malam romantis maupun pertemuan keluarga hangat.',
   },
   {
-    image: PlaceHolderImages.find(img => img.id === 'hero-3')?.imageUrl || '',
+    image: PlaceHolderImages.find(img => img.id === 'hero-3')?.imageUrl || null,
     title: 'Cita Rasa Tak Terlupakan',
     description: 'Bahan-bahan pilihan diolah oleh koki profesional untuk kepuasan kuliner Anda.',
   },
@@ -49,14 +49,16 @@ export function HeroSlider() {
           }`}
         >
           <div className="absolute inset-0 bg-black/50 z-10" />
-          <Image
-            src={slide.image}
-            alt={slide.title}
-            fill
-            className="object-cover"
-            priority={index === 0}
-            data-ai-hint="restaurant dining"
-          />
+          {slide.image && (
+            <Image
+              src={slide.image}
+              alt={slide.title}
+              fill
+              className="object-cover"
+              priority={index === 0}
+              data-ai-hint="restaurant dining"
+            />
+          )}
           <div className="absolute inset-0 z-20 flex flex-col items-center justify-center text-center px-4">
             <h1 className="font-headline text-5xl md:text-7xl font-bold mb-6 text-white max-w-4xl leading-tight">
               {slide.title}
