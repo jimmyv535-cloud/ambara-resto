@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -5,23 +6,44 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { UtensilsCrossed, Lock, User, Eye, EyeOff } from 'lucide-react';
+import { UtensilsCrossed, Lock, User, Eye, EyeOff, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
+import { signInWithEmailAndPassword } from 'firebase/auth';
+import { useAuth } from '@/firebase/provider';
 
 export default function StaffLoginPage() {
   const router = useRouter();
+  const auth = useAuth();
   const { toast } = useToast();
   const [showPassword, setShowPassword] = useState(false);
-  const [formData, setFormData] = useState({ username: '', password: '' });
+  const [isLoading, setIsLoading] = useState(false);
+  const [formData, setFormData] = useState({ email: '', password: '' });
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    toast({
-      title: "Login Berhasil",
-      description: "Selamat datang kembali, Staf Ambara.",
-    });
-    router.push('/staff/dashboard');
+    setIsLoading(true);
+
+    try {
+      await signInWithEmailAndPassword(auth, formData.email, formData.password);
+      toast({
+        title: "Login Berhasil",
+        description: "Selamat datang kembali, Staf Ambara.",
+      });
+      router.push('/staff/dashboard');
+    } catch (error: any) {
+      let message = "Terjadi kesalahan saat login.";
+      if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+        message = "Email atau kata sandi salah.";
+      }
+      toast({
+        variant: "destructive",
+        title: "Login Gagal",
+        description: message,
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -40,15 +62,16 @@ export default function StaffLoginPage() {
 
         <form onSubmit={handleLogin} className="space-y-6">
           <div className="space-y-2">
-            <Label htmlFor="username">Username / ID Pegawai</Label>
+            <Label htmlFor="email">Email Pegawai</Label>
             <div className="relative">
               <User className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
               <Input 
-                id="username"
+                id="email"
+                type="email"
                 className="pl-10" 
-                placeholder="staf_01"
-                value={formData.username}
-                onChange={(e) => setFormData({...formData, username: e.target.value})}
+                placeholder="admin.ambara@gmail.com"
+                value={formData.email}
+                onChange={(e) => setFormData({...formData, email: e.target.value})}
                 required
               />
             </div>
@@ -77,16 +100,8 @@ export default function StaffLoginPage() {
             </div>
           </div>
 
-          <div className="flex items-center justify-between text-sm">
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" className="rounded border-border" />
-              <span className="text-muted-foreground">Ingat saya</span>
-            </label>
-            <button type="button" className="text-primary hover:underline font-medium">Lupa sandi?</button>
-          </div>
-
-          <Button type="submit" className="w-full btn-accent h-12 text-lg">
-            Masuk Sekarang
+          <Button type="submit" className="w-full btn-accent h-12 text-lg" disabled={isLoading}>
+            {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Masuk Sekarang"}
           </Button>
         </form>
 

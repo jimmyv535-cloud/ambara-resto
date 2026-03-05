@@ -1,15 +1,19 @@
+
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Calendar } from '@/components/ui/calendar';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { UtensilsCrossed, Calendar as CalendarIcon, Clock, Users, Table as TableIcon, LayoutDashboard, LogOut, Search, Bell } from 'lucide-react';
+import { UtensilsCrossed, Calendar as CalendarIcon, Clock, Users, Table as TableIcon, LayoutDashboard, LogOut, Search, Bell, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
+import { useUser, useAuth } from '@/firebase';
+import { signOut } from 'firebase/auth';
 
 const mockBookings = [
   { id: 1, name: 'Budi Santoso', table: 'T2', guests: 2, time: '19:00', status: 'Confirmed' },
@@ -18,7 +22,29 @@ const mockBookings = [
 ];
 
 export default function StaffDashboard() {
+  const { user, isLoading } = useUser();
+  const auth = useAuth();
+  const router = useRouter();
   const [date, setDate] = useState<Date | undefined>(new Date());
+
+  useEffect(() => {
+    if (!isLoading && !user) {
+      router.push('/staff/login');
+    }
+  }, [user, isLoading, router]);
+
+  const handleLogout = async () => {
+    await signOut(auth);
+    router.push('/staff/login');
+  };
+
+  if (isLoading || !user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="w-10 h-10 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background flex">
@@ -44,12 +70,14 @@ export default function StaffDashboard() {
           </Link>
         </nav>
 
-        <Link href="/staff/login">
-          <Button variant="ghost" className="w-full justify-start text-muted-foreground hover:text-red-500">
-            <LogOut className="w-5 h-5 mr-3" />
-            Keluar
-          </Button>
-        </Link>
+        <Button 
+          variant="ghost" 
+          className="w-full justify-start text-muted-foreground hover:text-red-500"
+          onClick={handleLogout}
+        >
+          <LogOut className="w-5 h-5 mr-3" />
+          Keluar
+        </Button>
       </aside>
 
       {/* Main Content */}
@@ -57,7 +85,7 @@ export default function StaffDashboard() {
         <header className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-3xl font-bold text-foreground">Dashboard Reservasi</h1>
-            <p className="text-muted-foreground">Halo, Manager. Berikut adalah jadwal booking hari ini.</p>
+            <p className="text-muted-foreground">Halo, {user.email}. Berikut adalah jadwal booking hari ini.</p>
           </div>
           <div className="flex items-center gap-4">
             <div className="relative hidden sm:block">
@@ -72,7 +100,7 @@ export default function StaffDashboard() {
               <span className="absolute top-2 right-2 w-2 h-2 bg-accent rounded-full" />
             </Button>
             <div className="w-10 h-10 bg-primary text-white rounded-full border border-primary flex items-center justify-center font-bold">
-              M
+              {user.email?.charAt(0).toUpperCase()}
             </div>
           </div>
         </header>
@@ -155,11 +183,6 @@ export default function StaffDashboard() {
                   </div>
                 </div>
               ))}
-              {mockBookings.length === 0 && (
-                <div className="text-center py-20 bg-secondary rounded-2xl border border-dashed border-border text-muted-foreground">
-                  Belum ada reservasi untuk tanggal ini.
-                </div>
-              )}
             </div>
           </div>
         </div>
