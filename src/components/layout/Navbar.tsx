@@ -1,15 +1,17 @@
-
 'use client';
 
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Menu, X, UtensilsCrossed } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export function Navbar() {
+  const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const isHomePage = pathname === '/';
 
   useEffect(() => {
     const handleScroll = () => {
@@ -21,15 +23,17 @@ export function Navbar() {
 
   const navLinks = [
     { name: 'Beranda', href: '/' },
-    { name: 'Tentang Kami', href: '#tentang' },
-    { name: 'Menu', href: '#menu' },
-    { name: 'Lokasi', href: '#lokasi' },
+    { name: 'Tentang Kami', href: '/#tentang' },
+    { name: 'Menu', href: '/#menu' },
+    { name: 'Lokasi', href: '/#lokasi' },
   ];
+
+  const shouldHaveBackground = isScrolled || !isHomePage;
 
   return (
     <nav className={cn(
       "fixed top-0 left-0 right-0 z-50 transition-all duration-300 px-6 py-4",
-      isScrolled ? "bg-white/95 backdrop-blur-md shadow-lg py-3" : "bg-transparent"
+      shouldHaveBackground ? "bg-white shadow-md py-3" : "bg-transparent"
     )}>
       <div className="max-w-7xl mx-auto flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2 group">
@@ -47,7 +51,7 @@ export function Navbar() {
               href={link.href}
               className={cn(
                 "text-sm font-medium hover:text-accent transition-colors duration-200",
-                isScrolled ? "text-foreground" : "text-white"
+                shouldHaveBackground ? "text-foreground" : "text-white drop-shadow-md"
               )}
             >
               {link.name}
@@ -60,7 +64,7 @@ export function Navbar() {
             <Link href="/staff/login">
               <Button variant="ghost" className={cn(
                 "transition-colors",
-                isScrolled ? "text-muted-foreground hover:text-foreground" : "text-white/80 hover:text-white"
+                shouldHaveBackground ? "text-muted-foreground hover:text-foreground" : "text-white/90 hover:text-white drop-shadow-md"
               )}>Staf</Button>
             </Link>
           </div>
@@ -70,7 +74,7 @@ export function Navbar() {
         <button 
           className={cn(
             "md:hidden p-2 rounded-md",
-            isScrolled ? "text-foreground" : "text-white"
+            shouldHaveBackground ? "text-foreground" : "text-white"
           )}
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
         >

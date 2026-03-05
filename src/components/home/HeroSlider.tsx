@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -39,7 +38,7 @@ export function HeroSlider() {
   const prev = () => setCurrent((prev) => (prev - 1 + slides.length) % slides.length);
 
   return (
-    <section className="relative h-screen w-full overflow-hidden">
+    <section className="relative h-screen w-full overflow-hidden bg-muted">
       {slides.map((slide, index) => (
         <div
           key={index}
@@ -47,7 +46,7 @@ export function HeroSlider() {
             index === current ? 'opacity-100' : 'opacity-0'
           }`}
         >
-          <div className="absolute inset-0 bg-black/50 z-10" />
+          <div className="absolute inset-0 bg-black/40 z-10" />
           {slide.image && (
             <Image
               src={slide.image}
@@ -55,14 +54,13 @@ export function HeroSlider() {
               fill
               className="object-cover"
               priority={index === 0}
-              data-ai-hint="restaurant dining"
             />
           )}
           <div className="absolute inset-0 z-20 flex flex-col items-center justify-center text-center px-4">
-            <h1 className="font-headline text-5xl md:text-7xl font-bold mb-6 text-white max-w-4xl leading-tight">
+            <h1 className="font-headline text-5xl md:text-7xl font-bold mb-6 text-white max-w-4xl leading-tight drop-shadow-lg">
               {slide.title}
             </h1>
-            <p className="text-xl md:text-2xl text-white/90 mb-10 max-w-2xl font-light">
+            <p className="text-xl md:text-2xl text-white/95 mb-10 max-w-2xl font-light drop-shadow-md">
               {slide.description}
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
@@ -72,7 +70,10 @@ export function HeroSlider() {
                 </Button>
               </Link>
               <Link href="#menu">
-                <Button size="lg" className="h-14 px-10 text-lg rounded-full bg-white text-[#1F1B1A] hover:bg-white/90 transition-all border-none shadow-lg">
+                <Button 
+                  size="lg" 
+                  className="h-14 px-10 text-lg rounded-full bg-white text-primary hover:bg-white/90 transition-all border-none shadow-lg font-bold"
+                >
                   Lihat Menu
                 </Button>
               </Link>
