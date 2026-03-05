@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -18,8 +17,6 @@ export default function StaffLoginPage() {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    // In a real app, this would validate credentials. 
-    // For demo purposes, we redirect to dashboard.
     toast({
       title: "Login Berhasil",
       description: "Selamat datang kembali, Staf Ambara.",
@@ -28,14 +25,14 @@ export default function StaffLoginPage() {
   };
 
   return (
-    <main className="min-h-screen flex items-center justify-center p-6 bg-[#1F1B1A]">
-      <div className="w-full max-w-md bg-card p-10 rounded-3xl border border-white/5 shadow-2xl">
+    <main className="min-h-screen flex items-center justify-center p-6 bg-secondary/30">
+      <div className="w-full max-w-md bg-card p-10 rounded-3xl border border-border shadow-xl">
         <div className="text-center mb-10">
           <Link href="/" className="inline-flex items-center gap-2 mb-6 group">
             <div className="p-3 bg-primary rounded-xl">
               <UtensilsCrossed className="w-8 h-8 text-white" />
             </div>
-            <span className="font-headline text-3xl font-bold gold-text">Ambara</span>
+            <span className="font-headline text-3xl font-bold text-primary">Ambara</span>
           </Link>
           <h1 className="text-2xl font-bold">Akses Staf</h1>
           <p className="text-muted-foreground text-sm mt-2">Silakan masuk untuk mengelola reservasi.</p>
@@ -48,7 +45,7 @@ export default function StaffLoginPage() {
               <User className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
               <Input 
                 id="username"
-                className="pl-10 bg-secondary/50" 
+                className="pl-10" 
                 placeholder="staf_01"
                 value={formData.username}
                 onChange={(e) => setFormData({...formData, username: e.target.value})}
@@ -64,7 +61,7 @@ export default function StaffLoginPage() {
               <Input 
                 id="password"
                 type={showPassword ? "text" : "password"}
-                className="pl-10 pr-10 bg-secondary/50" 
+                className="pl-10 pr-10" 
                 placeholder="••••••••"
                 value={formData.password}
                 onChange={(e) => setFormData({...formData, password: e.target.value})}
@@ -73,7 +70,7 @@ export default function StaffLoginPage() {
               <button 
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-3 text-muted-foreground hover:text-white"
+                className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -82,10 +79,10 @@ export default function StaffLoginPage() {
 
           <div className="flex items-center justify-between text-sm">
             <label className="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" className="rounded border-border bg-secondary" />
+              <input type="checkbox" className="rounded border-border" />
               <span className="text-muted-foreground">Ingat saya</span>
             </label>
-            <button type="button" className="text-accent hover:underline">Lupa sandi?</button>
+            <button type="button" className="text-primary hover:underline font-medium">Lupa sandi?</button>
           </div>
 
           <Button type="submit" className="w-full btn-accent h-12 text-lg">
@@ -93,7 +90,7 @@ export default function StaffLoginPage() {
           </Button>
         </form>
 
-        <div className="mt-8 pt-8 border-t border-white/5 text-center">
+        <div className="mt-8 pt-8 border-t border-border text-center">
           <p className="text-xs text-muted-foreground">
             Akses terbatas hanya untuk Owner, Manager, Admin, dan Kasir Ambara Resto.
           </p>

@@ -1,29 +1,28 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 10 8% 11%;
-    --foreground: 0 0% 98%;
-    --card: 10 8% 13%;
-    --card-foreground: 0 0% 98%;
-    --popover: 10 8% 11%;
-    --popover-foreground: 0 0% 98%;
+    --background: 0 0% 100%;
+    --foreground: 10 8% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 10 8% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 10 8% 11%;
     --primary: 17 58% 33%;
     --primary-foreground: 0 0% 98%;
-    --secondary: 10 8% 20%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 10 8% 20%;
-    --muted-foreground: 0 0% 70%;
+    --secondary: 10 8% 96%;
+    --secondary-foreground: 10 8% 11%;
+    --muted: 10 8% 96%;
+    --muted-foreground: 10 8% 45%;
     --accent: 45 88% 58%;
     --accent-foreground: 10 8% 11%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 98%;
-    --border: 10 8% 25%;
-    --input: 10 8% 25%;
-    --ring: 45 88% 58%;
+    --border: 10 8% 88%;
+    --input: 10 8% 88%;
+    --ring: 17 58% 33%;
     --radius: 0.75rem;
   }
 }
@@ -41,11 +40,11 @@
 }
 
 .glass-panel {
-  @apply bg-background/80 backdrop-blur-md border border-white/10;
+  @apply bg-background/80 backdrop-blur-md border border-black/5;
 }
 
 .gold-text {
-  @apply text-[#F2C334];
+  @apply text-[#D4A017];
 }
 
 .btn-primary {

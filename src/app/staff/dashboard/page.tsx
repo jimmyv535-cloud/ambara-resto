@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -10,6 +9,7 @@ import { UtensilsCrossed, Calendar as CalendarIcon, Clock, Users, Table as Table
 import Link from 'next/link';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
+import { cn } from '@/lib/utils';
 
 const mockBookings = [
   { id: 1, name: 'Budi Santoso', table: 'T2', guests: 2, time: '19:00', status: 'Confirmed' },
@@ -21,16 +21,16 @@ export default function StaffDashboard() {
   const [date, setDate] = useState<Date | undefined>(new Date());
 
   return (
-    <div className="min-h-screen bg-[#1F1B1A] flex">
+    <div className="min-h-screen bg-background flex">
       {/* Sidebar */}
-      <aside className="w-64 border-r border-white/5 hidden md:flex flex-col p-6 space-y-8">
+      <aside className="w-64 border-r border-border hidden md:flex flex-col p-6 space-y-8 bg-secondary/30">
         <div className="flex items-center gap-2">
-          <UtensilsCrossed className="w-6 h-6 gold-text" />
-          <span className="font-headline text-xl font-bold text-white">Ambara Panel</span>
+          <UtensilsCrossed className="w-6 h-6 text-primary" />
+          <span className="font-headline text-xl font-bold text-foreground">Ambara Panel</span>
         </div>
 
         <nav className="flex-1 space-y-2">
-          <Link href="#" className="flex items-center gap-3 p-3 bg-primary text-white rounded-xl">
+          <Link href="#" className="flex items-center gap-3 p-3 bg-primary text-white rounded-xl shadow-md">
             <LayoutDashboard className="w-5 h-5" />
             <span>Dashboard</span>
           </Link>
@@ -45,7 +45,7 @@ export default function StaffDashboard() {
         </nav>
 
         <Link href="/staff/login">
-          <Button variant="ghost" className="w-full justify-start text-muted-foreground hover:text-red-400">
+          <Button variant="ghost" className="w-full justify-start text-muted-foreground hover:text-red-500">
             <LogOut className="w-5 h-5 mr-3" />
             Keluar
           </Button>
@@ -56,7 +56,7 @@ export default function StaffDashboard() {
       <main className="flex-1 p-8">
         <header className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-white">Dashboard Reservasi</h1>
+            <h1 className="text-3xl font-bold text-foreground">Dashboard Reservasi</h1>
             <p className="text-muted-foreground">Halo, Manager. Berikut adalah jadwal booking hari ini.</p>
           </div>
           <div className="flex items-center gap-4">
@@ -64,14 +64,14 @@ export default function StaffDashboard() {
               <Search className="absolute left-3 top-2.5 w-4 h-4 text-muted-foreground" />
               <input 
                 placeholder="Cari booking..." 
-                className="bg-secondary border-none rounded-full py-2 pl-10 pr-4 text-sm focus:ring-1 focus:ring-accent outline-none"
+                className="bg-secondary border border-border rounded-full py-2 pl-10 pr-4 text-sm focus:ring-1 focus:ring-accent outline-none"
               />
             </div>
             <Button size="icon" variant="ghost" className="relative">
               <Bell className="w-5 h-5" />
               <span className="absolute top-2 right-2 w-2 h-2 bg-accent rounded-full" />
             </Button>
-            <div className="w-10 h-10 bg-primary rounded-full border border-accent/20 flex items-center justify-center font-bold">
+            <div className="w-10 h-10 bg-primary text-white rounded-full border border-primary flex items-center justify-center font-bold">
               M
             </div>
           </div>
@@ -80,8 +80,8 @@ export default function StaffDashboard() {
         <div className="grid lg:grid-cols-3 gap-8">
           {/* Calendar Management */}
           <div className="lg:col-span-1 space-y-8">
-            <Card className="bg-card border-white/5 overflow-hidden">
-              <CardHeader className="bg-primary/10 border-b border-white/5">
+            <Card className="bg-card border-border overflow-hidden shadow-sm">
+              <CardHeader className="bg-secondary/50 border-b border-border">
                 <CardTitle className="text-lg">Kalender Booking</CardTitle>
                 <CardDescription>Pilih tanggal untuk melihat detail</CardDescription>
               </CardHeader>
@@ -90,25 +90,25 @@ export default function StaffDashboard() {
                   mode="single"
                   selected={date}
                   onSelect={setDate}
-                  className="rounded-md border border-white/5 bg-secondary/30"
+                  className="rounded-md border border-border bg-background"
                 />
               </CardContent>
             </Card>
 
-            <Card className="bg-card border-white/5">
+            <Card className="bg-card border-border shadow-sm">
               <CardHeader>
                 <CardTitle className="text-lg">Status Meja</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="flex justify-between items-center p-3 bg-secondary/50 rounded-lg">
+                <div className="flex justify-between items-center p-3 bg-secondary rounded-lg">
                   <span className="text-sm">Total Meja</span>
                   <span className="font-bold">12</span>
                 </div>
-                <div className="flex justify-between items-center p-3 bg-green-500/10 rounded-lg text-green-400">
+                <div className="flex justify-between items-center p-3 bg-green-50 rounded-lg text-green-700">
                   <span className="text-sm">Tersedia</span>
                   <span className="font-bold">8</span>
                 </div>
-                <div className="flex justify-between items-center p-3 bg-accent/10 rounded-lg text-accent">
+                <div className="flex justify-between items-center p-3 bg-accent/10 rounded-lg text-accent-foreground font-medium">
                   <span className="text-sm">Terisi / Booking</span>
                   <span className="font-bold">4</span>
                 </div>
@@ -127,10 +127,10 @@ export default function StaffDashboard() {
 
             <div className="space-y-4">
               {mockBookings.map((booking) => (
-                <div key={booking.id} className="group bg-card border border-white/5 hover:border-accent/30 rounded-2xl p-6 transition-all duration-300">
+                <div key={booking.id} className="group bg-card border border-border hover:border-accent shadow-sm rounded-2xl p-6 transition-all duration-300">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex gap-4 items-center">
-                      <div className="w-12 h-12 bg-secondary rounded-full flex items-center justify-center text-accent font-bold">
+                      <div className="w-12 h-12 bg-secondary rounded-full flex items-center justify-center text-primary font-bold">
                         {booking.table}
                       </div>
                       <div>
@@ -144,7 +144,7 @@ export default function StaffDashboard() {
                     <div className="flex items-center gap-3">
                       <Badge className={cn(
                         "rounded-full px-4 py-1",
-                        booking.status === 'Confirmed' ? "bg-green-500/20 text-green-400 border-green-500/30" : "bg-yellow-500/20 text-yellow-400 border-yellow-500/30"
+                        booking.status === 'Confirmed' ? "bg-green-100 text-green-700 border-green-200" : "bg-yellow-100 text-yellow-700 border-yellow-200"
                       )}>
                         {booking.status}
                       </Badge>
@@ -156,7 +156,7 @@ export default function StaffDashboard() {
                 </div>
               ))}
               {mockBookings.length === 0 && (
-                <div className="text-center py-20 bg-secondary/20 rounded-2xl border border-dashed border-white/10 text-muted-foreground">
+                <div className="text-center py-20 bg-secondary rounded-2xl border border-dashed border-border text-muted-foreground">
                   Belum ada reservasi untuk tanggal ini.
                 </div>
               )}
