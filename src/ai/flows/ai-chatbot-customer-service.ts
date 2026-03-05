@@ -35,7 +35,7 @@ const chatbotPrompt = ai.definePrompt({
 
 Informasi tentang Ambara Resto:
 - Nama: Ambara Resto
-- Konsep: Restoran modern dengan suasana elegan dan hangat, menawarkan pengalaman kuliner istimewa. Palet warna yang digunakan adalah merah-oranye gelap (#863F24) untuk kemewahan dan kehangatan, latar belakang abu-abu gelap dengan sentuhan rona merah-oranye (#1F1B1A) untuk kesan minimalis dan berkelas, serta aksen kuning keemasan cerah (#F2C334) untuk menonjolkan elemen penting.
+- Konsep: Restoran tradisional modern dengan suasana elegan dan hangat, menawarkan pengalaman kuliner istimewa. Palet warna yang digunakan adalah merah-oranye gelap (#863F24) untuk kemewahan dan kehangatan, latar belakang putih bersih untuk kesan minimalis dan berkelas, serta aksen kuning keemasan cerah (#F2C334) untuk menonjolkan elemen penting.
 - Jam Buka: Setiap hari, 11:00 - 23:00 WIB (Waktu Indonesia Barat).
 - Lokasi: Terletak strategis di pusat kota, mudah diakses oleh kendaraan pribadi maupun umum.
 - Menu: Kami menyajikan beragam hidangan pilihan, mulai dari hidangan lokal otentik hingga kreasi internasional. Untuk melihat detail menu lengkap, silakan kunjungi halaman menu di website kami.

@@ -1,11 +1,10 @@
-
 import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
   title: 'Ambara Resto - Pengalaman Kuliner Istimewa',
-  description: 'Restoran modern dengan suasana elegan dan hangat di pusat kota.',
+  description: 'Restoran tradisional modern dengan suasana elegan dan hangat di pusat kota.',
 };
 
 export default function RootLayout({

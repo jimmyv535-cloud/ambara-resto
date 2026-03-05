@@ -131,7 +131,7 @@ export function PhotosphereSection() {
         <p className="text-muted-foreground text-lg mb-12 max-w-3xl mx-auto leading-relaxed">
           Kami mengundang Anda untuk merasakan perpaduan harmoni rasa dan kenyamanan suasana. 
           Ambara Resto hadir untuk menghadirkan pengalaman kuliner yang melampaui sekadar hidangan biasa, 
-          disajikan dengan penuh ketulusan di tengah interior yang modern dan hangat.
+          disajikan dengan penuh ketulusan di tengah interior yang tradisional modern dan hangat.
         </p>
         
         <div className="relative aspect-[21/9] w-full rounded-3xl overflow-hidden shadow-2xl group border border-border bg-muted">
@@ -152,7 +152,7 @@ export function PhotosphereSection() {
           </div>
 
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent flex items-end justify-center pb-10 pointer-events-none">
-            <span className="text-white font-medium tracking-widest uppercase bg-primary/40 backdrop-blur-sm px-6 py-2 rounded-full border border-white/20">Elegansi & Kenyamanan 360°</span>
+            <span className="text-white font-medium tracking-widest uppercase bg-primary/40 backdrop-blur-sm px-6 py-2 rounded-full border border-white/20">Sentuhan Tradisional & Modern 360°</span>
           </div>
         </div>
       </div>
