@@ -1,46 +1,703 @@
-
 {
   "entities": {
-    "Booking": {
-      "title": "Booking",
-      "description": "Data reservasi meja pelanggan",
+    "Customer": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Customer",
       "type": "object",
+      "description": "Represents a public user who interacts with the Ambara Resto website, primarily for making reservations.",
       "properties": {
-        "name": { "type": "string", "description": "Nama pelanggan" },
-        "phone": { "type": "string", "description": "Nomor WhatsApp" },
-        "date": { "type": "string", "format": "date", "description": "Tanggal reservasi" },
-        "time": { "type": "string", "description": "Jam kedatangan" },
-        "guests": { "type": "number", "description": "Jumlah tamu" },
-        "tableIds": { "type": "array", "items": { "type": "string" }, "description": "ID meja yang digunakan" },
-        "status": { "type": "string", "enum": ["Pending", "Confirmed", "Cancelled"], "description": "Status reservasi" },
-        "createdAt": { "type": "string", "format": "date-time", "description": "Waktu pembuatan data" }
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Customer entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The full name of the customer."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the customer.",
+          "format": "email"
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "The phone number of the customer, used for WhatsApp confirmation and communication."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the customer record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the customer record was last updated.",
+          "format": "date-time"
+        }
       },
-      "required": ["name", "phone", "date", "time", "guests"]
+      "required": [
+        "id",
+        "name",
+        "phoneNumber",
+        "createdAt"
+      ]
+    },
+    "StaffUser": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "StaffUser",
+      "type": "object",
+      "description": "Represents a staff member of Ambara Resto with access to internal features.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the StaffUser entity."
+        },
+        "username": {
+          "type": "string",
+          "description": "The username used by the staff member for login (password is handled by an external auth system)."
+        },
+        "fullName": {
+          "type": "string",
+          "description": "The full name of the staff member."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the staff member.",
+          "format": "email"
+        },
+        "roleId": {
+          "type": "string",
+          "description": "Reference to the Role entity, defining the staff member's permissions. (Relationship: Role 1:N StaffUser)"
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Indicates if the staff account is currently active."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the staff user record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the staff user record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "username",
+        "fullName",
+        "roleId",
+        "isActive",
+        "createdAt"
+      ]
+    },
+    "Role": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Role",
+      "type": "object",
+      "description": "Defines a staff role with associated permissions within the Ambara Resto application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Role entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the role (e.g., 'Owner', 'Manager', 'Admin', 'Kasir')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of the role and its general responsibilities."
+        },
+        "permissions": {
+          "type": "array",
+          "description": "A list of permission keys or descriptions granted to this role.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the role record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the role record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "permissions",
+        "createdAt"
+      ]
     },
     "Table": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Table",
-      "description": "Data meja restoran",
       "type": "object",
+      "description": "Represents a physical dining table or seating area available for reservation at Ambara Resto.",
       "properties": {
-        "number": { "type": "string", "description": "Nomor/ID meja (misal T1, VIP1)" },
-        "capacity": { "type": "number", "description": "Kapasitas tempat duduk" },
-        "type": { "type": "string", "enum": ["Standard", "VIP"], "description": "Tipe meja" },
-        "isActive": { "type": "boolean", "description": "Status keaktifan meja" }
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Table entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "A user-friendly name or identifier for the table (e.g., 'Meja A1', 'Private Room')."
+        },
+        "capacity": {
+          "type": "number",
+          "description": "The maximum number of guests this table can accommodate."
+        },
+        "minCapacity": {
+          "type": "number",
+          "description": "The minimum recommended number of guests for this table."
+        },
+        "locationDescription": {
+          "type": "string",
+          "description": "A description of the table's location within the restaurant (e.g., 'Near window', 'Outdoor terrace', 'Smoking area')."
+        },
+        "visual3DModelId": {
+          "type": "string",
+          "description": "An identifier or reference to the 3D model asset used for the virtual tour and table selection."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Indicates if the table is currently active and available for booking."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the table record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the table record was last updated.",
+          "format": "date-time"
+        }
       },
-      "required": ["number", "capacity", "type"]
+      "required": [
+        "id",
+        "name",
+        "capacity",
+        "isActive",
+        "createdAt"
+      ]
+    },
+    "Reservation": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Reservation",
+      "type": "object",
+      "description": "Stores details about a customer's table booking at Ambara Resto.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Reservation entity."
+        },
+        "customerId": {
+          "type": "string",
+          "description": "Reference to the Customer who made the reservation. (Relationship: Customer 1:N Reservation)"
+        },
+        "tableId": {
+          "type": "string",
+          "description": "Reference to the Table that has been reserved. (Relationship: Table 1:N Reservation)"
+        },
+        "reservationDateTime": {
+          "type": "string",
+          "description": "The planned date and time for the reservation.",
+          "format": "date-time"
+        },
+        "durationMinutes": {
+          "type": "number",
+          "description": "The estimated duration of the reservation in minutes."
+        },
+        "numberOfGuests": {
+          "type": "number",
+          "description": "The total number of guests expected for this reservation."
+        },
+        "specialRequests": {
+          "type": "string",
+          "description": "Any special requests or notes from the customer regarding the reservation."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the reservation (e.g., 'Pending', 'Confirmed', 'Cancelled', 'Completed')."
+        },
+        "confirmedByStaffUserId": {
+          "type": "string",
+          "description": "Reference to the StaffUser who confirmed this reservation, if applicable. (Relationship: StaffUser 1:N Reservation)"
+        },
+        "confirmationWhatsAppSent": {
+          "type": "boolean",
+          "description": "Indicates if the WhatsApp confirmation message has been sent to the customer."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the reservation record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the reservation record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "customerId",
+        "tableId",
+        "reservationDateTime",
+        "numberOfGuests",
+        "status",
+        "createdAt"
+      ]
+    },
+    "MenuItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MenuItem",
+      "type": "object",
+      "description": "Represents a single item available on the Ambara Resto menu.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the MenuItem entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the menu item."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the menu item, including ingredients and taste profile."
+        },
+        "price": {
+          "type": "number",
+          "description": "The price of the menu item."
+        },
+        "categoryId": {
+          "type": "string",
+          "description": "Reference to the Category this menu item belongs to. (Relationship: Category 1:N MenuItem)"
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL of an image representing the menu item.",
+          "format": "uri"
+        },
+        "isAvailable": {
+          "type": "boolean",
+          "description": "Indicates if the menu item is currently available for order."
+        },
+        "dietaryInfo": {
+          "type": "array",
+          "description": "A list of dietary labels applicable to the item (e.g., 'Vegetarian', 'Gluten-Free', 'Spicy').",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the menu item record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the menu item record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "price",
+        "categoryId",
+        "isAvailable",
+        "createdAt"
+      ]
+    },
+    "Category": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Category",
+      "type": "object",
+      "description": "Organizes menu items into logical categories (e.g., 'Appetizers', 'Main Courses').",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Category entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the menu category (e.g., 'Appetizers', 'Drinks', 'Desserts')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A short description of what the category contains."
+        },
+        "displayOrder": {
+          "type": "number",
+          "description": "The order in which categories should be displayed on the menu."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the category record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the category record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "displayOrder",
+        "createdAt"
+      ]
+    },
+    "BannerImage": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "BannerImage",
+      "type": "object",
+      "description": "Stores information for images used in the auto-slider banner on the landing page.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the BannerImage entity."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL of the banner image.",
+          "format": "uri"
+        },
+        "title": {
+          "type": "string",
+          "description": "Optional title text to display over the banner image."
+        },
+        "description": {
+          "type": "string",
+          "description": "Optional descriptive text to accompany the banner image."
+        },
+        "linkUrl": {
+          "type": "string",
+          "description": "Optional URL that the banner should link to when clicked.",
+          "format": "uri"
+        },
+        "displayOrder": {
+          "type": "number",
+          "description": "The order in which this banner image should appear in the slider."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Indicates if the banner image is currently active and should be displayed."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the banner image record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the banner image record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "imageUrl",
+        "displayOrder",
+        "isActive",
+        "createdAt"
+      ]
+    },
+    "Promotion": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Promotion",
+      "type": "object",
+      "description": "Details about special offers or promotions running at Ambara Resto.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Promotion entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the promotion."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the promotion, including terms and conditions."
+        },
+        "startDate": {
+          "type": "string",
+          "description": "The date and time when the promotion becomes active.",
+          "format": "date-time"
+        },
+        "endDate": {
+          "type": "string",
+          "description": "The date and time when the promotion expires.",
+          "format": "date-time"
+        },
+        "discountPercentage": {
+          "type": "number",
+          "description": "The percentage discount offered, if applicable."
+        },
+        "promotionCode": {
+          "type": "string",
+          "description": "An optional code that customers need to use to redeem the promotion."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL of an image representing the promotion.",
+          "format": "uri"
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Indicates if the promotion is currently active and visible to customers."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the promotion record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the promotion record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "description",
+        "startDate",
+        "endDate",
+        "isActive",
+        "createdAt"
+      ]
     }
   },
   "auth": {
-    "providers": ["password"]
+    "providers": [
+      "password",
+      "anonymous"
+    ]
   },
   "firestore": {
-    "/bookings/{bookingId}": {
-      "schema": { "$ref": "#/backend/entities/Booking" },
-      "description": "Koleksi semua data reservasi. Admin dapat mengelola semua data."
-    },
-    "/tables/{tableId}": {
-      "schema": { "$ref": "#/backend/entities/Table" },
-      "description": "Koleksi data meja restoran. Admin dapat menambah dan menghapus meja."
-    }
+    "structure": [
+      {
+        "path": "/customers/{customerId}",
+        "definition": {
+          "entityName": "Customer",
+          "schema": {
+            "$ref": "#/backend/entities/Customer"
+          },
+          "description": "Stores individual customer profiles. Primarily readable by the customer themselves (matching `request.auth.uid`) and by authorized staff members. Includes denormalized 'id' matching path parameter for authorization independence.",
+          "params": [
+            {
+              "name": "customerId",
+              "description": "Unique identifier for the customer, mapping to their Firebase Authentication UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/staffUsers/{staffUserId}",
+        "definition": {
+          "entityName": "StaffUser",
+          "schema": {
+            "$ref": "#/backend/entities/StaffUser"
+          },
+          "description": "Stores profiles for Ambara Resto staff members. Staff can read their own profile, while higher-privileged staff (Owner, Admin) can manage other staff accounts. Includes denormalized 'id' matching path parameter for authorization independence. Staff roles for security rules are handled via dedicated `/roles_*` collections.",
+          "params": [
+            {
+              "name": "staffUserId",
+              "description": "Unique identifier for the staff member, mapping to their Firebase Authentication UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles/{roleId}",
+        "definition": {
+          "entityName": "Role",
+          "schema": {
+            "$ref": "#/backend/entities/Role"
+          },
+          "description": "Defines the abstract roles and their permissions. This collection is primarily for application logic and staff UI; security rules for staff access are enforced by checking dedicated role assignment collections (e.g., `/roles_owner/{uid}`). Only highly privileged staff (Owner, Admin) can manage these role definitions.",
+          "params": [
+            {
+              "name": "roleId",
+              "description": "Unique identifier for the role type (e.g., 'owner', 'manager')."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_owner/{ownerId}",
+        "definition": {
+          "entityName": "StaffUser",
+          "schema": {
+            "$ref": "#/backend/entities/StaffUser"
+          },
+          "description": "Dedicated collection for owners. The existence of a document here (where `ownerId` matches `request.auth.uid`) grants 'owner' privileges. This enables robust and independent authorization checks in security rules without `get()` operations. Documents can be empty or contain minimal data.",
+          "params": [
+            {
+              "name": "ownerId",
+              "description": "The UID of the staff member who is an owner."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_manager/{managerId}",
+        "definition": {
+          "entityName": "StaffUser",
+          "schema": {
+            "$ref": "#/backend/entities/StaffUser"
+          },
+          "description": "Dedicated collection for managers. The existence of a document here (where `managerId` matches `request.auth.uid`) grants 'manager' privileges. This enables robust and independent authorization checks in security rules without `get()` operations. Documents can be empty or contain minimal data.",
+          "params": [
+            {
+              "name": "managerId",
+              "description": "The UID of the staff member who is a manager."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{adminId}",
+        "definition": {
+          "entityName": "StaffUser",
+          "schema": {
+            "$ref": "#/backend/entities/StaffUser"
+          },
+          "description": "Dedicated collection for administrators. The existence of a document here (where `adminId` matches `request.auth.uid`) grants 'admin' privileges. This enables robust and independent authorization checks in security rules without `get()` operations. Documents can be empty or contain minimal data.",
+          "params": [
+            {
+              "name": "adminId",
+              "description": "The UID of the staff member who is an administrator."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_kasir/{kasirId}",
+        "definition": {
+          "entityName": "StaffUser",
+          "schema": {
+            "$ref": "#/backend/entities/StaffUser"
+          },
+          "description": "Dedicated collection for kasir (cashier) staff. The existence of a document here (where `kasirId` matches `request.auth.uid`) grants 'kasir' privileges. This enables robust and independent authorization checks in security rules without `get()` operations. Documents can be empty or contain minimal data.",
+          "params": [
+            {
+              "name": "kasirId",
+              "description": "The UID of the staff member who is a kasir."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/tables/{tableId}",
+        "definition": {
+          "entityName": "Table",
+          "schema": {
+            "$ref": "#/backend/entities/Table"
+          },
+          "description": "Contains details about each physical dining table. Public users can read tables where `isActive` is true. Authorized staff (Owner, Manager) can perform CRUD operations. Includes denormalized 'id' matching path parameter for authorization independence.",
+          "params": [
+            {
+              "name": "tableId",
+              "description": "Unique identifier for a specific dining table."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/reservations/{reservationId}",
+        "definition": {
+          "entityName": "Reservation",
+          "schema": {
+            "$ref": "#/backend/entities/Reservation"
+          },
+          "description": "Stores customer reservations. Customers can read/update (cancel) their own reservations (where `customerId` matches `request.auth.uid`). All authorized staff roles can read, create, update, and delete reservations. Includes denormalized 'customerId' for authorization independence.",
+          "params": [
+            {
+              "name": "reservationId",
+              "description": "Unique identifier for a specific reservation."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/menuItems/{menuItemId}",
+        "definition": {
+          "entityName": "MenuItem",
+          "schema": {
+            "$ref": "#/backend/entities/MenuItem"
+          },
+          "description": "Details about each menu item. Public users can read items where `isAvailable` is true. Authorized staff (Owner, Manager, Admin) can perform CRUD operations. Includes denormalized 'id' matching path parameter for authorization independence.",
+          "params": [
+            {
+              "name": "menuItemId",
+              "description": "Unique identifier for a specific menu item."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/categories/{categoryId}",
+        "definition": {
+          "entityName": "Category",
+          "schema": {
+            "$ref": "#/backend/entities/Category"
+          },
+          "description": "Organizes menu items into categories. Public users can read these. Authorized staff (Owner, Manager, Admin) can perform CRUD operations. Includes denormalized 'id' matching path parameter for authorization independence.",
+          "params": [
+            {
+              "name": "categoryId",
+              "description": "Unique identifier for a menu category."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/bannerImages/{bannerImageId}",
+        "definition": {
+          "entityName": "BannerImage",
+          "schema": {
+            "$ref": "#/backend/entities/BannerImage"
+          },
+          "description": "Stores information for banner images on the landing page. Public users can read images where `isActive` is true. Authorized staff (Owner, Manager, Admin) can perform CRUD operations. Includes denormalized 'id' matching path parameter for authorization independence.",
+          "params": [
+            {
+              "name": "bannerImageId",
+              "description": "Unique identifier for a specific banner image."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/promotions/{promotionId}",
+        "definition": {
+          "entityName": "Promotion",
+          "schema": {
+            "$ref": "#/backend/entities/Promotion"
+          },
+          "description": "Details about promotions and special offers. Public users can read active promotions (based on `isActive`, `startDate`, `endDate`). Authorized staff (Owner, Manager, Admin) can perform CRUD operations. Includes denormalized 'id' matching path parameter for authorization independence.",
+          "params": [
+            {
+              "name": "promotionId",
+              "description": "Unique identifier for a specific promotion."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure for Ambara Resto is designed with a strong emphasis on Authorization Independence, Structural Segregation, and DBAC (Database Access Control) using dedicated role collections. This approach ensures robust, debuggable, and scalable security rules while supporting the application's core features.\n\n**Authorization Independence (Strategy A) & QAPs (Rules are not Filters):**\n1.  **Denormalized Authorization Context:** For entities requiring ownership or membership-based access, the relevant `ownerId` (e.g., `customerId` in `reservations`) is stored directly within the document. This eliminates the need for `get()` calls in security rules to check ownership, allowing atomic operations and improving rule performance and debuggability.\n2.  **Dedicated Global Role Collections:** Instead of relying on a `roleId` field within the `staffUsers` collection and performing `get()` operations, we introduce dedicated collections for each staff role (e.g., `/roles_owner/{uid}`, `/roles_manager/{uid}`). A staff member's `request.auth.uid` exists as a document ID in these collections if they possess that role. This enables highly efficient and atomic `exists()` checks in security rules, making authorization independent of other document reads.\n3.  **QAP Compliance via Structural Segregation and Field Checks:** Public-facing collections (`/tables`, `/menuItems`, `/bannerImages`, `/promotions`, `/categories`) are structured such that security rules can directly enforce common list queries. For instance, `allow read: if resource.data.isActive == true;` for `bannerImages` means a client's `list` query will only return active banners, fulfilling the QAP principle that rules are not filters but rather security enforcers. Similarly, customers can only list *their own* reservations by checking `resource.data.customerId == request.auth.uid`, enforcing the filter on the server side.\n\n**Structural Segregation (Strategy B):**\n*   All documents within a given collection (`/tables`, `/menuItems`, `/reservations`) share a consistent security posture. For example, all documents in `/menuItems` can be read by the public (if `isAvailable: true`) and managed by authorized staff. This avoids complex conditional logic within rules based on document content, making rules simpler and clearer.\n*   Staff-specific data (`/staffUsers`) and public customer data (`/customers`) are kept in separate top-level collections, reflecting their distinct access patterns.\n\n**Access Modeling (Strategy C):**\n*   **Private Data:** Customer-owned data like reservations are implicitly path-based by linking to the `customerId`, enabling direct `request.auth.uid` comparison.\n*   **Global Roles (DBAC):** The dedicated role collections (`/roles_owner`, `/roles_manager`, etc.) implement Database Access Control by checking for the *existence* of a user's UID, adhering to the 'Existence over Content' principle for efficient role-based authorization.\n\n**Data Clarity and Predictability (Strategy D):**\n*   Consistent naming conventions are used for paths (e.g., `{customerId}`, `{staffUserId}`).\n*   Boolean flags like `isActive` and `isAvailable` explicitly model the state of entities for clear filtering.\n\nThis architecture directly addresses the user's implicit concern about errors when deleting tables by providing a clear, auditable, and efficient authorization mechanism based on staff roles, making rule debugging straightforward."
   }
 }
