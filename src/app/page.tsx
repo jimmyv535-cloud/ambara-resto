@@ -14,7 +14,7 @@ export default function Home() {
       <HeroSlider />
       
       {/* Features Summary */}
-      <section className="py-20 bg-secondary/30 relative overflow-hidden">
+      <section id="tentang" className="py-20 bg-secondary/30 relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-3 gap-12 relative z-10">
           <div className="flex flex-col items-center text-center">
             <div className="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mb-6 border border-primary/30">
@@ -69,6 +69,26 @@ export default function Home() {
                 <p className="text-muted-foreground font-light">{item.desc}</p>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Lokasi Section */}
+      <section id="lokasi" className="py-24 px-6 bg-secondary/10">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-16">
+            <span className="gold-text font-bold tracking-widest uppercase text-sm">Temukan Kami</span>
+            <h2 className="font-headline text-3xl md:text-5xl font-bold mt-2">Lokasi Restoran</h2>
+          </div>
+          <div className="rounded-3xl overflow-hidden shadow-2xl border border-border h-[400px] md:h-[500px] w-full bg-muted">
+            <iframe 
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3957.0858318152273!2d109.2341565!3d-7.3442583!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e6ff500079e763b%3A0x5918aa98f66a9569!2sAmbara%20Resto!5e0!3m2!1sid!2sid!4v1772768957652!5m2!1sid!2sid" 
+              className="w-full h-full"
+              style={{ border: 0 }} 
+              allowFullScreen 
+              loading="lazy" 
+              referrerPolicy="no-referrer-when-downgrade"
+            />
           </div>
         </div>
       </section>
