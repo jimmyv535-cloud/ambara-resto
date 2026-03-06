@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { 
   UtensilsCrossed, 
@@ -62,6 +62,14 @@ export default function TableManagementPage() {
   }, [db]);
 
   const { data: tables, isLoading: tablesLoading } = useCollection(tablesQuery);
+
+  // Client-side natural sorting for table numbers
+  const sortedTables = useMemo(() => {
+    if (!tables) return [];
+    return [...tables].sort((a, b) => 
+      a.number.localeCompare(b.number, undefined, { numeric: true, sensitivity: 'base' })
+    );
+  }, [tables]);
 
   const handleLogout = async () => {
     await signOut(auth);
@@ -242,8 +250,8 @@ export default function TableManagementPage() {
                   <Loader2 className="w-8 h-8 animate-spin text-primary" />
                   <p className="text-sm text-muted-foreground">Memuat daftar meja...</p>
                 </div>
-              ) : tables && tables.length > 0 ? (
-                tables.map((table: any) => (
+              ) : sortedTables && sortedTables.length > 0 ? (
+                sortedTables.map((table: any) => (
                   <Card key={table.id} className="group hover:border-accent transition-all relative border-border shadow-sm overflow-hidden">
                     <CardContent className="p-8 flex flex-col items-center justify-center min-h-[220px]">
                       {isAdmin && (
