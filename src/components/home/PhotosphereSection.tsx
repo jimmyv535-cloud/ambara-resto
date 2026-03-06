@@ -1,7 +1,7 @@
+
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import * as THREE from 'theme';
 import * as THREE_LIB from 'three';
 import { Loader2, Move } from 'lucide-react';
 
@@ -16,7 +16,6 @@ export function PhotosphereSection() {
     const width = containerRef.current.clientWidth;
     const height = containerRef.current.clientHeight;
 
-    // Scene setup
     const scene = new THREE_LIB.Scene();
     const camera = new THREE_LIB.PerspectiveCamera(75, width / height, 0.1, 1000);
     camera.position.set(0, 0, 0.1);
@@ -26,9 +25,7 @@ export function PhotosphereSection() {
     renderer.setPixelRatio(window.devicePixelRatio);
     containerRef.current.appendChild(renderer.domElement);
 
-    // Sphere setup
     const geometry = new THREE_LIB.SphereGeometry(500, 60, 40);
-    // Invert the sphere so we are inside
     geometry.scale(-1, 1, 1);
 
     const loader = new THREE_LIB.TextureLoader();
@@ -39,7 +36,6 @@ export function PhotosphereSection() {
       setIsLoading(false);
     });
 
-    // Interaction variables
     let isUserInteracting = false;
     let onPointerDownPointerX = 0;
     let onPointerDownPointerY = 0;
@@ -86,7 +82,7 @@ export function PhotosphereSection() {
       requestAnimationFrame(animate);
 
       if (!isUserInteracting) {
-        lon += 0.05; // Auto-rotation
+        lon += 0.05;
       }
 
       lat = Math.max(-85, Math.min(85, lat));
@@ -128,14 +124,12 @@ export function PhotosphereSection() {
   return (
     <section className="py-16 md:py-24 px-6 bg-white">
       <div className="max-w-7xl mx-auto text-center">
-        <h2 className="font-headline text-3xl md:text-5xl font-bold mb-4 md:text-primary">Selamat Datang di Ambara Resto</h2>
-        <p className="text-muted-foreground text-base md:text-lg mb-8 md:mb-12 max-w-3xl mx-auto leading-relaxed">
-          Kami mengundang Anda untuk merasakan perpaduan harmoni rasa dan kenyamanan suasana. 
-          Ambara Resto hadir untuk menghadirkan pengalaman kuliner yang melampaui sekadar hidangan biasa, 
-          disajikan dengan penuh ketulusan di tengah interior yang tradisional modern dan hangat.
+        <h2 className="font-headline text-3xl md:text-5xl font-bold mb-4 text-primary">Selamat Datang di Ambara Resto</h2>
+        <p className="text-muted-foreground text-sm md:text-lg mb-8 md:mb-12 max-w-3xl mx-auto leading-relaxed px-4">
+          Rasakan harmoni rasa dan kenyamanan suasana dalam tampilan interaktif kami.
         </p>
         
-        <div className="relative aspect-[4/5] sm:aspect-video md:aspect-[21/9] w-full rounded-3xl overflow-hidden shadow-2xl group border border-border bg-muted">
+        <div className="relative aspect-[3/4] sm:aspect-video md:aspect-[21/9] w-full rounded-3xl overflow-hidden shadow-2xl group border border-border bg-muted max-h-[70vh]">
           <div ref={containerRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
           
           {isLoading && (
@@ -145,9 +139,9 @@ export function PhotosphereSection() {
             </div>
           )}
 
-          <div className="absolute top-4 right-4 md:top-6 md:right-6 z-10">
-            <div className="flex items-center gap-2 bg-black/40 backdrop-blur-md text-white px-3 py-1.5 md:px-4 md:py-2 rounded-full border border-white/20">
-              <Move className="w-3 h-3 md:w-4 md:h-4 text-accent" />
+          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 md:top-6 md:right-6 md:left-auto md:translate-x-0">
+            <div className="flex items-center gap-2 bg-black/60 backdrop-blur-md text-white px-4 py-2 rounded-full border border-white/20 whitespace-nowrap">
+              <Move className="w-4 h-4 text-accent" />
               <span className="text-[10px] md:text-xs font-medium uppercase tracking-wider">Geser untuk Memutar</span>
             </div>
           </div>
