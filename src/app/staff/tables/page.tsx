@@ -24,6 +24,8 @@ import { signOut } from 'firebase/auth';
 import { collection, addDoc, deleteDoc, doc, query, orderBy } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 export default function TableManagementPage() {
   const { user, isLoading: authLoading } = useUser();
@@ -54,30 +56,46 @@ export default function TableManagementPage() {
     if (!isAdmin) return;
     
     setIsSubmitting(true);
-    try {
-      await addDoc(collection(db, 'tables'), {
-        ...newTable,
-        isActive: true
+    const tableData = {
+      ...newTable,
+      isActive: true
+    };
+
+    const tablesRef = collection(db, 'tables');
+    addDoc(tablesRef, tableData)
+      .then(() => {
+        setNewTable({ number: '', capacity: 2, type: 'Standard' });
+        toast({ title: "Berhasil", description: `Meja ${newTable.number} telah ditambahkan.` });
+      })
+      .catch(async (error) => {
+        const permissionError = new FirestorePermissionError({
+          path: 'tables',
+          operation: 'create',
+          requestResourceData: tableData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+      })
+      .finally(() => {
+        setIsSubmitting(false);
       });
-      setNewTable({ number: '', capacity: 2, type: 'Standard' });
-      toast({ title: "Berhasil", description: `Meja ${newTable.number} telah ditambahkan.` });
-    } catch (error) {
-      toast({ title: "Gagal", description: "Terjadi kesalahan saat menambah meja.", variant: "destructive" });
-    } finally {
-      setIsSubmitting(false);
-    }
   };
 
-  const handleDeleteTable = async (id: string) => {
+  const handleDeleteTable = (id: string, tableNumber: string) => {
     if (!isAdmin) return;
-    if (!confirm('Hapus meja ini?')) return;
+    if (!confirm(`Hapus meja ${tableNumber} dari sistem?`)) return;
 
-    try {
-      await deleteDoc(doc(db, 'tables', id));
-      toast({ title: "Dihapus", description: "Meja telah dihapus dari sistem." });
-    } catch (error) {
-      toast({ title: "Gagal", description: "Terjadi kesalahan.", variant: "destructive" });
-    }
+    const tableRef = doc(db, 'tables', id);
+    deleteDoc(tableRef)
+      .then(() => {
+        toast({ title: "Dihapus", description: `Meja ${tableNumber} telah dihapus.` });
+      })
+      .catch(async (error) => {
+        const permissionError = new FirestorePermissionError({
+          path: tableRef.path,
+          operation: 'delete',
+        });
+        errorEmitter.emit('permission-error', permissionError);
+      });
   };
 
   if (authLoading || !user) {
@@ -198,16 +216,17 @@ export default function TableManagementPage() {
                   <Card key={table.id} className="group hover:border-accent transition-all relative border-border shadow-sm">
                     <CardContent className="p-8 flex flex-col items-center justify-center min-h-[220px]">
                       {isAdmin && (
-                        <button 
-                          onClick={() => handleDeleteTable(table.id)}
-                          className="absolute top-3 right-3 p-2 text-muted-foreground hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
+                        <Button 
+                          variant="ghost" 
+                          size="icon"
+                          onClick={() => handleDeleteTable(table.id, table.number)}
+                          className="absolute top-3 right-3 text-muted-foreground hover:text-red-500 hover:bg-red-50 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
                         >
                           <Trash2 className="w-4 h-4" />
-                        </button>
+                        </Button>
                       )}
                       
                       <div className="relative flex flex-col items-center justify-center mb-6">
-                        {/* Decorative circle background */}
                         <div className="absolute w-16 h-16 bg-secondary/60 rounded-full -z-0" />
                         <div className="relative z-10 text-center">
                           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary/80 leading-none mb-1">MEJA</p>
