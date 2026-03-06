@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { 
   UtensilsCrossed, 
@@ -12,9 +12,11 @@ import {
   Loader2,
   CalendarDays,
   Pizza,
-  ArrowRight
+  ArrowRight,
+  ImageIcon
 } from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -45,7 +47,7 @@ export default function MenuManagementPage() {
   const router = useRouter();
   const { toast } = useToast();
   
-  const [newMenu, setNewMenu] = useState({ name: '', price: '', description: '' });
+  const [newMenu, setNewMenu] = useState({ name: '', imageUrl: '', description: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [menuToDelete, setMenuToDelete] = useState<{id: string, name: string} | null>(null);
 
@@ -79,16 +81,18 @@ export default function MenuManagementPage() {
     setIsSubmitting(true);
     const menuData = {
       name: newMenu.name,
-      price: newMenu.price,
+      imageUrl: newMenu.imageUrl || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=600&h=400&auto=format&fit=crop',
       description: newMenu.description,
       isAvailable: true,
+      price: 0, // Default price as it's removed from UI but might be required by schema
+      categoryId: 'general',
       createdAt: serverTimestamp()
     };
 
     const menuRef = collection(db, 'menuItems');
     addDoc(menuRef, menuData)
       .then(() => {
-        setNewMenu({ name: '', price: '', description: '' });
+        setNewMenu({ name: '', imageUrl: '', description: '' });
         toast({ title: "Berhasil", description: `${newMenu.name} telah ditambahkan ke menu.` });
       })
       .catch(async (error) => {
@@ -206,14 +210,19 @@ export default function MenuManagementPage() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="price">Harga (Teks)</Label>
-                      <Input 
-                        id="price"
-                        placeholder="Cth: Rp 85.000" 
-                        value={newMenu.price}
-                        onChange={(e) => setNewMenu({...newMenu, price: e.target.value})}
-                        required
-                      />
+                      <Label htmlFor="imageUrl">URL Foto Menu</Label>
+                      <div className="relative">
+                        <ImageIcon className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
+                        <Input 
+                          id="imageUrl"
+                          placeholder="https://images.unsplash.com/..." 
+                          className="pl-10"
+                          value={newMenu.imageUrl}
+                          onChange={(e) => setNewMenu({...newMenu, imageUrl: e.target.value})}
+                          required
+                        />
+                      </div>
+                      <p className="text-[10px] text-muted-foreground">Gunakan link gambar dari Unsplash atau Imgur.</p>
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="description">Deskripsi</Label>
@@ -250,24 +259,29 @@ export default function MenuManagementPage() {
                 </div>
               ) : menuItems && menuItems.length > 0 ? (
                 menuItems.map((item: any) => (
-                  <Card key={item.id} className="group hover:border-accent transition-all relative border-border shadow-sm overflow-hidden">
+                  <Card key={item.id} className="group hover:border-accent transition-all relative border-border shadow-sm overflow-hidden flex flex-col">
+                    <div className="relative h-48 w-full">
+                      <Image 
+                        src={item.imageUrl || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=600&h=400&auto=format&fit=crop'} 
+                        alt={item.name}
+                        fill
+                        className="object-cover"
+                      />
+                      {isAdmin && (
+                        <Button 
+                          variant="destructive" 
+                          size="icon"
+                          onClick={() => setMenuToDelete({id: item.id, name: item.name})}
+                          className="absolute top-2 right-2 rounded-full h-8 w-8 shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      )}
+                    </div>
                     <CardHeader className="pb-3">
-                      <div className="flex justify-between items-start">
-                        <CardTitle className="text-xl font-headline font-bold text-primary">{item.name}</CardTitle>
-                        {isAdmin && (
-                          <Button 
-                            variant="ghost" 
-                            size="icon"
-                            onClick={() => setMenuToDelete({id: item.id, name: item.name})}
-                            className="text-muted-foreground hover:text-red-500 hover:bg-red-50 rounded-full h-8 w-8"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
-                        )}
-                      </div>
-                      <p className="gold-text font-bold text-lg">{item.price}</p>
+                      <CardTitle className="text-xl font-headline font-bold text-primary">{item.name}</CardTitle>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="flex-1">
                       <p className="text-sm text-muted-foreground line-clamp-3 leading-relaxed">
                         {item.description}
                       </p>

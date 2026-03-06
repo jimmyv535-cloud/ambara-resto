@@ -7,6 +7,7 @@ import { ChatWidget } from '@/components/chat/ChatWidget';
 import { Button } from '@/components/ui/button';
 import { Utensils, Clock, MapPin, Phone, Instagram, Facebook, Twitter, RefreshCcw } from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { query, collection, orderBy, limit } from 'firebase/firestore';
 
@@ -72,12 +73,21 @@ export default function Home() {
               </div>
             ) : menuItems && menuItems.length > 0 ? (
               menuItems.map((item: any, i) => (
-                <div key={item.id} className="group p-8 rounded-2xl bg-secondary/50 border border-white/5 hover:border-accent/50 transition-all duration-300">
-                  <div className="flex justify-between items-start mb-4">
-                    <h4 className="font-headline text-2xl font-bold">{item.name}</h4>
-                    <span className="gold-text font-bold whitespace-nowrap ml-4">{item.price}</span>
+                <div key={item.id} className="group rounded-2xl bg-secondary/50 border border-white/5 hover:border-accent/50 transition-all duration-300 overflow-hidden flex flex-col shadow-sm">
+                  <div className="relative h-64 w-full">
+                    <Image 
+                      src={item.imageUrl || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=600&h=400&auto=format&fit=crop'} 
+                      alt={item.name}
+                      fill
+                      className="object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
                   </div>
-                  <p className="text-muted-foreground font-light leading-relaxed">{item.description}</p>
+                  <div className="p-8">
+                    <div className="flex justify-between items-start mb-4">
+                      <h4 className="font-headline text-2xl font-bold">{item.name}</h4>
+                    </div>
+                    <p className="text-muted-foreground font-light leading-relaxed">{item.description}</p>
+                  </div>
                 </div>
               ))
             ) : (
