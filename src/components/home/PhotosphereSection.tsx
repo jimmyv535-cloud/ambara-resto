@@ -125,16 +125,16 @@ export function PhotosphereSection() {
   }, []);
 
   return (
-    <section className="py-24 px-6 bg-white">
+    <section className="py-16 md:py-24 px-6 bg-white">
       <div className="max-w-7xl mx-auto text-center">
-        <h2 className="font-headline text-4xl md:text-5xl font-bold mb-6 text-primary">Selamat Datang di Ambara Resto</h2>
-        <p className="text-muted-foreground text-lg mb-12 max-w-3xl mx-auto leading-relaxed">
+        <h2 className="font-headline text-3xl md:text-5xl font-bold mb-4 md:text-primary">Selamat Datang di Ambara Resto</h2>
+        <p className="text-muted-foreground text-base md:text-lg mb-8 md:mb-12 max-w-3xl mx-auto leading-relaxed">
           Kami mengundang Anda untuk merasakan perpaduan harmoni rasa dan kenyamanan suasana. 
           Ambara Resto hadir untuk menghadirkan pengalaman kuliner yang melampaui sekadar hidangan biasa, 
           disajikan dengan penuh ketulusan di tengah interior yang tradisional modern dan hangat.
         </p>
         
-        <div className="relative aspect-[21/9] w-full rounded-3xl overflow-hidden shadow-2xl group border border-border bg-muted">
+        <div className="relative aspect-[4/5] sm:aspect-video md:aspect-[21/9] w-full rounded-3xl overflow-hidden shadow-2xl group border border-border bg-muted">
           <div ref={containerRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
           
           {isLoading && (
@@ -144,15 +144,17 @@ export function PhotosphereSection() {
             </div>
           )}
 
-          <div className="absolute top-6 right-6 z-10">
-            <div className="flex items-center gap-2 bg-black/40 backdrop-blur-md text-white px-4 py-2 rounded-full border border-white/20">
-              <Move className="w-4 h-4 text-accent" />
-              <span className="text-xs font-medium uppercase tracking-wider">Geser untuk Memutar</span>
+          <div className="absolute top-4 right-4 md:top-6 md:right-6 z-10">
+            <div className="flex items-center gap-2 bg-black/40 backdrop-blur-md text-white px-3 py-1.5 md:px-4 md:py-2 rounded-full border border-white/20">
+              <Move className="w-3 h-3 md:w-4 md:h-4 text-accent" />
+              <span className="text-[10px] md:text-xs font-medium uppercase tracking-wider">Geser untuk Memutar</span>
             </div>
           </div>
 
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent flex items-end justify-center pb-10 pointer-events-none">
-            <span className="text-white font-medium tracking-widest uppercase bg-primary/40 backdrop-blur-sm px-6 py-2 rounded-full border border-white/20">Sentuhan Tradisional & Modern 360°</span>
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent flex items-end justify-center pb-6 md:pb-10 pointer-events-none px-4">
+            <span className="text-white text-[10px] sm:text-xs md:text-sm font-medium tracking-widest uppercase bg-primary/40 backdrop-blur-sm px-4 py-2 md:px-6 md:py-2 rounded-full border border-white/20 text-center">
+              Sentuhan Tradisional & Modern 360°
+            </span>
           </div>
         </div>
       </div>
