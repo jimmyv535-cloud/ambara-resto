@@ -22,24 +22,24 @@ import Link from 'next/link';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
-import { useUser, useAuth, useFirestore, useCollection } from '@/firebase';
+import { useUser, useAuth, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { collection, query, orderBy, doc, updateDoc } from 'firebase/firestore';
 
 export default function StaffDashboard() {
-  const { user, isUserLoading: authLoading } = useUser();
+  const { user, isLoading: authLoading } = useUser();
   const auth = useAuth();
   const db = useFirestore();
   const router = useRouter();
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const [searchQuery, setSearchQuery] = useState('');
 
-  const bookingsQuery = useMemo(() => {
+  const bookingsQuery = useMemoFirebase(() => {
     if (!db) return null;
     return query(collection(db, 'bookings'), orderBy('createdAt', 'desc'));
   }, [db]);
 
-  const { data: allBookings, loading: dataLoading } = useCollection(bookingsQuery);
+  const { data: allBookings, isLoading: dataLoading } = useCollection(bookingsQuery);
 
   const filteredBookings = useMemo(() => {
     if (!allBookings) return [];

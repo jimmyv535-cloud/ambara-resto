@@ -18,7 +18,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useUser, useAuth, useFirestore, useCollection } from '@/firebase';
+import { useUser, useAuth, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { collection, addDoc, deleteDoc, doc, query, orderBy } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
@@ -27,7 +27,7 @@ import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 
 export default function TableManagementPage() {
-  const { user, isUserLoading: authLoading } = useUser();
+  const { user, isLoading: authLoading } = useUser();
   const auth = useAuth();
   const db = useFirestore();
   const router = useRouter();
@@ -44,12 +44,12 @@ export default function TableManagementPage() {
     }
   }, [user, authLoading, router]);
 
-  const tablesQuery = useMemo(() => {
+  const tablesQuery = useMemoFirebase(() => {
     if (!db) return null;
     return query(collection(db, 'tables'), orderBy('number', 'asc'));
   }, [db]);
 
-  const { data: tables, loading: tablesLoading } = useCollection(tablesQuery);
+  const { data: tables, isLoading: tablesLoading } = useCollection(tablesQuery);
 
   const handleLogout = async () => {
     await signOut(auth);
