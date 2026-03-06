@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { 
   UtensilsCrossed, 
@@ -13,8 +13,9 @@ import {
   CalendarDays,
   Pizza,
   ArrowRight,
-  ImageIcon,
-  Eye
+  Upload,
+  Eye,
+  X
 } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -33,9 +34,10 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { useUser, useAuth, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useUser, useAuth, useFirestore, useStorage, useCollection, useMemoFirebase } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { collection, addDoc, deleteDoc, doc, query, orderBy, serverTimestamp } from 'firebase/firestore';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { errorEmitter } from '@/firebase/error-emitter';
@@ -45,12 +47,16 @@ export default function MenuManagementPage() {
   const { user, isLoading: authLoading } = useUser();
   const auth = useAuth();
   const db = useFirestore();
+  const storage = useStorage();
   const router = useRouter();
   const { toast } = useToast();
   
-  const [newMenu, setNewMenu] = useState({ name: '', imageUrl: '', description: '' });
+  const [newMenu, setNewMenu] = useState({ name: '', description: '' });
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [menuToDelete, setMenuToDelete] = useState<{id: string, name: string} | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const isAdmin = user?.email?.toLowerCase() === 'admin.ambara@gmail.com';
 
@@ -72,41 +78,69 @@ export default function MenuManagementPage() {
     router.push('/staff/login');
   };
 
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setSelectedFile(file);
+      const url = URL.createObjectURL(file);
+      setPreviewUrl(url);
+    }
+  };
+
+  const clearFileSelection = () => {
+    setSelectedFile(null);
+    setPreviewUrl(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
   const handleAddMenu = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isAdmin) {
       toast({ variant: "destructive", title: "Akses Ditolak", description: "Hanya Admin yang dapat mengelola menu." });
       return;
     }
+
+    if (!selectedFile) {
+      toast({ variant: "destructive", title: "Foto Wajib", description: "Silakan pilih foto menu terlebih dahulu." });
+      return;
+    }
     
     setIsSubmitting(true);
-    const menuData = {
-      name: newMenu.name,
-      imageUrl: newMenu.imageUrl || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=600&h=400&auto=format&fit=crop',
-      description: newMenu.description,
-      isAvailable: true,
-      price: 0, 
-      categoryId: 'general',
-      createdAt: serverTimestamp()
-    };
 
-    const menuRef = collection(db, 'menuItems');
-    addDoc(menuRef, menuData)
-      .then(() => {
-        setNewMenu({ name: '', imageUrl: '', description: '' });
-        toast({ title: "Berhasil", description: `${newMenu.name} telah ditambahkan ke menu.` });
-      })
-      .catch(async (error) => {
-        const permissionError = new FirestorePermissionError({
-          path: 'menuItems',
-          operation: 'create',
-          requestResourceData: menuData,
-        });
-        errorEmitter.emit('permission-error', permissionError);
-      })
-      .finally(() => {
-        setIsSubmitting(false);
+    try {
+      // 1. Upload ke Firebase Storage
+      const storageRef = ref(storage, `menu-images/${Date.now()}-${selectedFile.name}`);
+      const uploadResult = await uploadBytes(storageRef, selectedFile);
+      const downloadUrl = await getDownloadURL(uploadResult.ref);
+
+      // 2. Simpan ke Firestore
+      const menuData = {
+        name: newMenu.name,
+        imageUrl: downloadUrl,
+        description: newMenu.description,
+        isAvailable: true,
+        price: 0, 
+        categoryId: 'general',
+        createdAt: serverTimestamp()
+      };
+
+      const menuRef = collection(db, 'menuItems');
+      await addDoc(menuRef, menuData);
+
+      setNewMenu({ name: '', description: '' });
+      clearFileSelection();
+      toast({ title: "Berhasil", description: `${newMenu.name} telah ditambahkan ke menu.` });
+
+    } catch (error: any) {
+      console.error("Upload error:", error);
+      toast({ 
+        variant: "destructive", 
+        title: "Gagal Mengunggah", 
+        description: "Pastikan Anda login sebagai Admin dan ukuran file tidak terlalu besar." 
       });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const confirmDelete = async () => {
@@ -196,7 +230,7 @@ export default function MenuManagementPage() {
                   <CardTitle className="text-lg flex items-center gap-2">
                     <Plus className="w-5 h-5 text-primary" /> Tambah Menu Baru
                   </CardTitle>
-                  <CardDescription>Menu tanpa harga ini akan langsung tayang.</CardDescription>
+                  <CardDescription>Unggah foto asli masakan Anda.</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <form onSubmit={handleAddMenu} className="space-y-4">
@@ -210,26 +244,46 @@ export default function MenuManagementPage() {
                         required
                       />
                     </div>
+                    
                     <div className="space-y-2">
-                      <Label htmlFor="imageUrl">URL Foto Menu</Label>
-                      <div className="relative">
-                        <ImageIcon className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
-                        <Input 
-                          id="imageUrl"
-                          placeholder="https://images.unsplash.com/..." 
-                          className="pl-10"
-                          value={newMenu.imageUrl}
-                          onChange={(e) => setNewMenu({...newMenu, imageUrl: e.target.value})}
-                          required
-                        />
-                      </div>
-                      {newMenu.imageUrl && (
-                        <div className="relative h-32 w-full mt-2 rounded-lg overflow-hidden border border-border">
-                          <Image src={newMenu.imageUrl} alt="Preview" fill className="object-cover" unoptimized />
+                      <Label>Foto Menu</Label>
+                      {!previewUrl ? (
+                        <div 
+                          onClick={() => fileInputRef.current?.click()}
+                          className="border-2 border-dashed border-border rounded-xl p-8 flex flex-col items-center justify-center gap-3 cursor-pointer hover:bg-secondary/30 transition-all"
+                        >
+                          <div className="w-12 h-12 bg-secondary rounded-full flex items-center justify-center">
+                            <Upload className="w-6 h-6 text-primary" />
+                          </div>
+                          <p className="text-xs text-muted-foreground font-medium">Klik untuk pilih foto</p>
+                        </div>
+                      ) : (
+                        <div className="relative group rounded-xl overflow-hidden border border-border h-48 w-full bg-muted">
+                          <Image 
+                            src={previewUrl} 
+                            alt="Preview" 
+                            fill 
+                            className="object-cover" 
+                            unoptimized 
+                          />
+                          <button 
+                            type="button"
+                            onClick={clearFileSelection}
+                            className="absolute top-2 right-2 bg-red-500 text-white p-1.5 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
+                          >
+                            <X className="w-4 h-4" />
+                          </button>
                         </div>
                       )}
-                      <p className="text-[10px] text-muted-foreground">Tip: Masukkan URL gambar dari hosting publik.</p>
+                      <input 
+                        type="file" 
+                        ref={fileInputRef}
+                        className="hidden" 
+                        accept="image/*"
+                        onChange={handleFileChange}
+                      />
                     </div>
+
                     <div className="space-y-2">
                       <Label htmlFor="description">Deskripsi</Label>
                       <Textarea 
@@ -242,7 +296,12 @@ export default function MenuManagementPage() {
                       />
                     </div>
                     <Button type="submit" className="w-full btn-accent" disabled={isSubmitting}>
-                      {isSubmitting ? "Memproses..." : "Terbitkan Menu"}
+                      {isSubmitting ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                          Mengunggah...
+                        </>
+                      ) : "Terbitkan Menu"}
                     </Button>
                   </form>
                 </CardContent>
