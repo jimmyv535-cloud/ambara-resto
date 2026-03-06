@@ -192,7 +192,7 @@ Jumlah Orang: ${formData.guests} orang`;
                             <SelectItem value={time} className="py-2.5 cursor-pointer">
                               {time} WIB
                             </SelectItem>
-                            {idx < timeOptions.length - 1 && <SelectSeparator className="opacity-40" />}
+                            {idx < timeOptions.length - 1 && <SelectSeparator className="opacity-100" />}
                           </React.Fragment>
                         ))}
                       </SelectContent>
@@ -218,7 +218,7 @@ Jumlah Orang: ${formData.guests} orang`;
                           <SelectItem value={num.toString()} className="py-2.5 cursor-pointer">
                             {num} Orang
                           </SelectItem>
-                          {idx < guestOptions.length - 1 && <SelectSeparator className="opacity-40" />}
+                          {idx < guestOptions.length - 1 && <SelectSeparator className="opacity-100" />}
                         </React.Fragment>
                       ))}
                     </SelectContent>
