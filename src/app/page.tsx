@@ -35,7 +35,7 @@ export default function Home() {
               <MapPin className="w-8 h-8 gold-text" />
             </div>
             <h3 className="font-headline text-2xl font-bold mb-4">Lokasi Strategis</h3>
-            <p className="text-muted-foreground">Terletak di pusat kota, mudah diakses dengan area parkir yang luas.</p>
+            <p className="text-muted-foreground">Terletak di kawasan asri Baturaden, mudah diakses dengan area parkir luas.</p>
           </div>
         </div>
       </section>
@@ -123,7 +123,10 @@ export default function Home() {
             <h4 className="font-bold mb-6 text-white uppercase text-sm tracking-widest">Kontak</h4>
             <ul className="space-y-4 text-muted-foreground">
               <li className="flex items-center gap-3"><Phone className="w-4 h-4 gold-text" /> +62 851 1721 8122</li>
-              <li className="flex items-center gap-3"><MapPin className="w-4 h-4 gold-text" /> Pusat Kota, Indonesia</li>
+              <li className="flex items-start gap-3">
+                <MapPin className="w-4 h-4 gold-text mt-1 shrink-0" /> 
+                <span>Dusun I, Karangtengah, Kec. Baturaden, Kabupaten Banyumas, Jawa Tengah 53151</span>
+              </li>
               <li className="flex items-center gap-3"><Clock className="w-4 h-4 gold-text" /> 11:00 - 23:00 WIB</li>
             </ul>
           </div>
