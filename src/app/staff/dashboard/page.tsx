@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -35,8 +36,6 @@ import {
   DialogFooter,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
 import { useToast } from '@/hooks/use-toast';
 
 export default function StaffDashboard() {
@@ -104,7 +103,8 @@ export default function StaffDashboard() {
 
   const openAssignDialog = (booking: any) => {
     setAssigningBooking(booking);
-    setSelectedTables(booking.tableIds || (booking.tableId ? [booking.tableId] : []));
+    // Inisialisasi dengan meja yang sudah ada jika ada
+    setSelectedTables(booking.tableIds || (booking.tableId && booking.tableId !== 'General' ? [booking.tableId] : []));
   };
 
   const saveTableAssignment = async () => {
@@ -113,7 +113,6 @@ export default function StaffDashboard() {
     const bookingRef = doc(db, 'bookings', assigningBooking.id);
     updateDoc(bookingRef, { 
       tableIds: selectedTables,
-      // Keep tableId for backward compatibility (pick the first one)
       tableId: selectedTables.length > 0 ? selectedTables[0] : 'General'
     });
 
@@ -136,10 +135,7 @@ export default function StaffDashboard() {
   if (authLoading || !user) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-secondary/20">
-        <div className="text-center space-y-4">
-          <Loader2 className="w-10 h-10 animate-spin text-primary mx-auto" />
-          <p className="text-muted-foreground animate-pulse">Memverifikasi Sesi...</p>
-        </div>
+        <Loader2 className="w-10 h-10 animate-spin text-primary" />
       </div>
     );
   }
@@ -147,8 +143,8 @@ export default function StaffDashboard() {
   return (
     <div className="min-h-screen bg-background flex">
       {/* Sidebar */}
-      <aside className="w-64 border-r border-border hidden md:flex flex-col p-6 space-y-8 bg-secondary/10">
-        <div className="flex items-center gap-3">
+      <aside className="w-64 border-r border-border hidden md:flex flex-col p-6 bg-secondary/10">
+        <div className="flex items-center gap-3 mb-10">
           <div className="bg-primary p-2 rounded-xl">
             <UtensilsCrossed className="w-6 h-6 text-white" />
           </div>
@@ -167,11 +163,7 @@ export default function StaffDashboard() {
         </nav>
 
         <div className="pt-6 border-t border-border">
-          <Button 
-            variant="ghost" 
-            className="w-full justify-start text-muted-foreground hover:text-red-500 hover:bg-red-50 transition-colors"
-            onClick={handleLogout}
-          >
+          <Button variant="ghost" className="w-full justify-start text-muted-foreground hover:text-red-500" onClick={handleLogout}>
             <LogOut className="w-5 h-5 mr-3" />
             Keluar Sistem
           </Button>
@@ -183,14 +175,14 @@ export default function StaffDashboard() {
         <header className="flex flex-col sm:flex-row sm:items-center justify-between mb-10 gap-4">
           <div>
             <h1 className="text-3xl font-bold text-foreground font-headline">Manajemen Reservasi</h1>
-            <p className="text-muted-foreground">Log: {user.email}</p>
+            <p className="text-muted-foreground">Admin: {user.email}</p>
           </div>
           <div className="flex items-center gap-3">
             <div className="relative">
               <Search className="absolute left-3 top-2.5 w-4 h-4 text-muted-foreground" />
               <input 
                 placeholder="Cari nama/kontak..." 
-                className="bg-secondary/50 border border-border rounded-full py-2 pl-10 pr-4 text-sm focus:ring-2 focus:ring-accent outline-none w-64 transition-all"
+                className="bg-secondary/50 border border-border rounded-full py-2 pl-10 pr-4 text-sm w-64 outline-none focus:ring-2 focus:ring-accent"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -223,71 +215,61 @@ export default function StaffDashboard() {
                 <CardTitle className="text-lg">Statistik Hari Ini</CardTitle>
               </CardHeader>
               <CardContent className="grid grid-cols-2 gap-4">
-                <div className="bg-white/10 p-4 rounded-xl">
-                  <p className="text-xs opacity-80 mb-1 uppercase tracking-wider">Total Booking</p>
+                <div className="bg-white/10 p-4 rounded-xl text-center">
+                  <p className="text-[10px] opacity-70 mb-1 uppercase">Total</p>
                   <p className="text-2xl font-bold">{filteredBookings.length}</p>
                 </div>
-                <div className="bg-white/10 p-4 rounded-xl">
-                  <p className="text-xs opacity-80 mb-1 uppercase tracking-wider">Pending</p>
-                  <p className="text-2xl font-bold">{filteredBookings.filter(b => b.status === 'Pending').length}</p>
+                <div className="bg-white/10 p-4 rounded-xl text-center">
+                  <p className="text-[10px] opacity-70 mb-1 uppercase">Pending</p>
+                  <p className="text-2xl font-bold text-accent">{filteredBookings.filter(b => b.status === 'Pending').length}</p>
                 </div>
               </CardContent>
             </Card>
           </div>
 
           <div className="lg:col-span-8 space-y-6">
-            <div className="flex items-center justify-between sticky top-0 bg-background/80 backdrop-blur-sm py-2 z-10">
-              <h2 className="text-xl font-bold flex items-center gap-2">
-                Jadwal: {selectedDate ? format(selectedDate, 'd MMMM yyyy', { locale: id }) : 'Pilih Tanggal'}
-              </h2>
-            </div>
+            <h2 className="text-xl font-bold">
+              Jadwal: {selectedDate ? format(selectedDate, 'd MMMM yyyy', { locale: id }) : 'Pilih Tanggal'}
+            </h2>
 
             {dataLoading ? (
-              <div className="flex flex-col items-center justify-center py-20 gap-4">
-                <RefreshCcw className="w-8 h-8 animate-spin text-accent" />
-                <p className="text-muted-foreground">Memuat data...</p>
-              </div>
+              <div className="flex justify-center py-20"><RefreshCcw className="animate-spin text-accent" /></div>
             ) : filteredBookings.length > 0 ? (
               <div className="space-y-4">
                 {filteredBookings.map((booking: any) => (
-                  <div key={booking.id} className="group bg-card border border-border hover:border-accent hover:shadow-md rounded-2xl p-6 transition-all duration-300">
+                  <div key={booking.id} className="bg-card border border-border hover:border-accent hover:shadow-md rounded-2xl p-6 transition-all">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
                       <div className="flex gap-5 items-center">
-                        <div className="w-16 h-16 bg-secondary rounded-2xl flex flex-col items-center justify-center text-primary font-bold text-xs border border-border group-hover:bg-accent group-hover:text-accent-foreground transition-colors p-1">
-                          <span className="uppercase text-[8px] opacity-70">MEJA</span>
-                          <span className="text-sm font-headline truncate w-full text-center">
+                        <div className="w-16 h-16 bg-secondary rounded-2xl flex flex-col items-center justify-center text-primary font-bold border border-border group-hover:bg-accent/10">
+                          <span className="uppercase text-[8px] opacity-60">MEJA</span>
+                          <span className="text-sm font-headline truncate px-1">
                             {booking.tableIds && booking.tableIds.length > 0 
                               ? booking.tableIds.join('+') 
                               : (booking.tableId || '??')}
                           </span>
                         </div>
                         <div>
-                          <h4 className="font-bold text-xl">{booking.name}</h4>
-                          <div className="flex flex-wrap gap-x-6 gap-y-1 mt-2 text-sm text-muted-foreground">
-                            <span className="flex items-center gap-1.5"><Grid className="w-4 h-4 text-accent" /> {booking.time}</span>
-                            <span className="flex items-center gap-1.5"><Users className="w-4 h-4 text-accent" /> {booking.guests} Tamu</span>
-                            <span className="flex items-center gap-1.5 font-medium text-primary underline"><Link href={`https://wa.me/${booking.phone}`} target="_blank">{booking.phone}</Link></span>
+                          <h4 className="font-bold text-lg">{booking.name}</h4>
+                          <div className="flex flex-wrap gap-x-4 text-xs text-muted-foreground mt-1">
+                            <span className="flex items-center gap-1"><Grid className="w-3 h-3 text-accent" /> {booking.time}</span>
+                            <span className="flex items-center gap-1"><Users className="w-3 h-3 text-accent" /> {booking.guests} Tamu</span>
+                            <span className="text-primary font-medium">{booking.phone}</span>
                           </div>
                         </div>
                       </div>
                       
                       <div className="flex items-center gap-3">
                         <Badge className={cn(
-                          "rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-wider border",
-                          booking.status === 'Confirmed' 
-                            ? "bg-green-50 text-green-700 border-green-200" 
-                            : booking.status === 'Cancelled'
-                            ? "bg-red-50 text-red-700 border-red-200"
-                            : "bg-yellow-50 text-yellow-700 border-yellow-200"
+                          "rounded-full px-3 py-1 text-[10px] font-bold uppercase",
+                          booking.status === 'Confirmed' ? "bg-green-100 text-green-700" : 
+                          booking.status === 'Cancelled' ? "bg-red-100 text-red-700" : "bg-yellow-100 text-yellow-700"
                         )}>
                           {booking.status}
                         </Badge>
                         
-                        <div className="flex gap-2 ml-4">
+                        <div className="flex gap-2">
                           <Button 
-                            variant="outline" 
-                            size="icon" 
-                            className="rounded-full hover:bg-accent hover:text-accent-foreground border-border"
+                            variant="outline" size="icon" className="rounded-full border-border"
                             onClick={() => openAssignDialog(booking)}
                             title="Atur Meja"
                           >
@@ -297,17 +279,13 @@ export default function StaffDashboard() {
                           {booking.status === 'Pending' && (
                             <>
                               <Button 
-                                variant="ghost" 
-                                size="icon" 
-                                className="text-green-600 hover:bg-green-50 hover:text-green-700 rounded-full"
+                                variant="ghost" size="icon" className="text-green-600 rounded-full"
                                 onClick={() => updateStatus(booking.id, 'Confirmed')}
                               >
                                 <CheckCircle2 className="w-5 h-5" />
                               </Button>
                               <Button 
-                                variant="ghost" 
-                                size="icon" 
-                                className="text-red-500 hover:bg-red-50 hover:text-red-600 rounded-full"
+                                variant="ghost" size="icon" className="text-red-500 rounded-full"
                                 onClick={() => updateStatus(booking.id, 'Cancelled')}
                               >
                                 <XCircle className="w-5 h-5" />
@@ -321,26 +299,22 @@ export default function StaffDashboard() {
                 ))}
               </div>
             ) : (
-              <div className="bg-secondary/20 rounded-3xl border-2 border-dashed border-border py-20 text-center">
-                <h3 className="font-bold text-lg">Tidak ada reservasi</h3>
-                <p className="text-muted-foreground max-w-xs mx-auto mt-2">Belum ada data untuk tanggal ini.</p>
+              <div className="py-20 text-center border-2 border-dashed border-border rounded-3xl">
+                <p className="text-muted-foreground">Tidak ada reservasi untuk tanggal ini.</p>
               </div>
             )}
           </div>
         </div>
       </main>
 
-      {/* Assign Table Dialog */}
       <Dialog open={!!assigningBooking} onOpenChange={() => setAssigningBooking(null)}>
         <DialogContent className="max-w-md rounded-2xl">
           <DialogHeader>
             <DialogTitle className="text-2xl font-headline">Alokasi Meja</DialogTitle>
-            <DialogDescription>
-              Pilih satu atau beberapa meja untuk reservasi atas nama <strong>{assigningBooking?.name}</strong> ({assigningBooking?.guests} orang).
-            </DialogDescription>
+            <DialogDescription>Pilih satu atau beberapa meja untuk reservasi <strong>{assigningBooking?.name}</strong>.</DialogDescription>
           </DialogHeader>
 
-          <div className="py-6">
+          <div className="py-6 max-h-[400px] overflow-y-auto pr-2">
             <div className="grid grid-cols-3 gap-3">
               {sortedTables.map((table: any) => (
                 <div 
@@ -348,14 +322,12 @@ export default function StaffDashboard() {
                   onClick={() => toggleTableSelection(table.number)}
                   className={cn(
                     "flex flex-col items-center justify-center p-4 rounded-xl border-2 cursor-pointer transition-all",
-                    selectedTables.includes(table.number) 
-                      ? "border-accent bg-accent/10 shadow-inner" 
-                      : "border-border hover:border-accent/30 bg-card"
+                    selectedTables.includes(table.number) ? "border-accent bg-accent/10" : "border-border hover:border-accent/30"
                   )}
                 >
-                  <span className="text-[10px] font-bold opacity-60">MEJA</span>
-                  <span className="text-xl font-headline font-bold text-primary">{table.number}</span>
-                  <span className="text-[10px] text-muted-foreground mt-1 flex items-center gap-1">
+                  <span className="text-[9px] font-bold opacity-60">MEJA</span>
+                  <span className="text-lg font-headline font-bold text-primary">{table.number}</span>
+                  <span className="text-[9px] text-muted-foreground mt-1 flex items-center gap-1">
                     <Users className="w-2 h-2" /> {table.capacity}
                   </span>
                 </div>
@@ -363,7 +335,7 @@ export default function StaffDashboard() {
             </div>
           </div>
 
-          <DialogFooter className="gap-2 sm:gap-0">
+          <DialogFooter>
             <Button variant="outline" onClick={() => setAssigningBooking(null)} className="rounded-full">Batal</Button>
             <Button onClick={saveTableAssignment} className="btn-accent rounded-full font-bold px-8">Simpan Gabungan</Button>
           </DialogFooter>
