@@ -1,0 +1,221 @@
+
+'use client';
+
+import { useState, useMemo } from 'react';
+import { useRouter } from 'next/navigation';
+import { 
+  UtensilsCrossed, 
+  LayoutDashboard, 
+  LogOut, 
+  Grid, 
+  Plus, 
+  Trash2, 
+  Users, 
+  ShieldCheck,
+  Loader2
+} from 'lucide-react';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useUser, useAuth, useFirestore, useCollection } from '@/firebase';
+import { signOut } from 'firebase/auth';
+import { collection, addDoc, deleteDoc, doc, query, orderBy } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
+
+export default function TableManagementPage() {
+  const { user, isLoading: authLoading } = useUser();
+  const auth = useAuth();
+  const db = useFirestore();
+  const router = useRouter();
+  const { toast } = useToast();
+  
+  const [newTable, setNewTable] = useState({ number: '', capacity: 2, type: 'Standard' });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const isAdmin = user?.email === 'admin.ambara@gmail.com';
+
+  const tablesQuery = useMemo(() => {
+    if (!db) return null;
+    return query(collection(db, 'tables'), orderBy('number', 'asc'));
+  }, [db]);
+
+  const { data: tables, loading: tablesLoading } = useCollection(tablesQuery);
+
+  const handleLogout = async () => {
+    await signOut(auth);
+    router.push('/staff/login');
+  };
+
+  const handleAddTable = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isAdmin) return;
+    
+    setIsSubmitting(true);
+    try {
+      await addDoc(collection(db, 'tables'), {
+        ...newTable,
+        isActive: true
+      });
+      setNewTable({ number: '', capacity: 2, type: 'Standard' });
+      toast({ title: "Berhasil", description: `Meja ${newTable.number} telah ditambahkan.` });
+    } catch (error) {
+      toast({ title: "Gagal", description: "Terjadi kesalahan saat menambah meja.", variant: "destructive" });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleDeleteTable = async (id: string) => {
+    if (!isAdmin) return;
+    if (!confirm('Hapus meja ini?')) return;
+
+    try {
+      await deleteDoc(doc(db, 'tables', id));
+      toast({ title: "Dihapus", description: "Meja telah dihapus dari sistem." });
+    } catch (error) {
+      toast({ title: "Gagal", description: "Terjadi kesalahan.", variant: "destructive" });
+    }
+  };
+
+  if (authLoading || !user) {
+    return <div className="min-h-screen flex items-center justify-center"><Loader2 className="animate-spin" /></div>;
+  }
+
+  return (
+    <div className="min-h-screen bg-background flex">
+      {/* Sidebar */}
+      <aside className="w-64 border-r border-border hidden md:flex flex-col p-6 space-y-8 bg-secondary/10">
+        <div className="flex items-center gap-3">
+          <div className="bg-primary p-2 rounded-xl">
+            <UtensilsCrossed className="w-6 h-6 text-white" />
+          </div>
+          <span className="font-headline text-xl font-bold text-foreground">Ambara Panel</span>
+        </div>
+
+        <nav className="flex-1 space-y-2">
+          <Link href="/staff/dashboard" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+            <LayoutDashboard className="w-5 h-5" />
+            <span>Dashboard</span>
+          </Link>
+          <Link href="/staff/tables" className="flex items-center gap-3 p-3 bg-primary text-white rounded-xl shadow-lg shadow-primary/20">
+            <Grid className="w-5 h-5" />
+            <span className="font-medium">Meja Reservasi</span>
+          </Link>
+        </nav>
+
+        <div className="pt-6 border-t border-border">
+          <Button variant="ghost" className="w-full justify-start text-muted-foreground hover:text-red-500" onClick={handleLogout}>
+            <LogOut className="w-5 h-5 mr-3" />
+            Keluar Sistem
+          </Button>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <main className="flex-1 p-8 overflow-y-auto">
+        <header className="mb-10">
+          <h1 className="text-3xl font-bold font-headline">Meja Reservasi</h1>
+          <p className="text-muted-foreground">Kelola posisi dan ketersediaan meja restoran.</p>
+        </header>
+
+        <div className="grid lg:grid-cols-12 gap-8">
+          {/* Form Tambah (Admin Only) */}
+          <div className="lg:col-span-4">
+            {isAdmin ? (
+              <Card className="border-border shadow-sm">
+                <CardHeader>
+                  <CardTitle className="text-lg flex items-center gap-2">
+                    <Plus className="w-5 h-5 text-primary" /> Tambah Meja Baru
+                  </CardTitle>
+                  <CardDescription>Akses khusus Administrator</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <form onSubmit={handleAddTable} className="space-y-4">
+                    <div className="space-y-2">
+                      <Label>Nomor Meja</Label>
+                      <Input 
+                        placeholder="Misal: T10 atau VIP3" 
+                        value={newTable.number}
+                        onChange={(e) => setNewTable({...newTable, number: e.target.value.toUpperCase()})}
+                        required
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Kapasitas (Orang)</Label>
+                      <Input 
+                        type="number" 
+                        min="1"
+                        value={newTable.capacity}
+                        onChange={(e) => setNewTable({...newTable, capacity: parseInt(e.target.value)})}
+                        required
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Tipe</Label>
+                      <select 
+                        className="w-full h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
+                        value={newTable.type}
+                        onChange={(e) => setNewTable({...newTable, type: e.target.value})}
+                      >
+                        <option value="Standard">Standard</option>
+                        <option value="VIP">VIP</option>
+                      </select>
+                    </div>
+                    <Button type="submit" className="w-full btn-accent" disabled={isSubmitting}>
+                      {isSubmitting ? "Menyimpan..." : "Tambah Meja"}
+                    </Button>
+                  </form>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="p-6 bg-secondary/20 rounded-2xl border border-dashed border-border text-center">
+                <ShieldCheck className="w-10 h-10 mx-auto text-muted-foreground mb-3" />
+                <p className="text-sm font-medium">Hanya Admin yang dapat menambah atau menghapus meja.</p>
+              </div>
+            )}
+          </div>
+
+          {/* List Meja */}
+          <div className="lg:col-span-8">
+            <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
+              {tablesLoading ? (
+                <div className="col-span-full py-20 text-center"><Loader2 className="animate-spin mx-auto" /></div>
+              ) : tables?.map((table: any) => (
+                <Card key={table.id} className="group hover:border-accent transition-all">
+                  <CardContent className="p-6 flex flex-col items-center justify-center relative">
+                    {isAdmin && (
+                      <button 
+                        onClick={() => handleDeleteTable(table.id)}
+                        className="absolute top-2 right-2 p-2 text-muted-foreground hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
+                    <div className={cn(
+                      "w-12 h-12 rounded-full flex items-center justify-center mb-3 font-bold text-lg",
+                      table.type === 'VIP' ? "bg-primary text-white" : "bg-secondary text-primary"
+                    )}>
+                      {table.number}
+                    </div>
+                    <h4 className="font-bold text-center">{table.type}</h4>
+                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-1">
+                      <Users className="w-3.5 h-3.5" /> Kapasitas {table.capacity} Orang
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+            
+            {tables?.length === 0 && !tablesLoading && (
+              <div className="py-20 text-center bg-secondary/10 rounded-3xl border-2 border-dashed border-border">
+                <p className="text-muted-foreground">Belum ada data meja. Silakan tambahkan meja baru.</p>
+              </div>
+            )}
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}

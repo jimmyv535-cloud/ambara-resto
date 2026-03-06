@@ -11,10 +11,23 @@
         "date": { "type": "string", "format": "date", "description": "Tanggal reservasi" },
         "time": { "type": "string", "description": "Jam kedatangan" },
         "guests": { "type": "number", "description": "Jumlah tamu" },
+        "tableIds": { "type": "array", "items": { "type": "string" }, "description": "ID meja yang digunakan" },
         "status": { "type": "string", "enum": ["Pending", "Confirmed", "Cancelled"], "description": "Status reservasi" },
         "createdAt": { "type": "string", "format": "date-time", "description": "Waktu pembuatan data" }
       },
       "required": ["name", "phone", "date", "time", "guests"]
+    },
+    "Table": {
+      "title": "Table",
+      "description": "Data meja restoran",
+      "type": "object",
+      "properties": {
+        "number": { "type": "string", "description": "Nomor/ID meja (misal T1, VIP1)" },
+        "capacity": { "type": "number", "description": "Kapasitas tempat duduk" },
+        "type": { "type": "string", "enum": ["Standard", "VIP"], "description": "Tipe meja" },
+        "isActive": { "type": "boolean", "description": "Status keaktifan meja" }
+      },
+      "required": ["number", "capacity", "type"]
     }
   },
   "auth": {
@@ -24,6 +37,10 @@
     "/bookings/{bookingId}": {
       "schema": { "$ref": "#/backend/entities/Booking" },
       "description": "Koleksi semua data reservasi"
+    },
+    "/tables/{tableId}": {
+      "schema": { "$ref": "#/backend/entities/Table" },
+      "description": "Koleksi data meja restoran"
     }
   }
 }

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -18,7 +19,8 @@ import {
   Loader2,
   CheckCircle2,
   XCircle,
-  RefreshCcw
+  RefreshCcw,
+  Grid
 } from 'lucide-react';
 import Link from 'next/link';
 import { format } from 'date-fns';
@@ -36,22 +38,15 @@ export default function StaffDashboard() {
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Setup Firestore Query
   const bookingsQuery = useMemo(() => {
     if (!db) return null;
-    const q = query(
-      collection(db, 'bookings'),
-      orderBy('createdAt', 'desc')
-    );
-    return q;
+    return query(collection(db, 'bookings'), orderBy('createdAt', 'desc'));
   }, [db]);
 
   const { data: allBookings, loading: dataLoading } = useCollection(bookingsQuery);
 
-  // Filter bookings based on selected date and search
   const filteredBookings = useMemo(() => {
     if (!allBookings) return [];
-    
     return allBookings.filter(b => {
       const dateMatch = selectedDate ? b.date === format(selectedDate, 'yyyy-MM-dd') : true;
       const searchMatch = searchQuery 
@@ -74,7 +69,7 @@ export default function StaffDashboard() {
 
   const updateStatus = async (bookingId: string, newStatus: string) => {
     const bookingRef = doc(db, 'bookings', bookingId);
-    await updateDoc(bookingRef, { status: newStatus });
+    updateDoc(bookingRef, { status: newStatus });
   };
 
   if (authLoading || !user) {
@@ -100,13 +95,13 @@ export default function StaffDashboard() {
         </div>
 
         <nav className="flex-1 space-y-2">
-          <Link href="#" className="flex items-center gap-3 p-3 bg-primary text-white rounded-xl shadow-lg shadow-primary/20">
+          <Link href="/staff/dashboard" className="flex items-center gap-3 p-3 bg-primary text-white rounded-xl shadow-lg shadow-primary/20">
             <LayoutDashboard className="w-5 h-5" />
             <span className="font-medium">Dashboard</span>
           </Link>
-          <Link href="#" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
-            <CalendarIcon className="w-5 h-5" />
-            <span>Reservasi</span>
+          <Link href="/staff/tables" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+            <Grid className="w-5 h-5" />
+            <span>Meja Reservasi</span>
           </Link>
         </nav>
 
@@ -127,7 +122,7 @@ export default function StaffDashboard() {
         <header className="flex flex-col sm:flex-row sm:items-center justify-between mb-10 gap-4">
           <div>
             <h1 className="text-3xl font-bold text-foreground font-headline">Manajemen Reservasi</h1>
-            <p className="text-muted-foreground">Admin: {user.email}</p>
+            <p className="text-muted-foreground">Log: {user.email}</p>
           </div>
           <div className="flex items-center gap-3">
             <div className="relative">
@@ -147,12 +142,10 @@ export default function StaffDashboard() {
         </header>
 
         <div className="grid lg:grid-cols-12 gap-8">
-          {/* Calendar & Stats */}
           <div className="lg:col-span-4 space-y-8">
             <Card className="border-border shadow-sm">
               <CardHeader className="pb-2">
                 <CardTitle className="text-lg">Filter Tanggal</CardTitle>
-                <CardDescription>Melihat jadwal hari tertentu</CardDescription>
               </CardHeader>
               <CardContent className="p-4 flex justify-center">
                 <Calendar
@@ -181,24 +174,17 @@ export default function StaffDashboard() {
             </Card>
           </div>
 
-          {/* Booking List */}
           <div className="lg:col-span-8 space-y-6">
             <div className="flex items-center justify-between sticky top-0 bg-background/80 backdrop-blur-sm py-2 z-10">
               <h2 className="text-xl font-bold flex items-center gap-2">
                 Jadwal: {selectedDate ? format(selectedDate, 'd MMMM yyyy', { locale: id }) : 'Pilih Tanggal'}
               </h2>
-              <div className="flex gap-2">
-                <Button size="sm" variant="outline" className="rounded-full" onClick={() => setSelectedDate(new Date())}>
-                  Hari Ini
-                </Button>
-                <Button size="sm" className="btn-accent rounded-full px-6">Tambah Manual</Button>
-              </div>
             </div>
 
             {dataLoading ? (
               <div className="flex flex-col items-center justify-center py-20 gap-4">
                 <RefreshCcw className="w-8 h-8 animate-spin text-accent" />
-                <p className="text-muted-foreground">Mengambil data dari awan...</p>
+                <p className="text-muted-foreground">Memuat data...</p>
               </div>
             ) : filteredBookings.length > 0 ? (
               <div className="space-y-4">
@@ -207,7 +193,7 @@ export default function StaffDashboard() {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
                       <div className="flex gap-5 items-center">
                         <div className="w-14 h-14 bg-secondary rounded-2xl flex items-center justify-center text-primary font-bold text-lg border border-border group-hover:bg-accent group-hover:text-accent-foreground transition-colors">
-                          {booking.tableId || '??'}
+                          {booking.tableIds ? booking.tableIds.join('+') : (booking.tableId || '??')}
                         </div>
                         <div>
                           <h4 className="font-bold text-xl">{booking.name}</h4>
@@ -260,11 +246,8 @@ export default function StaffDashboard() {
               </div>
             ) : (
               <div className="bg-secondary/20 rounded-3xl border-2 border-dashed border-border py-20 text-center">
-                <div className="bg-background w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 border border-border">
-                  <CalendarIcon className="w-8 h-8 text-muted-foreground" />
-                </div>
                 <h3 className="font-bold text-lg">Tidak ada reservasi</h3>
-                <p className="text-muted-foreground max-w-xs mx-auto mt-2">Belum ada data booking untuk tanggal ini.</p>
+                <p className="text-muted-foreground max-w-xs mx-auto mt-2">Belum ada data untuk tanggal ini.</p>
               </div>
             )}
           </div>
