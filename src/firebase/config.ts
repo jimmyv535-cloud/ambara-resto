@@ -1,9 +1,9 @@
 
 export const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+  apiKey: "AIzaSyCOU78AQyg8kOegytufICDOczZuYvtl_1A",
   authDomain: "ambara-resto.firebaseapp.com",
   projectId: "ambara-resto",
   storageBucket: "ambara-resto.firebasestorage.app",
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID
+  messagingSenderId: "899551586252",
+  appId: "1:899551586252:web:a1dfa19f85fd3cc162df69"
 };
