@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -12,7 +11,6 @@ import {
   Calendar as CalendarIcon, 
   Clock, 
   Users, 
-  Table as TableIcon, 
   LayoutDashboard, 
   LogOut, 
   Search, 
@@ -28,7 +26,7 @@ import { id } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { useUser, useAuth, useFirestore, useCollection } from '@/firebase';
 import { signOut } from 'firebase/auth';
-import { collection, query, orderBy, where, doc, updateDoc } from 'firebase/firestore';
+import { collection, query, orderBy, doc, updateDoc } from 'firebase/firestore';
 
 export default function StaffDashboard() {
   const { user, isLoading: authLoading } = useUser();
@@ -109,10 +107,6 @@ export default function StaffDashboard() {
           <Link href="#" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
             <CalendarIcon className="w-5 h-5" />
             <span>Reservasi</span>
-          </Link>
-          <Link href="#" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
-            <TableIcon className="w-5 h-5" />
-            <span>Meja 3D</span>
           </Link>
         </nav>
 
