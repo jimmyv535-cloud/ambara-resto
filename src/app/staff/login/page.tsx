@@ -33,9 +33,27 @@ export default function StaffLoginPage() {
       router.push('/staff/dashboard');
     } catch (error: any) {
       let message = "Terjadi kesalahan saat login.";
-      if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
-        message = "Email atau kata sandi salah.";
+      
+      // Handle specific Firebase Auth errors
+      switch (error.code) {
+        case 'auth/invalid-credential':
+        case 'auth/user-not-found':
+        case 'auth/wrong-password':
+          message = "Email atau kata sandi salah. Silakan periksa kembali.";
+          break;
+        case 'auth/operation-not-allowed':
+          message = "Login Email/Password belum diaktifkan di Firebase Console.";
+          break;
+        case 'auth/too-many-requests':
+          message = "Terlalu banyak percobaan login. Silakan coba lagi nanti.";
+          break;
+        case 'auth/network-request-failed':
+          message = "Koneksi internet bermasalah. Periksa jaringan Anda.";
+          break;
+        default:
+          message = error.message || "Gagal masuk ke sistem.";
       }
+
       toast({
         variant: "destructive",
         title: "Login Gagal",
@@ -70,10 +88,10 @@ export default function StaffLoginPage() {
             <Label htmlFor="email">Email Pegawai</Label>
             <div className="relative">
               <User className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
-              <Input 
+              <input 
                 id="email"
                 type="email"
-                className="pl-10" 
+                className="flex h-10 w-full rounded-md border border-input bg-background px-10 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50" 
                 placeholder="admin.ambara@gmail.com"
                 value={formData.email}
                 onChange={(e) => setFormData({...formData, email: e.target.value})}
@@ -86,10 +104,10 @@ export default function StaffLoginPage() {
             <Label htmlFor="password">Kata Sandi</Label>
             <div className="relative">
               <Lock className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
-              <Input 
+              <input 
                 id="password"
                 type={showPassword ? "text" : "password"}
-                className="pl-10 pr-10" 
+                className="flex h-10 w-full rounded-md border border-input bg-background px-10 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50" 
                 placeholder="••••••••"
                 value={formData.password}
                 onChange={(e) => setFormData({...formData, password: e.target.value})}
@@ -105,7 +123,7 @@ export default function StaffLoginPage() {
             </div>
           </div>
 
-          <Button type="submit" className="w-full btn-accent h-12 text-lg" disabled={isLoading}>
+          <Button type="submit" className="w-full btn-accent h-12 text-lg shadow-md" disabled={isLoading}>
             {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Masuk Sekarang"}
           </Button>
         </form>
