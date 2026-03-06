@@ -21,6 +21,7 @@ import {
 import Link from 'next/link';
 import { format, parseISO } from 'date-fns';
 import { id } from 'date-fns/locale';
+import { cn } from '@/lib/utils';
 import { useUser, useAuth, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { collection, query, orderBy } from 'firebase/firestore';
@@ -45,7 +46,11 @@ export default function StaffDashboard() {
   // Identify dates with bookings for calendar indicators
   const bookedDates = useMemo(() => {
     if (!allBookings) return [];
-    return allBookings.map(b => parseISO(b.date));
+    // Filter out invalid dates and map to unique Date objects
+    const dates = allBookings
+      .filter(b => b.date)
+      .map(b => parseISO(b.date));
+    return dates;
   }, [allBookings]);
 
   const filteredBookings = useMemo(() => {
