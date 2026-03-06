@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import * as THREE from 'three';
+import * as THREE from 'theme';
+import * as THREE_LIB from 'three';
 import { Loader2, Move } from 'lucide-react';
 
 export function PhotosphereSection() {
@@ -16,24 +17,24 @@ export function PhotosphereSection() {
     const height = containerRef.current.clientHeight;
 
     // Scene setup
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
+    const scene = new THREE_LIB.Scene();
+    const camera = new THREE_LIB.PerspectiveCamera(75, width / height, 0.1, 1000);
     camera.position.set(0, 0, 0.1);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    const renderer = new THREE_LIB.WebGLRenderer({ antialias: true });
     renderer.setSize(width, height);
     renderer.setPixelRatio(window.devicePixelRatio);
     containerRef.current.appendChild(renderer.domElement);
 
     // Sphere setup
-    const geometry = new THREE.SphereGeometry(500, 60, 40);
+    const geometry = new THREE_LIB.SphereGeometry(500, 60, 40);
     // Invert the sphere so we are inside
     geometry.scale(-1, 1, 1);
 
-    const loader = new THREE.TextureLoader();
+    const loader = new THREE_LIB.TextureLoader();
     loader.load(imageUrl, (texture) => {
-      const material = new THREE.MeshBasicMaterial({ map: texture });
-      const sphere = new THREE.Mesh(geometry, material);
+      const material = new THREE_LIB.MeshBasicMaterial({ map: texture });
+      const sphere = new THREE_LIB.Mesh(geometry, material);
       scene.add(sphere);
       setIsLoading(false);
     });
@@ -72,7 +73,7 @@ export function PhotosphereSection() {
 
     const onWheel = (event: WheelEvent) => {
       const fov = camera.fov + event.deltaY * 0.05;
-      camera.fov = THREE.MathUtils.clamp(fov, 10, 75);
+      camera.fov = THREE_LIB.MathUtils.clamp(fov, 10, 75);
       camera.updateProjectionMatrix();
     };
 
@@ -89,8 +90,8 @@ export function PhotosphereSection() {
       }
 
       lat = Math.max(-85, Math.min(85, lat));
-      phi = THREE.MathUtils.degToRad(90 - lat);
-      theta = THREE.MathUtils.degToRad(lon);
+      phi = THREE_LIB.MathUtils.degToRad(90 - lat);
+      theta = THREE_LIB.MathUtils.degToRad(lon);
 
       const x = 500 * Math.sin(phi) * Math.cos(theta);
       const y = 500 * Math.cos(phi);
@@ -149,12 +150,6 @@ export function PhotosphereSection() {
               <Move className="w-3 h-3 md:w-4 md:h-4 text-accent" />
               <span className="text-[10px] md:text-xs font-medium uppercase tracking-wider">Geser untuk Memutar</span>
             </div>
-          </div>
-
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent flex items-end justify-center pb-6 md:pb-10 pointer-events-none px-4">
-            <span className="text-white text-[10px] sm:text-xs md:text-sm font-medium tracking-widest uppercase bg-primary/40 backdrop-blur-sm px-4 py-2 md:px-6 md:py-2 rounded-full border border-white/20 text-center">
-              Sentuhan Tradisional & Modern 360°
-            </span>
           </div>
         </div>
       </div>
