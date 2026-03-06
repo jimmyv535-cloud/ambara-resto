@@ -24,11 +24,34 @@ service cloud.firestore {
 
     // Aturan untuk koleksi bookings (Reservasi)
     match /bookings/{bookingId} {
-      allow read, write: if isStaff() || true; // Public can create, Staff can manage
+      allow read, write: if isStaff() || true; // Publik bisa membuat (create), Staf bisa mengelola
     }
 
     // Aturan untuk koleksi tables (Manajemen Meja)
     match /tables/{tableId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Aturan untuk koleksi menuItems (Daftar Menu)
+    match /menuItems/{menuItemId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    // Aturan untuk koleksi categories (Kategori Menu)
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Aturan untuk koleksi bannerImages dan promotions (Promosi)
+    match /bannerImages/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    match /promotions/{id} {
       allow read: if true;
       allow write: if isAdmin();
     }
