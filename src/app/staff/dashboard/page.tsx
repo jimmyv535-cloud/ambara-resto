@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -9,9 +8,6 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { 
   UtensilsCrossed, 
-  Calendar as CalendarIcon, 
-  Clock, 
-  Users, 
   LayoutDashboard, 
   LogOut, 
   Search, 
@@ -31,7 +27,7 @@ import { signOut } from 'firebase/auth';
 import { collection, query, orderBy, doc, updateDoc } from 'firebase/firestore';
 
 export default function StaffDashboard() {
-  const { user, isLoading: authLoading } = useUser();
+  const { user, isUserLoading: authLoading } = useUser();
   const auth = useAuth();
   const db = useFirestore();
   const router = useRouter();

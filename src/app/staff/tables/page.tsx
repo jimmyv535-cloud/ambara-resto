@@ -1,7 +1,6 @@
-
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { 
   UtensilsCrossed, 
@@ -28,7 +27,7 @@ import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 
 export default function TableManagementPage() {
-  const { user, isLoading: authLoading } = useUser();
+  const { user, isUserLoading: authLoading } = useUser();
   const auth = useAuth();
   const db = useFirestore();
   const router = useRouter();
@@ -38,6 +37,12 @@ export default function TableManagementPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const isAdmin = user?.email === 'admin.ambara@gmail.com';
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.push('/staff/login');
+    }
+  }, [user, authLoading, router]);
 
   const tablesQuery = useMemo(() => {
     if (!db) return null;
@@ -59,7 +64,8 @@ export default function TableManagementPage() {
     const tableData = {
       ...newTable,
       capacity: Number(newTable.capacity) || 0,
-      isActive: true
+      isActive: true,
+      id: `table-${newTable.number.toLowerCase()}` // Use a deterministic ID for consistency
     };
 
     const tablesRef = collection(db, 'tables');
@@ -254,12 +260,6 @@ export default function TableManagementPage() {
                 ))
               )}
             </div>
-            
-            {tables?.length === 0 && !tablesLoading && (
-              <div className="py-20 text-center bg-secondary/10 rounded-3xl border-2 border-dashed border-border">
-                <p className="text-muted-foreground">Belum ada data meja. Silakan tambahkan meja baru.</p>
-              </div>
-            )}
           </div>
         </div>
       </main>

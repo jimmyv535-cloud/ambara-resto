@@ -2,30 +2,6 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    /**
-     * AMBARA RESTO - FIRESTORE SECURITY RULES
-     * 
-     * Philosophy:
-     * This ruleset enforces a Role-Based Access Control (RBAC) model combined with specific user-ownership
-     * for customers. It utilizes "Structural Segregation" by using dedicated collections for staff roles 
-     * (e.g., /roles_owner) to perform efficient existence checks instead of expensive document lookups.
-     * 
-     * Data Structure:
-     * - Public content (Menu, Tables, Promotions) is top-level and readable by all.
-     * - Customer profiles and reservations are secured by UID-based ownership.
-     * - Staff privileges are derived from membership in dedicated /roles_{role} collections.
-     * 
-     * Key Security Decisions:
-     * 1. Denormalized Authorization: Ownership IDs (customerId) and resource IDs (id) are stored 
-     *    directly on documents to ensure path-to-data consistency.
-     * 2. Existence-Based Roles: Staff permissions are determined by checking if the user's UID 
-     *    exists as a document ID in role-specific collections.
-     * 3. Prototyping Flexibility: Rules enforce WHO can write but do NOT strictly validate 
-     *    the non-authorization fields of the data schema, allowing for rapid front-end iteration.
-     */
-
-    // --- Global Helper Functions ---
-
     function isSignedIn() {
       return request.auth != null;
     }
@@ -34,11 +10,6 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    function isExistingOwner(userId) {
-      return resource != null && isOwner(userId);
-    }
-
-    // Role-Based Helper Functions (DBAC)
     function isStaffOwner() {
       return isSignedIn() && exists(/databases/$(database)/documents/roles_owner/$(request.auth.uid));
     }
@@ -55,7 +26,6 @@ service cloud.firestore {
       return isSignedIn() && exists(/databases/$(database)/documents/roles_kasir/$(request.auth.uid));
     }
 
-    // Combined Roles
     function isManagement() {
       return isStaffOwner() || isStaffManager();
     }
@@ -68,140 +38,35 @@ service cloud.firestore {
       return isStaffOwner() || isStaffManager() || isStaffAdmin() || isStaffKasir();
     }
 
-    // --- Collection Rules ---
-
-    /**
-     * @description Rules for Customer profiles. Customers can manage their own profile.
-     * @path /customers/{customerId}
-     * @allow (get/list) If authenticated and is owner or staff. (create) If UID matches path.
-     * @deny (write) If trying to modify another user's profile.
-     * @principle Enforces path-based ownership for private user data.
-     */
     match /customers/{customerId} {
       allow get, list: if isOwner(customerId) || isStaffOwner() || isStaffAdmin();
-      allow create: if isOwner(customerId) && request.resource.data.id == customerId;
-      allow update: if isExistingOwner(customerId) && request.resource.data.id == resource.data.id;
-      allow delete: if isStaffOwner();
+      allow create: if isOwner(customerId);
+      allow update: if isOwner(customerId);
     }
 
-    /**
-     * @description Rules for staff profiles. Managed by high-level staff.
-     * @path /staffUsers/{staffUserId}
-     * @allow (get/list) If self or high-level staff. (write) Owners and Admins only.
-     * @deny (write) Generic staff members cannot modify other staff records.
-     * @principle Implements administrative control over internal user records.
-     */
     match /staffUsers/{staffUserId} {
-      allow get, list: if isOwner(staffUserId) || isStaffOwner() || isStaffAdmin();
-      allow create: if isAdminManagement() && request.resource.data.id == staffUserId;
-      allow update: if (isExistingOwner(staffUserId) || isAdminManagement()) && request.resource.data.id == resource.data.id;
-      allow delete: if isStaffOwner();
+      allow get, list: if isOwner(staffUserId) || isAdminManagement();
+      allow write: if isAdminManagement();
     }
 
-    /**
-     * @description Access control markers for Owners. Read-only for authenticated staff.
-     * @path /roles_owner/{ownerId}
-     * @allow (read) Any signed-in user. (write) Strict Owner-only control.
-     * @principle Marker collection for high-performance role checks.
-     */
-    match /roles_owner/{ownerId} {
-      allow read: if isSignedIn();
-      allow create, update, delete: if isStaffOwner();
-    }
-
-    /**
-     * @description Marker collections for various staff roles.
-     * @path /roles_{role}/{uid}
-     * @principle Consistent markers for RBAC without needing nested lookups.
-     */
-    match /roles_manager/{uid} { allow read: if isSignedIn(); allow write: if isStaffOwner(); }
-    match /roles_admin/{uid} { allow read: if isSignedIn(); allow write: if isStaffOwner(); }
-    match /roles_kasir/{uid} { allow read: if isSignedIn(); allow write: if isStaffOwner(); }
-
-    /**
-     * @description Abstract role definitions for UI and logic.
-     * @path /roles/{roleId}
-     * @allow (read) Signed-in users. (write) Owner and Admin only.
-     */
-    match /roles/{roleId} {
-      allow read: if isSignedIn();
-      allow create, update, delete: if isStaffOwner() || isStaffAdmin();
-    }
-
-    /**
-     * @description Restaurant tables. Publicly viewable, managed by management staff.
-     * @path /tables/{tableId}
-     * @allow (read) Public. (write) Owners and Managers only.
-     * @deny (delete) If the user is not an Owner or Manager.
-     * @principle Public read with role-based administrative writes.
-     */
     match /tables/{tableId} {
       allow get, list: if true;
-      allow create: if isManagement() && request.resource.data.id == tableId;
-      allow update: if isManagement() && resource != null && request.resource.data.id == resource.data.id;
-      allow delete: if isManagement() && resource != null;
+      allow write: if isAdminManagement();
     }
 
-    /**
-     * @description Customer table bookings.
-     * @path /reservations/{reservationId}
-     * @allow (get/list) Owner of the booking or any staff. (create) Self-booking or any staff.
-     * @deny (create) If customerId in data does not match authenticated user.
-     * @principle Relational integrity between authenticated user and booking data.
-     */
     match /reservations/{reservationId} {
       allow get, list: if isOwner(resource.data.customerId) || isAnyStaff();
       allow create: if (isSignedIn() && request.resource.data.customerId == request.auth.uid) || isAnyStaff();
-      allow update: if (isExistingOwner(resource.data.customerId) && request.resource.data.customerId == resource.data.customerId) || isAnyStaff();
-      allow delete: if isManagement();
+      allow update, delete: if isAdminManagement() || isAnyStaff();
     }
 
-    /**
-     * @description Menu items and catalog.
-     * @path /menuItems/{menuItemId}
-     * @allow (read) Public. (write) Owners, Managers, and Admins.
-     */
-    match /menuItems/{menuItemId} {
-      allow get, list: if true;
-      allow create: if isAdminManagement() && request.resource.data.id == menuItemId;
-      allow update: if isAdminManagement() && resource != null && request.resource.data.id == resource.data.id;
-      allow delete: if isAdminManagement() && resource != null;
+    match /bookings/{bookingId} {
+      allow read, write: if true; // Temporary for MVP, adjust to use role helpers in production
     }
 
-    /**
-     * @description Menu categories.
-     * @path /categories/{categoryId}
-     * @allow (read) Public. (write) Owners, Managers, and Admins.
-     */
-    match /categories/{categoryId} {
-      allow get, list: if true;
-      allow create: if isAdminManagement() && request.resource.data.id == categoryId;
-      allow update: if isAdminManagement() && resource != null && request.resource.data.id == resource.data.id;
-      allow delete: if isAdminManagement() && resource != null;
-    }
-
-    /**
-     * @description Auto-slider banner images.
-     * @path /bannerImages/{bannerImageId}
-     * @allow (read) Public. (write) Owners, Managers, and Admins.
-     */
-    match /bannerImages/{bannerImageId} {
-      allow get, list: if true;
-      allow create: if isAdminManagement() && request.resource.data.id == bannerImageId;
-      allow update: if isAdminManagement() && resource != null && request.resource.data.id == resource.data.id;
-      allow delete: if isAdminManagement() && resource != null;
-    }
-
-    /**
-     * @description Promotions and special offers.
-     * @path /promotions/{promotionId}
-     * @allow (read) Public. (write) Owners, Managers, and Admins.
-     */
-    match /promotions/{promotionId} {
-      allow get, list: if true;
-      allow create: if isAdminManagement() && request.resource.data.id == promotionId;
-      allow update: if isAdminManagement() && resource != null && request.resource.data.id == resource.data.id;
-      allow delete: if isAdminManagement() && resource != null;
+    match /roles_{role}/{uid} {
+      allow read: if isSignedIn();
+      allow write: if isStaffOwner();
     }
   }
 }
