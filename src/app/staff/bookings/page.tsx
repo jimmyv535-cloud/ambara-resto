@@ -17,7 +17,8 @@ import {
   XCircle,
   RefreshCcw,
   Users,
-  Settings2
+  Settings2,
+  Pizza
 } from 'lucide-react';
 import Link from 'next/link';
 import { format, parseISO } from 'date-fns';
@@ -58,8 +59,7 @@ export default function BookingsSchedulePage() {
   // Identify dates with bookings for calendar indicators
   const bookedDates = useMemo(() => {
     if (!allBookings) return [];
-    const dates = allBookings.map(b => parseISO(b.date));
-    return dates;
+    return allBookings.filter(b => b.date).map(b => parseISO(b.date));
   }, [allBookings]);
 
   // Tables Query (for assignment)
@@ -161,6 +161,10 @@ export default function BookingsSchedulePage() {
           <Link href="/staff/bookings" className="flex items-center gap-3 p-3 bg-primary text-white rounded-xl shadow-lg shadow-primary/20">
             <CalendarDays className="w-5 h-5" />
             <span className="font-medium">Jadwal Booking</span>
+          </Link>
+          <Link href="/staff/menu" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+            <Pizza className="w-5 h-5" />
+            <span>Daftar Menu</span>
           </Link>
           <Link href="/staff/tables" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
             <Grid className="w-5 h-5" />

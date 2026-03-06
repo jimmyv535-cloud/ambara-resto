@@ -1,13 +1,25 @@
+'use client';
 
 import { Navbar } from '@/components/layout/Navbar';
 import { HeroSlider } from '@/components/home/HeroSlider';
 import { PhotosphereSection } from '@/components/home/PhotosphereSection';
 import { ChatWidget } from '@/components/chat/ChatWidget';
 import { Button } from '@/components/ui/button';
-import { Utensils, Clock, MapPin, Phone, Instagram, Facebook, Twitter } from 'lucide-react';
+import { Utensils, Clock, MapPin, Phone, Instagram, Facebook, Twitter, RefreshCcw } from 'lucide-react';
 import Link from 'next/link';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { query, collection, orderBy, limit } from 'firebase/firestore';
 
 export default function Home() {
+  const db = useFirestore();
+
+  const menuQuery = useMemoFirebase(() => {
+    if (!db) return null;
+    return query(collection(db, 'menuItems'), orderBy('createdAt', 'desc'), limit(6));
+  }, [db]);
+
+  const { data: menuItems, isLoading: menuLoading } = useCollection(menuQuery);
+
   return (
     <main className="min-h-screen">
       <Navbar />
@@ -50,25 +62,29 @@ export default function Home() {
               <span className="gold-text font-bold tracking-widest uppercase text-sm">Kuliner Unggulan</span>
               <h2 className="font-headline text-5xl font-bold mt-2">Menu Pilihan Kami</h2>
             </div>
-            <Button variant="outline" className="border-accent text-accent hover:bg-accent hover:text-background">
-              Lihat Menu Lengkap
-            </Button>
           </div>
           
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {[
-              { name: 'Nasi Goreng Ambara', price: 'Rp 85.000', desc: 'Resep rahasia keluarga dengan topping seafood premium.' },
-              { name: 'Wagyu Steak Gold', price: 'Rp 350.000', desc: 'Daging Wagyu A5 pilihan dipanggang dengan mentega emas.' },
-              { name: 'Pasta Truffle', price: 'Rp 145.000', desc: 'Pasta buatan tangan dengan aroma truffle hitam yang kuat.' }
-            ].map((item, i) => (
-              <div key={i} className="group p-8 rounded-2xl bg-secondary/50 border border-white/5 hover:border-accent/50 transition-all duration-300">
-                <div className="flex justify-between items-start mb-4">
-                  <h4 className="font-headline text-2xl font-bold">{item.name}</h4>
-                  <span className="gold-text font-bold">{item.price}</span>
-                </div>
-                <p className="text-muted-foreground font-light">{item.desc}</p>
+            {menuLoading ? (
+              <div className="col-span-full py-20 text-center flex flex-col items-center gap-4">
+                <RefreshCcw className="w-10 h-10 animate-spin text-primary" />
+                <p className="text-muted-foreground font-headline text-xl">Menyiapkan hidangan lezat...</p>
               </div>
-            ))}
+            ) : menuItems && menuItems.length > 0 ? (
+              menuItems.map((item: any, i) => (
+                <div key={item.id} className="group p-8 rounded-2xl bg-secondary/50 border border-white/5 hover:border-accent/50 transition-all duration-300">
+                  <div className="flex justify-between items-start mb-4">
+                    <h4 className="font-headline text-2xl font-bold">{item.name}</h4>
+                    <span className="gold-text font-bold whitespace-nowrap ml-4">{item.price}</span>
+                  </div>
+                  <p className="text-muted-foreground font-light leading-relaxed">{item.description}</p>
+                </div>
+              ))
+            ) : (
+              <div className="col-span-full py-20 text-center border-2 border-dashed border-border rounded-3xl">
+                <p className="text-muted-foreground font-headline text-xl italic">Silakan hubungi staf kami untuk melihat menu fisik hari ini.</p>
+              </div>
+            )}
           </div>
         </div>
       </section>

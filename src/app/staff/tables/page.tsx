@@ -13,7 +13,8 @@ import {
   ShieldCheck,
   Loader2,
   AlertTriangle,
-  CalendarDays
+  CalendarDays,
+  Pizza
 } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -158,6 +159,10 @@ export default function TableManagementPage() {
           <Link href="/staff/bookings" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
             <CalendarDays className="w-5 h-5" />
             <span>Jadwal Booking</span>
+          </Link>
+          <Link href="/staff/menu" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+            <Pizza className="w-5 h-5" />
+            <span>Daftar Menu</span>
           </Link>
           <Link href="/staff/tables" className="flex items-center gap-3 p-3 bg-primary text-white rounded-xl shadow-lg shadow-primary/20">
             <Grid className="w-5 h-5" />

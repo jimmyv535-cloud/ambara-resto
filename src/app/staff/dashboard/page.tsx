@@ -16,7 +16,7 @@ import {
   CalendarDays,
   Grid,
   RefreshCcw,
-  Users
+  Pizza
 } from 'lucide-react';
 import Link from 'next/link';
 import { format, parseISO } from 'date-fns';
@@ -46,7 +46,6 @@ export default function StaffDashboard() {
   // Identify dates with bookings for calendar indicators
   const bookedDates = useMemo(() => {
     if (!allBookings) return [];
-    // Filter out invalid dates and map to unique Date objects
     const dates = allBookings
       .filter(b => b.date)
       .map(b => parseISO(b.date));
@@ -101,6 +100,10 @@ export default function StaffDashboard() {
           <Link href="/staff/bookings" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
             <CalendarDays className="w-5 h-5" />
             <span>Jadwal Booking</span>
+          </Link>
+          <Link href="/staff/menu" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+            <Pizza className="w-5 h-5" />
+            <span>Daftar Menu</span>
           </Link>
           <Link href="/staff/tables" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
             <Grid className="w-5 h-5" />
@@ -187,7 +190,7 @@ export default function StaffDashboard() {
                     <div className="flex items-center justify-between">
                       <div className="flex gap-4 items-center">
                         <div className="w-12 h-12 bg-secondary rounded-xl flex items-center justify-center text-primary font-bold">
-                          {booking.tableIds && booking.tableIds.length > 0 ? booking.tableIds[0] : (booking.tableId || '?')}
+                          {booking.tableIds && booking.tableIds.length > 0 ? booking.tableIds.join('+') : (booking.tableId || '?')}
                         </div>
                         <div>
                           <h4 className="font-bold">{booking.name}</h4>
