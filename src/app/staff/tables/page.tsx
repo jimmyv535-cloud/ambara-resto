@@ -58,6 +58,7 @@ export default function TableManagementPage() {
     setIsSubmitting(true);
     const tableData = {
       ...newTable,
+      capacity: Number(newTable.capacity) || 0,
       isActive: true
     };
 
@@ -81,7 +82,15 @@ export default function TableManagementPage() {
   };
 
   const handleDeleteTable = (id: string, tableNumber: string) => {
-    if (!isAdmin) return;
+    if (!isAdmin) {
+      toast({ 
+        variant: "destructive", 
+        title: "Akses Ditolak", 
+        description: "Hanya Administrator yang dapat menghapus meja." 
+      });
+      return;
+    }
+
     if (!confirm(`Hapus meja ${tableNumber} dari sistem?`)) return;
 
     const tableRef = doc(db, 'tables', id);
@@ -172,9 +181,9 @@ export default function TableManagementPage() {
                         id="capacity"
                         type="number" 
                         min="1"
-                        value={isNaN(newTable.capacity) ? '' : newTable.capacity}
+                        value={String(newTable.capacity)}
                         onChange={(e) => {
-                          const val = parseInt(e.target.value);
+                          const val = e.target.value === '' ? 0 : parseInt(e.target.value);
                           setNewTable({...newTable, capacity: isNaN(val) ? 0 : val});
                         }}
                         required

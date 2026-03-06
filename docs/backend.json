@@ -36,11 +36,11 @@
   "firestore": {
     "/bookings/{bookingId}": {
       "schema": { "$ref": "#/backend/entities/Booking" },
-      "description": "Koleksi semua data reservasi"
+      "description": "Koleksi semua data reservasi. Admin dapat mengelola semua data."
     },
     "/tables/{tableId}": {
       "schema": { "$ref": "#/backend/entities/Table" },
-      "description": "Koleksi data meja restoran"
+      "description": "Koleksi data meja restoran. Admin dapat menambah dan menghapus meja."
     }
   }
 }
