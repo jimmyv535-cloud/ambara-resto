@@ -7,6 +7,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { 
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue,
+  SelectSeparator 
+} from '@/components/ui/select';
 import { CalendarIcon, User, Phone, Clock, Users } from 'lucide-react';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
@@ -16,6 +24,7 @@ import { useFirestore } from '@/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import React from 'react';
 
 export default function BookingPage() {
   const { toast } = useToast();
@@ -54,7 +63,6 @@ export default function BookingPage() {
     };
 
     try {
-      // Simpan ke Firestore
       const bookingsRef = collection(db, 'bookings');
       addDoc(bookingsRef, bookingData)
         .catch(async (error) => {
@@ -66,12 +74,10 @@ export default function BookingPage() {
           errorEmitter.emit('permission-error', permissionError);
         });
 
-      // Siapkan pesan WhatsApp
       const message = `Halo Ambara Resto, saya ingin konfirmasi reservasi:
 Nama: ${formData.name}
 Tanggal: ${format(date, 'EEEE, d MMMM yyyy', { locale: id })}
 Waktu: ${formData.time}
-Meja: Pilihan Staf
 Jumlah Orang: ${formData.guests} orang`;
 
       const waUrl = `https://wa.me/+6285117218122?text=${encodeURIComponent(message)}`;
@@ -81,7 +87,6 @@ Jumlah Orang: ${formData.guests} orang`;
         description: "Data telah disimpan. Anda akan diarahkan ke WhatsApp untuk konfirmasi.",
       });
 
-      // Redirect ke WhatsApp setelah sedikit delay
       setTimeout(() => {
         window.open(waUrl, '_blank');
         setIsSubmitting(false);
@@ -97,6 +102,9 @@ Jumlah Orang: ${formData.guests} orang`;
     }
   };
 
+  const timeOptions = ["11:00", "13:00", "15:00", "17:00", "19:00", "21:00"];
+  const guestOptions = Array.from({ length: 20 }, (_, i) => i + 1);
+
   return (
     <main className="min-h-screen bg-background pt-32 pb-20 px-6">
       <Navbar />
@@ -107,13 +115,12 @@ Jumlah Orang: ${formData.guests} orang`;
         </div>
 
         <div className="max-w-xl mx-auto">
-          {/* Form Section */}
           <form onSubmit={handleSubmit} className="space-y-6 bg-card p-8 rounded-2xl border border-border shadow-sm">
             <div className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="name">Nama Lengkap</Label>
                 <div className="relative">
-                  <User className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
+                  <User className="absolute left-3 top-3 w-4 h-4 text-muted-foreground z-10" />
                   <Input 
                     id="name"
                     placeholder="Masukkan nama Anda" 
@@ -128,7 +135,7 @@ Jumlah Orang: ${formData.guests} orang`;
               <div className="space-y-2">
                 <Label htmlFor="phone">Nomor WhatsApp</Label>
                 <div className="relative">
-                  <Phone className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
+                  <Phone className="absolute left-3 top-3 w-4 h-4 text-muted-foreground z-10" />
                   <Input 
                     id="phone"
                     placeholder="0812xxxx" 
@@ -169,42 +176,53 @@ Jumlah Orang: ${formData.guests} orang`;
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="time">Jam</Label>
+                  <Label>Jam</Label>
                   <div className="relative">
-                    <Clock className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
-                    <select 
-                      id="time"
-                      className="w-full h-10 rounded-md border border-input bg-background pl-10 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
-                      value={formData.time}
-                      onChange={(e) => setFormData({...formData, time: e.target.value})}
+                    <Clock className="absolute left-3 top-3 w-4 h-4 text-muted-foreground z-10" />
+                    <Select 
+                      value={formData.time} 
+                      onValueChange={(val) => setFormData({...formData, time: val})}
                     >
-                      <option value="11:00">11:00</option>
-                      <option value="13:00">13:00</option>
-                      <option value="15:00">15:00</option>
-                      <option value="17:00">17:00</option>
-                      <option value="19:00">19:00</option>
-                      <option value="21:00">21:00</option>
-                    </select>
+                      <SelectTrigger className="pl-10">
+                        <SelectValue placeholder="Pilih Jam" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {timeOptions.map((time, idx) => (
+                          <React.Fragment key={time}>
+                            <SelectItem value={time} className="py-2.5 cursor-pointer">
+                              {time} WIB
+                            </SelectItem>
+                            {idx < timeOptions.length - 1 && <SelectSeparator className="opacity-40" />}
+                          </React.Fragment>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="guests">Jumlah Tamu</Label>
+                <Label>Jumlah Tamu</Label>
                 <div className="relative">
-                  <Users className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
-                  <select 
-                    id="guests"
-                    className="w-full h-10 rounded-md border border-input bg-background pl-10 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
-                    value={formData.guests}
-                    onChange={(e) => setFormData({...formData, guests: e.target.value})}
+                  <Users className="absolute left-3 top-3 w-4 h-4 text-muted-foreground z-10" />
+                  <Select 
+                    value={formData.guests} 
+                    onValueChange={(val) => setFormData({...formData, guests: val})}
                   >
-                    {Array.from({ length: 20 }, (_, i) => i + 1).map((num) => (
-                      <option key={num} value={num.toString()}>
-                        {num} Orang
-                      </option>
-                    ))}
-                  </select>
+                    <SelectTrigger className="pl-10">
+                      <SelectValue placeholder="Pilih Jumlah Orang" />
+                    </SelectTrigger>
+                    <SelectContent className="max-h-[300px]">
+                      {guestOptions.map((num, idx) => (
+                        <React.Fragment key={num}>
+                          <SelectItem value={num.toString()} className="py-2.5 cursor-pointer">
+                            {num} Orang
+                          </SelectItem>
+                          {idx < guestOptions.length - 1 && <SelectSeparator className="opacity-40" />}
+                        </React.Fragment>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
             </div>
