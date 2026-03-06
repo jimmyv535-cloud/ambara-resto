@@ -37,10 +37,8 @@ export function PhotosphereSection() {
     });
 
     let isUserInteracting = false;
-    let onPointerDownPointerX = 0;
-    let onPointerDownPointerY = 0;
-    let onPointerDownLon = 0;
-    let onPointerDownLat = 0;
+    let lastPointerX = 0;
+    let lastPointerY = 0;
     let lon = 0;
     let lat = 0;
     let phi = 0;
@@ -49,17 +47,22 @@ export function PhotosphereSection() {
     const onPointerDown = (event: PointerEvent) => {
       if (event.isPrimary === false) return;
       isUserInteracting = true;
-      onPointerDownPointerX = event.clientX;
-      onPointerDownPointerY = event.clientY;
-      onPointerDownLon = lon;
-      onPointerDownLat = lat;
+      lastPointerX = event.clientX;
+      lastPointerY = event.clientY;
     };
 
     const onPointerMove = (event: PointerEvent) => {
       if (event.isPrimary === false) return;
       if (isUserInteracting === true) {
-        lon = (onPointerDownPointerX - event.clientX) * 0.1 + onPointerDownLon;
-        lat = (event.clientY - onPointerDownPointerY) * 0.1 + onPointerDownLat;
+        // Menggunakan delta pergerakan agar rotasi manual bisa bergabung dengan auto-rotate
+        const dX = event.clientX - lastPointerX;
+        const dY = event.clientY - lastPointerY;
+        
+        lon -= dX * 0.1;
+        lat += dY * 0.1;
+        
+        lastPointerX = event.clientX;
+        lastPointerY = event.clientY;
       }
     };
 
@@ -81,9 +84,8 @@ export function PhotosphereSection() {
     const animate = () => {
       requestAnimationFrame(animate);
 
-      if (!isUserInteracting) {
-        lon += 0.05;
-      }
+      // Selalu auto putar, meskipun sedang disentuh atau digeser oleh pengguna
+      lon += 0.05;
 
       lat = Math.max(-85, Math.min(85, lat));
       phi = THREE_LIB.MathUtils.degToRad(90 - lat);
@@ -142,7 +144,7 @@ export function PhotosphereSection() {
           <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 md:top-6 md:right-6 md:left-auto md:translate-x-0">
             <div className="flex items-center gap-2 bg-black/60 backdrop-blur-md text-white px-4 py-2 rounded-full border border-white/20 whitespace-nowrap">
               <Move className="w-4 h-4 text-accent" />
-              <span className="text-[10px] md:text-xs font-medium uppercase tracking-wider">Geser untuk Memutar</span>
+              <span className="text-[10px] md:text-xs font-medium uppercase tracking-wider">Klik Untuk Memutar</span>
             </div>
           </div>
         </div>
