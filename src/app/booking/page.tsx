@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -13,7 +12,6 @@ import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
-import { TableSelection3D } from '@/components/booking/TableSelection3D';
 import { useFirestore } from '@/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
@@ -23,7 +21,6 @@ export default function BookingPage() {
   const { toast } = useToast();
   const db = useFirestore();
   const [date, setDate] = useState<Date>();
-  const [selectedTable, setSelectedTable] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
@@ -51,7 +48,7 @@ export default function BookingPage() {
       date: format(date, 'yyyy-MM-dd'),
       time: formData.time,
       guests: parseInt(formData.guests),
-      tableId: selectedTable || 'General',
+      tableId: 'General',
       status: 'Pending',
       createdAt: serverTimestamp()
     };
@@ -74,7 +71,7 @@ export default function BookingPage() {
 Nama: ${formData.name}
 Tanggal: ${format(date, 'EEEE, d MMMM yyyy', { locale: id })}
 Waktu: ${formData.time}
-Meja: ${selectedTable || 'Pilihan Staf'}
+Meja: Pilihan Staf
 Jumlah Orang: ${formData.guests} orang`;
 
       const waUrl = `https://wa.me/+6285117218122?text=${encodeURIComponent(message)}`;
@@ -106,12 +103,12 @@ Jumlah Orang: ${formData.guests} orang`;
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-12">
           <h1 className="font-headline text-4xl md:text-5xl font-bold gold-text mb-4">Reservasi Meja</h1>
-          <p className="text-muted-foreground">Lengkapi detail reservasi dan pilih posisi meja favorit Anda.</p>
+          <p className="text-muted-foreground">Lengkapi detail reservasi Anda di bawah ini.</p>
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-12">
+        <div className="max-w-xl mx-auto">
           {/* Form Section */}
-          <form onSubmit={handleSubmit} className="space-y-6 bg-card p-8 rounded-2xl border border-border shadow-sm h-fit">
+          <form onSubmit={handleSubmit} className="space-y-6 bg-card p-8 rounded-2xl border border-border shadow-sm">
             <div className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="name">Nama Lengkap</Label>
@@ -219,20 +216,6 @@ Jumlah Orang: ${formData.guests} orang`;
               Data Anda akan tersimpan di sistem kami dan kami akan menghubungi via WhatsApp untuk validasi meja.
             </p>
           </form>
-
-          {/* 3D Section */}
-          <div className="space-y-4">
-            <Label className="text-lg font-bold">Pilih Posisi Meja (Opsional)</Label>
-            <TableSelection3D onSelect={setSelectedTable} />
-            <div className="p-4 bg-primary/5 rounded-xl border border-primary/10">
-              <h4 className="text-sm font-bold text-primary mb-1">Tips Reservasi:</h4>
-              <ul className="text-xs text-muted-foreground space-y-1 list-disc pl-4">
-                <li>Meja VIP tersedia untuk minimal 4 tamu.</li>
-                <li>Klik pada model 3D untuk memilih meja spesifik.</li>
-                <li>Reservasi weekend disarankan 2 hari sebelumnya.</li>
-              </ul>
-            </div>
-          </div>
         </div>
       </div>
     </main>
