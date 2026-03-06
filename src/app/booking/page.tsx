@@ -199,10 +199,11 @@ Jumlah Orang: ${formData.guests} orang`;
                     value={formData.guests}
                     onChange={(e) => setFormData({...formData, guests: e.target.value})}
                   >
-                    <option value="1">1 Orang</option>
-                    <option value="2">2 Orang</option>
-                    <option value="4">4 Orang</option>
-                    <option value="6">6+ Orang (Grup)</option>
+                    {Array.from({ length: 20 }, (_, i) => i + 1).map((num) => (
+                      <option key={num} value={num.toString()}>
+                        {num} Orang
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>
