@@ -12,7 +12,8 @@ import {
   Users, 
   ShieldCheck,
   Loader2,
-  AlertTriangle
+  AlertTriangle,
+  CalendarDays
 } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -63,7 +64,6 @@ export default function TableManagementPage() {
 
   const { data: tables, isLoading: tablesLoading } = useCollection(tablesQuery);
 
-  // Client-side natural sorting for table numbers
   const sortedTables = useMemo(() => {
     if (!tables) return [];
     return [...tables].sort((a, b) => 
@@ -142,7 +142,6 @@ export default function TableManagementPage() {
 
   return (
     <div className="min-h-screen bg-background flex">
-      {/* Sidebar */}
       <aside className="w-64 border-r border-border hidden md:flex flex-col p-6 space-y-8 bg-secondary/10">
         <div className="flex items-center gap-3">
           <div className="bg-primary p-2 rounded-xl">
@@ -155,6 +154,10 @@ export default function TableManagementPage() {
           <Link href="/staff/dashboard" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
             <LayoutDashboard className="w-5 h-5" />
             <span>Dashboard</span>
+          </Link>
+          <Link href="/staff/bookings" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+            <CalendarDays className="w-5 h-5" />
+            <span>Jadwal Booking</span>
           </Link>
           <Link href="/staff/tables" className="flex items-center gap-3 p-3 bg-primary text-white rounded-xl shadow-lg shadow-primary/20">
             <Grid className="w-5 h-5" />
@@ -170,7 +173,6 @@ export default function TableManagementPage() {
         </div>
       </aside>
 
-      {/* Main Content */}
       <main className="flex-1 p-8 overflow-y-auto">
         <header className="mb-10">
           <h1 className="text-3xl font-bold font-headline">Manajemen Meja</h1>
@@ -178,7 +180,6 @@ export default function TableManagementPage() {
         </header>
 
         <div className="grid lg:grid-cols-12 gap-8">
-          {/* Form Tambah (Admin Only) */}
           <div className="lg:col-span-4">
             {isAdmin ? (
               <Card className="border-border shadow-sm sticky top-8">
@@ -242,7 +243,6 @@ export default function TableManagementPage() {
             )}
           </div>
 
-          {/* List Meja */}
           <div className="lg:col-span-8">
             <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
               {tablesLoading ? (
@@ -293,7 +293,6 @@ export default function TableManagementPage() {
         </div>
       </main>
 
-      {/* Delete Confirmation Dialog */}
       <AlertDialog open={!!tableToDelete} onOpenChange={(open) => !open && setTableToDelete(null)}>
         <AlertDialogContent className="rounded-2xl border-2">
           <AlertDialogHeader>
