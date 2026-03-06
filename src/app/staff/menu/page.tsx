@@ -13,7 +13,8 @@ import {
   CalendarDays,
   Pizza,
   ArrowRight,
-  ImageIcon
+  ImageIcon,
+  Eye
 } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -84,7 +85,7 @@ export default function MenuManagementPage() {
       imageUrl: newMenu.imageUrl || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=600&h=400&auto=format&fit=crop',
       description: newMenu.description,
       isAvailable: true,
-      price: 0, // Default price as it's removed from UI but might be required by schema
+      price: 0, 
       categoryId: 'general',
       createdAt: serverTimestamp()
     };
@@ -182,7 +183,7 @@ export default function MenuManagementPage() {
           </div>
           <Button variant="outline" asChild className="rounded-full hidden sm:flex">
             <Link href="/#menu" target="_blank" className="flex items-center gap-2">
-              Lihat Preview <ArrowRight className="w-4 h-4" />
+              Lihat Landing Page <ArrowRight className="w-4 h-4" />
             </Link>
           </Button>
         </header>
@@ -195,7 +196,7 @@ export default function MenuManagementPage() {
                   <CardTitle className="text-lg flex items-center gap-2">
                     <Plus className="w-5 h-5 text-primary" /> Tambah Menu Baru
                   </CardTitle>
-                  <CardDescription>Menu ini akan langsung muncul di landing page.</CardDescription>
+                  <CardDescription>Menu tanpa harga ini akan langsung tayang.</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <form onSubmit={handleAddMenu} className="space-y-4">
@@ -222,7 +223,12 @@ export default function MenuManagementPage() {
                           required
                         />
                       </div>
-                      <p className="text-[10px] text-muted-foreground">Gunakan link gambar dari Unsplash atau Imgur.</p>
+                      {newMenu.imageUrl && (
+                        <div className="relative h-32 w-full mt-2 rounded-lg overflow-hidden border border-border">
+                          <Image src={newMenu.imageUrl} alt="Preview" fill className="object-cover" unoptimized />
+                        </div>
+                      )}
+                      <p className="text-[10px] text-muted-foreground">Tip: Masukkan URL gambar dari hosting publik.</p>
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="description">Deskripsi</Label>
@@ -266,17 +272,25 @@ export default function MenuManagementPage() {
                         alt={item.name}
                         fill
                         className="object-cover"
+                        unoptimized
                       />
-                      {isAdmin && (
-                        <Button 
-                          variant="destructive" 
-                          size="icon"
-                          onClick={() => setMenuToDelete({id: item.id, name: item.name})}
-                          className="absolute top-2 right-2 rounded-full h-8 w-8 shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      )}
+                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                        {isAdmin && (
+                          <Button 
+                            variant="destructive" 
+                            size="icon"
+                            onClick={() => setMenuToDelete({id: item.id, name: item.name})}
+                            className="rounded-full h-10 w-10 shadow-lg"
+                          >
+                            <Trash2 className="w-5 h-5" />
+                          </Button>
+                        )}
+                        <Link href={item.imageUrl} target="_blank">
+                          <Button variant="secondary" size="icon" className="rounded-full h-10 w-10">
+                            <Eye className="w-5 h-5" />
+                          </Button>
+                        </Link>
+                      </div>
                     </div>
                     <CardHeader className="pb-3">
                       <CardTitle className="text-xl font-headline font-bold text-primary">{item.name}</CardTitle>
@@ -303,7 +317,7 @@ export default function MenuManagementPage() {
           <AlertDialogHeader>
             <AlertDialogTitle className="text-xl font-headline">Hapus Menu ini?</AlertDialogTitle>
             <AlertDialogDescription>
-              Hidangan <strong>{menuToDelete?.name}</strong> akan dihapus dari sistem dan landing page.
+              Hidangan <strong>{menuToDelete?.name}</strong> akan dihapus dari sistem secara permanen.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -312,7 +326,7 @@ export default function MenuManagementPage() {
               onClick={confirmDelete}
               className="bg-red-500 hover:bg-red-600 text-white rounded-full px-6"
             >
-              Hapus Sekarang
+              Ya, Hapus
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -48,7 +48,7 @@ export default function Home() {
               <MapPin className="w-8 h-8 gold-text" />
             </div>
             <h3 className="font-headline text-2xl font-bold mb-4">Lokasi Strategis</h3>
-            <p className="text-muted-foreground">Terletak di kawasan asri Baturaden, mudah diakses dengan area parkir luas.</p>
+            <p className="text-muted-foreground">Terletak di pusat kota, mudah diakses dengan area parkir luas dan aman.</p>
           </div>
         </div>
       </section>
@@ -72,7 +72,7 @@ export default function Home() {
                 <p className="text-muted-foreground font-headline text-xl">Menyiapkan hidangan lezat...</p>
               </div>
             ) : menuItems && menuItems.length > 0 ? (
-              menuItems.map((item: any, i) => (
+              menuItems.map((item: any) => (
                 <div key={item.id} className="group rounded-2xl bg-secondary/50 border border-white/5 hover:border-accent/50 transition-all duration-300 overflow-hidden flex flex-col shadow-sm">
                   <div className="relative h-64 w-full">
                     <Image 
@@ -80,19 +80,18 @@ export default function Home() {
                       alt={item.name}
                       fill
                       className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      unoptimized
                     />
                   </div>
                   <div className="p-8">
-                    <div className="flex justify-between items-start mb-4">
-                      <h4 className="font-headline text-2xl font-bold">{item.name}</h4>
-                    </div>
-                    <p className="text-muted-foreground font-light leading-relaxed">{item.description}</p>
+                    <h4 className="font-headline text-2xl font-bold mb-3">{item.name}</h4>
+                    <p className="text-muted-foreground font-light leading-relaxed line-clamp-3">{item.description}</p>
                   </div>
                 </div>
               ))
             ) : (
               <div className="col-span-full py-20 text-center border-2 border-dashed border-border rounded-3xl">
-                <p className="text-muted-foreground font-headline text-xl italic">Silakan hubungi staf kami untuk melihat menu fisik hari ini.</p>
+                <p className="text-muted-foreground font-headline text-xl italic">Silakan kunjungi restoran kami untuk melihat menu lengkap hari ini.</p>
               </div>
             )}
           </div>
