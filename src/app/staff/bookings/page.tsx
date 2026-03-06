@@ -20,7 +20,7 @@ import {
   Settings2
 } from 'lucide-react';
 import Link from 'next/link';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import { id } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { useUser, useAuth, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
@@ -54,6 +54,13 @@ export default function BookingsSchedulePage() {
   }, [db]);
 
   const { data: allBookings, isLoading: dataLoading } = useCollection(bookingsQuery);
+
+  // Identify dates with bookings for calendar indicators
+  const bookedDates = useMemo(() => {
+    if (!allBookings) return [];
+    const dates = allBookings.map(b => parseISO(b.date));
+    return dates;
+  }, [allBookings]);
 
   // Tables Query (for assignment)
   const tablesQuery = useMemoFirebase(() => {
@@ -187,6 +194,10 @@ export default function BookingsSchedulePage() {
                   selected={selectedDate}
                   onSelect={setSelectedDate}
                   className="rounded-xl border border-border bg-card"
+                  modifiers={{ booked: bookedDates }}
+                  modifiersClassNames={{
+                    booked: "relative after:absolute after:bottom-1 after:left-1/2 after:-translate-x-1/2 after:w-1 after:h-1 after:bg-accent after:rounded-full"
+                  }}
                 />
               </CardContent>
             </Card>
