@@ -142,7 +142,7 @@ export default function TableManagementPage() {
                       <Label htmlFor="tableNumber">Nomor Meja</Label>
                       <Input 
                         id="tableNumber"
-                        placeholder="Misal: T10 atau VIP3" 
+                        placeholder="Misal: 1 atau VIP1" 
                         value={newTable.number}
                         onChange={(e) => setNewTable({...newTable, number: e.target.value.toUpperCase()})}
                         required
@@ -190,30 +190,36 @@ export default function TableManagementPage() {
 
           {/* List Meja */}
           <div className="lg:col-span-8">
-            <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
+            <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6">
               {tablesLoading ? (
                 <div className="col-span-full py-20 text-center"><Loader2 className="animate-spin mx-auto text-primary" /></div>
               ) : (
                 tables?.map((table: any) => (
-                  <Card key={table.id} className="group hover:border-accent transition-all relative">
-                    <CardContent className="p-6 flex flex-col items-center justify-center">
+                  <Card key={table.id} className="group hover:border-accent transition-all relative border-border shadow-sm">
+                    <CardContent className="p-8 flex flex-col items-center justify-center min-h-[220px]">
                       {isAdmin && (
                         <button 
                           onClick={() => handleDeleteTable(table.id)}
-                          className="absolute top-2 right-2 p-2 text-muted-foreground hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
+                          className="absolute top-3 right-3 p-2 text-muted-foreground hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
                       )}
-                      <div className={cn(
-                        "w-12 h-12 rounded-full flex items-center justify-center mb-3 font-bold text-lg",
-                        table.type === 'VIP' ? "bg-primary text-white" : "bg-secondary text-primary"
-                      )}>
-                        {table.number}
+                      
+                      <div className="relative flex flex-col items-center justify-center mb-6">
+                        {/* Decorative circle background */}
+                        <div className="absolute w-16 h-16 bg-secondary/60 rounded-full -z-0" />
+                        <div className="relative z-10 text-center">
+                          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary/80 leading-none mb-1">MEJA</p>
+                          <p className="text-3xl font-headline font-bold text-primary leading-none">{table.number}</p>
+                        </div>
                       </div>
-                      <h4 className="font-bold text-center">{table.type}</h4>
-                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-1">
-                        <Users className="w-3.5 h-3.5" /> Kapasitas {table.capacity} Orang
+
+                      <h4 className="font-headline text-2xl font-bold text-foreground mb-2 text-center">{table.type}</h4>
+                      
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                        <Users className="w-4 h-4" /> 
+                        <span>Kapasitas {table.capacity} Orang</span>
                       </div>
                     </CardContent>
                   </Card>
