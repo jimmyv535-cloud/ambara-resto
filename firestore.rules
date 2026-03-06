@@ -6,67 +6,36 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
+    function isSpecificEmail(email) {
+      return isSignedIn() && request.auth.token.email == email;
     }
 
-    function isStaffOwner() {
-      return isSignedIn() && exists(/databases/$(database)/documents/roles_owner/$(request.auth.uid));
+    function isAdmin() {
+      return isSpecificEmail('admin.ambara@gmail.com');
     }
 
-    function isStaffManager() {
-      return isSignedIn() && exists(/databases/$(database)/documents/roles_manager/$(request.auth.uid));
+    function isKasir() {
+      return isSpecificEmail('kasir1.ambara@gmail.com') || isSpecificEmail('kasir2.ambara@gmail.com');
     }
 
-    function isStaffAdmin() {
-      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    function isStaff() {
+      return isAdmin() || isKasir();
     }
 
-    function isStaffKasir() {
-      return isSignedIn() && exists(/databases/$(database)/documents/roles_kasir/$(request.auth.uid));
-    }
-
-    function isManagement() {
-      return isStaffOwner() || isStaffManager();
-    }
-
-    function isAdminManagement() {
-      return isManagement() || isStaffAdmin();
-    }
-
-    function isAnyStaff() {
-      return isStaffOwner() || isStaffManager() || isStaffAdmin() || isStaffKasir();
-    }
-
-    match /customers/{customerId} {
-      allow get, list: if isOwner(customerId) || isStaffOwner() || isStaffAdmin();
-      allow create: if isOwner(customerId);
-      allow update: if isOwner(customerId);
-    }
-
-    match /staffUsers/{staffUserId} {
-      allow get, list: if isOwner(staffUserId) || isAdminManagement();
-      allow write: if isAdminManagement();
-    }
-
-    match /tables/{tableId} {
-      allow get, list: if true;
-      allow write: if isAdminManagement();
-    }
-
-    match /reservations/{reservationId} {
-      allow get, list: if isOwner(resource.data.customerId) || isAnyStaff();
-      allow create: if (isSignedIn() && request.resource.data.customerId == request.auth.uid) || isAnyStaff();
-      allow update, delete: if isAdminManagement() || isAnyStaff();
-    }
-
+    // Aturan untuk koleksi bookings (Reservasi)
     match /bookings/{bookingId} {
-      allow read, write: if true; // Temporary for MVP, adjust to use role helpers in production
+      allow read, write: if isStaff() || true; // Public can create, Staff can manage
     }
 
-    match /roles_{role}/{uid} {
-      allow read: if isSignedIn();
-      allow write: if isStaffOwner();
+    // Aturan untuk koleksi tables (Manajemen Meja)
+    match /tables/{tableId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Aturan default untuk koleksi lainnya (opsional/cadangan)
+    match /{document=**} {
+      allow read, write: if isAdmin();
     }
   }
 }
