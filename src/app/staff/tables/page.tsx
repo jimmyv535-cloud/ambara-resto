@@ -23,6 +23,7 @@ import { useUser, useAuth, useFirestore, useCollection } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { collection, addDoc, deleteDoc, doc, query, orderBy } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 export default function TableManagementPage() {
   const { user, isLoading: authLoading } = useUser();
@@ -80,7 +81,11 @@ export default function TableManagementPage() {
   };
 
   if (authLoading || !user) {
-    return <div className="min-h-screen flex items-center justify-center"><Loader2 className="animate-spin" /></div>;
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-secondary/20">
+        <Loader2 className="w-10 h-10 animate-spin text-primary" />
+      </div>
+    );
   }
 
   return (
@@ -134,8 +139,9 @@ export default function TableManagementPage() {
                 <CardContent>
                   <form onSubmit={handleAddTable} className="space-y-4">
                     <div className="space-y-2">
-                      <Label>Nomor Meja</Label>
+                      <Label htmlFor="tableNumber">Nomor Meja</Label>
                       <Input 
+                        id="tableNumber"
                         placeholder="Misal: T10 atau VIP3" 
                         value={newTable.number}
                         onChange={(e) => setNewTable({...newTable, number: e.target.value.toUpperCase()})}
@@ -143,19 +149,24 @@ export default function TableManagementPage() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label>Kapasitas (Orang)</Label>
+                      <Label htmlFor="capacity">Kapasitas (Orang)</Label>
                       <Input 
+                        id="capacity"
                         type="number" 
                         min="1"
-                        value={newTable.capacity}
-                        onChange={(e) => setNewTable({...newTable, capacity: parseInt(e.target.value)})}
+                        value={isNaN(newTable.capacity) ? '' : newTable.capacity}
+                        onChange={(e) => {
+                          const val = parseInt(e.target.value);
+                          setNewTable({...newTable, capacity: isNaN(val) ? 0 : val});
+                        }}
                         required
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label>Tipe</Label>
+                      <Label htmlFor="tableType">Tipe</Label>
                       <select 
-                        className="w-full h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
+                        id="tableType"
+                        className="w-full h-10 rounded-md border border-input bg-background px-3 py-2 text-sm focus:ring-2 focus:ring-accent outline-none"
                         value={newTable.type}
                         onChange={(e) => setNewTable({...newTable, type: e.target.value})}
                       >
@@ -181,31 +192,33 @@ export default function TableManagementPage() {
           <div className="lg:col-span-8">
             <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
               {tablesLoading ? (
-                <div className="col-span-full py-20 text-center"><Loader2 className="animate-spin mx-auto" /></div>
-              ) : tables?.map((table: any) => (
-                <Card key={table.id} className="group hover:border-accent transition-all">
-                  <CardContent className="p-6 flex flex-col items-center justify-center relative">
-                    {isAdmin && (
-                      <button 
-                        onClick={() => handleDeleteTable(table.id)}
-                        className="absolute top-2 right-2 p-2 text-muted-foreground hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    )}
-                    <div className={cn(
-                      "w-12 h-12 rounded-full flex items-center justify-center mb-3 font-bold text-lg",
-                      table.type === 'VIP' ? "bg-primary text-white" : "bg-secondary text-primary"
-                    )}>
-                      {table.number}
-                    </div>
-                    <h4 className="font-bold text-center">{table.type}</h4>
-                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-1">
-                      <Users className="w-3.5 h-3.5" /> Kapasitas {table.capacity} Orang
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+                <div className="col-span-full py-20 text-center"><Loader2 className="animate-spin mx-auto text-primary" /></div>
+              ) : (
+                tables?.map((table: any) => (
+                  <Card key={table.id} className="group hover:border-accent transition-all relative">
+                    <CardContent className="p-6 flex flex-col items-center justify-center">
+                      {isAdmin && (
+                        <button 
+                          onClick={() => handleDeleteTable(table.id)}
+                          className="absolute top-2 right-2 p-2 text-muted-foreground hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
+                      <div className={cn(
+                        "w-12 h-12 rounded-full flex items-center justify-center mb-3 font-bold text-lg",
+                        table.type === 'VIP' ? "bg-primary text-white" : "bg-secondary text-primary"
+                      )}>
+                        {table.number}
+                      </div>
+                      <h4 className="font-bold text-center">{table.type}</h4>
+                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-1">
+                        <Users className="w-3.5 h-3.5" /> Kapasitas {table.capacity} Orang
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))
+              )}
             </div>
             
             {tables?.length === 0 && !tablesLoading && (
