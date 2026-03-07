@@ -9,17 +9,17 @@ import Link from 'next/link';
 
 const slides = [
   {
-    image: 'https://i.imgur.com/eHXLoN0h.png',
+    image: 'https://i.imgur.com/eHXLoN0.png',
     title: 'Kemewahan Dalam Setiap Sajian',
     description: 'Nikmati perpaduan rasa autentik dan internasional dalam suasana yang elegan.',
   },
   {
-    image: 'https://i.imgur.com/FrUykIYh.png',
+    image: 'https://i.imgur.com/FrUykIY.png',
     title: 'Momen Istimewa Menanti Anda',
     description: 'Tempat sempurna untuk makan malam romantis maupun pertemuan keluarga hangat.',
   },
   {
-    image: 'https://i.imgur.com/5Nwce9wh.png',
+    image: 'https://i.imgur.com/5Nwce9w.png',
     title: 'Cita Rasa Tak Terlupakan',
     description: 'Bahan-bahan pilihan diolah oleh koki profesional untuk kepuasan kuliner Anda.',
   },
@@ -83,18 +83,18 @@ export function HeroSlider() {
         </div>
       ))}
 
-      {/* Navigation Buttons */}
+      {/* Navigation Buttons - Repositioned for Mobile */}
       <button
         onClick={prev}
-        className="absolute left-6 top-1/2 -translate-y-1/2 z-30 p-2 rounded-full bg-black/20 hover:bg-black/40 text-white transition-colors"
+        className="absolute left-4 md:left-6 top-[22%] md:top-1/2 md:-translate-y-1/2 z-30 p-2 rounded-full bg-black/20 hover:bg-black/40 text-white transition-colors"
       >
-        <ChevronLeft className="w-8 h-8" />
+        <ChevronLeft className="w-6 h-6 md:w-8 md:h-8" />
       </button>
       <button
         onClick={next}
-        className="absolute right-6 top-1/2 -translate-y-1/2 z-30 p-2 rounded-full bg-black/20 hover:bg-black/40 text-white transition-colors"
+        className="absolute right-4 md:right-6 top-[22%] md:top-1/2 md:-translate-y-1/2 z-30 p-2 rounded-full bg-black/20 hover:bg-black/40 text-white transition-colors"
       >
-        <ChevronRight className="w-8 h-8" />
+        <ChevronRight className="w-6 h-6 md:w-8 md:h-8" />
       </button>
 
       {/* Progress Dots */}
