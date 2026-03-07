@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Lock, User, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Lock, User, Eye, EyeOff, Loader2, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { signInWithEmailAndPassword } from 'firebase/auth';
@@ -58,21 +58,24 @@ export default function StaffLoginPage() {
   };
 
   return (
-    <main className="min-h-screen flex items-center justify-center p-6 bg-secondary/30">
+    <main className="min-h-screen flex flex-col items-center justify-center p-6 bg-secondary/30">
       <div className="w-full max-w-md bg-card p-10 rounded-3xl border border-border shadow-xl">
-        <div className="text-center mb-10">
-          <Link href="/" className="inline-flex flex-col items-center gap-4 mb-6 group">
-            <div className="relative w-20 h-20 overflow-hidden rounded-2xl shadow-lg transition-transform group-hover:scale-105">
-              <Image 
-                src="https://i.imgur.com/x6SPOOI.png" 
-                alt="Ambara Resto Logo" 
-                fill
-                className="object-contain bg-white"
-              />
-            </div>
-            <span className="font-headline text-3xl font-bold text-primary">Ambara</span>
+        <div className="mb-8">
+          <Link href="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors">
+            <ArrowLeft className="w-4 h-4" /> Kembali ke Beranda
           </Link>
-          <h1 className="text-2xl font-bold">Akses Staf</h1>
+        </div>
+
+        <div className="text-center mb-10">
+          <div className="relative w-24 h-24 mx-auto mb-6 overflow-hidden rounded-2xl shadow-lg">
+            <Image 
+              src="https://i.imgur.com/x6SPOOI.png" 
+              alt="Ambara Resto Logo" 
+              fill
+              className="object-contain bg-white p-2"
+            />
+          </div>
+          <h1 className="text-2xl font-bold font-headline">Akses Staf</h1>
           <p className="text-muted-foreground text-sm mt-2">Silakan masuk untuk mengelola reservasi.</p>
         </div>
 
