@@ -135,7 +135,7 @@ export default function Home() {
               <CardHeader className="bg-primary/5 border-b border-border py-8">
                 <CardTitle className="flex items-center gap-3 text-primary">
                   <CalendarDays className="w-8 h-8" />
-                  <span className="font-headline text-2xl md:text-3xl font-bold">Kalender Pesanan</span>
+                  <span className="font-headline text-2xl md:text-3xl font-bold">Kalender Reservasi</span>
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-0">
