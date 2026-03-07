@@ -1,0 +1,23 @@
+{
+  "name": "Ambara Resto",
+  "short_name": "Ambara",
+  "description": "Pengalaman Kuliner Istimewa di Ambara Resto",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#863F24",
+  "icons": [
+    {
+      "src": "https://i.imgur.com/x6SPOOI.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://i.imgur.com/x6SPOOI.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

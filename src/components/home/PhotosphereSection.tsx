@@ -4,13 +4,25 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE_LIB from 'three';
 import { Loader2, Move, Smartphone, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useToast } from '@/hooks/use-toast';
 
 export function PhotosphereSection() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
+  const { toast } = useToast();
+  
   const imageUrl = "https://lh3.googleusercontent.com/gps-cs-s/AHVAwermfVT8WvP0cGJzgGOSGIefh-30VTDCEzuDaMwj9AkMMkz7IHNj7-JeLGqG8CUS44W_yQxnYYMcYt_QgGbRnkol9XmLaMOFC-LGzByAWy8VC06h7zqj3meww2R0r4kIoVlNB17dnHgBS1oz=w1200-h600-k-no";
 
   useEffect(() => {
+    // PWA Installation Logic
+    const handleBeforeInstallPrompt = (e: any) => {
+      e.preventDefault();
+      setDeferredPrompt(e);
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+
     if (!containerRef.current) return;
 
     const width = containerRef.current.clientWidth;
@@ -82,17 +94,13 @@ export function PhotosphereSection() {
 
     const animate = () => {
       requestAnimationFrame(animate);
-
       lon += 0.05;
-
       lat = Math.max(-85, Math.min(85, lat));
       phi = THREE_LIB.MathUtils.degToRad(90 - lat);
       theta = THREE_LIB.MathUtils.degToRad(lon);
-
       const x = 500 * Math.sin(phi) * Math.cos(theta);
       const y = 500 * Math.cos(phi);
       const z = 500 * Math.sin(phi) * Math.sin(theta);
-
       camera.lookAt(x, y, z);
       renderer.render(scene, camera);
     };
@@ -113,6 +121,7 @@ export function PhotosphereSection() {
     return () => {
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
       containerRef.current?.removeEventListener('pointerdown', onPointerDown);
       containerRef.current?.removeEventListener('pointermove', onPointerMove);
       containerRef.current?.removeEventListener('wheel', onWheel);
@@ -120,6 +129,26 @@ export function PhotosphereSection() {
       geometry.dispose();
     };
   }, []);
+
+  const handleInstallClick = async () => {
+    if (!deferredPrompt) {
+      toast({
+        title: "Aplikasi Ambara",
+        description: "Aplikasi sudah terpasang atau browser Anda tidak mendukung fitur ini.",
+      });
+      return;
+    }
+
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    
+    if (outcome === 'accepted') {
+      console.log('User accepted the install prompt');
+      setDeferredPrompt(null);
+    } else {
+      console.log('User dismissed the install prompt');
+    }
+  };
 
   return (
     <section className="py-16 md:py-24 px-6 bg-white">
@@ -129,7 +158,10 @@ export function PhotosphereSection() {
           <p className="text-orange-600 font-black text-2xl md:text-4xl animate-pulse drop-shadow-sm">
             Dapatkan harga khusus untuk setiap booking melalui Aplikasi.
           </p>
-          <Button className="btn-accent rounded-full px-12 h-16 font-bold text-xl shadow-2xl shadow-accent/30 transition-all hover:scale-105 border-none">
+          <Button 
+            onClick={handleInstallClick}
+            className="btn-accent rounded-full px-12 h-16 font-bold text-xl shadow-2xl shadow-accent/30 transition-all hover:scale-105 border-none"
+          >
             <Download className="w-6 h-6 mr-3" /> Simpan ke Perangkat Anda
           </Button>
         </div>
