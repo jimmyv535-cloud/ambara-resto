@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { MessageSquare, X, Send, AlertCircle } from 'lucide-react';
+import { X, Send, AlertCircle } from 'lucide-react';
 import { aiChatbotCustomerService } from '@/ai/flows/ai-chatbot-customer-service';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
@@ -70,7 +70,7 @@ export function ChatWidget() {
     } catch (error) {
       setMessages(prev => [...prev, { 
         role: 'system', 
-        text: 'Maaf, Asisten Ambara sedang beristirahat sejenak (kendala koneksi). Silakan hubungi kami langsung via WhatsApp di wa.me/6285117218122 atau coba lagi nanti.' 
+        text: 'Maaf, Asisten Ambara sedang beristirahat sejenak (kendala koneksi). Silakan hubungi kami langsung via WhatsApp di https://wa.me/6285117218122 atau coba lagi nanti.' 
       }]);
     } finally {
       setIsLoading(false);
