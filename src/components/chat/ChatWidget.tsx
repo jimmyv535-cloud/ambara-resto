@@ -17,7 +17,7 @@ export function ChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<Message[]>([
-    { role: 'bot', text: 'Halo! Saya asisten virtual Ambara Resto. Ada yang bisa saya bantu hari ini?' }
+    { role: 'bot', text: 'Halo! Saya Asisten Ambara. Ada yang bisa saya bantu tentang reservasi atau menu kami hari ini?' }
   ]);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -35,7 +35,7 @@ export function ChatWidget() {
       const result = await aiChatbotCustomerService({ question: userMsg });
       setMessages(prev => [...prev, { role: 'bot', text: result.answer }]);
     } catch (error) {
-      setMessages(prev => [...prev, { role: 'bot', text: 'Maaf, saya sedang mengalami kendala teknis. Silakan hubungi kami via WhatsApp.' }]);
+      setMessages(prev => [...prev, { role: 'bot', text: 'Maaf, saya sedang mengalami kendala teknis. Silakan hubungi kami langsung via WhatsApp di wa.me/+6285117218122.' }]);
     } finally {
       setIsLoading(false);
     }
@@ -45,7 +45,7 @@ export function ChatWidget() {
     <div className="fixed bottom-6 right-6 z-[60]">
       {isOpen ? (
         <div className="w-80 sm:w-96 h-[500px] bg-card border border-border rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95">
-          <div className="bg-primary p-4 flex items-center justify-between text-white">
+          <div className="bg-[#863F24] p-4 flex items-center justify-between text-white">
             <div className="flex items-center gap-3">
               <div className="relative w-8 h-8 rounded-full overflow-hidden">
                 <Image 
@@ -55,7 +55,7 @@ export function ChatWidget() {
                   className="object-cover"
                 />
               </div>
-              <span className="font-medium">Asisten Ambara</span>
+              <span className="font-medium font-headline">Asisten Ambara</span>
             </div>
             <button onClick={() => setIsOpen(false)} className="hover:rotate-90 transition-transform">
               <X className="w-5 h-5" />
@@ -66,9 +66,9 @@ export function ChatWidget() {
             <div className="flex flex-col gap-4">
               {messages.map((msg, i) => (
                 <div key={i} className={cn(
-                  "max-w-[80%] rounded-2xl p-3 text-sm flex gap-2 items-start",
+                  "max-w-[85%] rounded-2xl p-3 text-sm flex gap-2 items-start",
                   msg.role === 'user' 
-                    ? "bg-accent text-accent-foreground self-end rounded-tr-none" 
+                    ? "bg-[#F2C334] text-[#1F1B1A] self-end rounded-tr-none font-medium" 
                     : "bg-secondary text-foreground self-start rounded-tl-none"
                 )}>
                   {msg.role === 'bot' && (
@@ -76,7 +76,7 @@ export function ChatWidget() {
                       <Image src={botIconUrl} alt="Bot" fill className="object-cover" />
                     </div>
                   )}
-                  <span>{msg.text}</span>
+                  <span className="whitespace-pre-wrap">{msg.text}</span>
                 </div>
               ))}
               {isLoading && (
@@ -94,12 +94,12 @@ export function ChatWidget() {
             <input
               type="text"
               className="flex-1 bg-secondary border-none rounded-full px-4 py-2 text-sm focus:ring-1 focus:ring-accent outline-none"
-              placeholder="Tulis pesan..."
+              placeholder="Tanya sesuatu..."
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSend()}
             />
-            <Button size="icon" className="rounded-full btn-accent shadow-sm" onClick={handleSend} disabled={isLoading}>
+            <Button size="icon" className="rounded-full bg-[#F2C334] hover:bg-[#d9af2e] text-[#1F1B1A] shadow-sm" onClick={handleSend} disabled={isLoading}>
               <Send className="w-4 h-4" />
             </Button>
           </div>
