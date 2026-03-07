@@ -99,8 +99,51 @@ export default function Home() {
         </div>
       </section>
 
-      {/* TikTok Section */}
+      {/* Instagram Section */}
       <section className="py-24 px-6 bg-secondary/10 overflow-hidden">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-16">
+            <span className="gold-text font-bold tracking-widest uppercase text-sm">Ikuti Perjalanan Kami</span>
+            <h2 className="font-headline text-3xl md:text-5xl font-bold mt-2 flex items-center justify-center gap-4">
+              <Instagram className="w-8 h-8 md:w-10 md:h-10 text-primary" /> @ambara.resto
+            </h2>
+            <p className="text-muted-foreground mt-4 max-w-2xl mx-auto">Temukan inspirasi kuliner harian dan momen hangat kami di Instagram resmi Ambara Resto.</p>
+          </div>
+          
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
+            {[1, 2, 3, 4].map((i) => (
+              <Link 
+                key={i}
+                href="https://www.instagram.com/ambara.resto/?hl=id" 
+                target="_blank"
+                className="group relative aspect-square overflow-hidden rounded-2xl border border-border shadow-md"
+              >
+                <Image 
+                  src={`https://picsum.photos/seed/insta-grid-${i}/600/600`} 
+                  alt={`Instagram Feed ${i}`}
+                  fill
+                  className="object-cover group-hover:scale-110 transition-transform duration-500"
+                  unoptimized
+                />
+                <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                  <Instagram className="w-8 h-8 text-white drop-shadow-lg" />
+                </div>
+              </Link>
+            ))}
+          </div>
+          
+          <div className="flex justify-center">
+            <Button asChild className="rounded-full btn-primary px-10 h-14 font-bold text-lg shadow-xl shadow-primary/20 transition-all hover:scale-105">
+              <Link href="https://www.instagram.com/ambara.resto/?hl=id" target="_blank" className="flex items-center gap-3">
+                <Instagram className="w-6 h-6" /> Kunjungi Instagram Kami
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* TikTok Section */}
+      <section className="py-24 px-6 bg-background overflow-hidden border-t border-border/30">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
             <span className="gold-text font-bold tracking-widest uppercase text-sm">Update Terkini</span>
@@ -169,7 +212,7 @@ export default function Home() {
               Membangun kenangan indah melalui hidangan lezat dan suasana yang tak terlupakan sejak tahun 2024.
             </p>
             <div className="flex gap-4">
-              <Link href="#" className="p-3 bg-secondary rounded-full hover:bg-accent hover:text-background transition-colors"><Instagram className="w-5 h-5" /></Link>
+              <Link href="https://www.instagram.com/ambara.resto/?hl=id" target="_blank" className="p-3 bg-secondary rounded-full hover:bg-accent hover:text-background transition-colors"><Instagram className="w-5 h-5" /></Link>
               <Link href="#" className="p-3 bg-secondary rounded-full hover:bg-accent hover:text-background transition-colors"><Facebook className="w-5 h-5" /></Link>
               <Link href="#" className="p-3 bg-secondary rounded-full hover:bg-accent hover:text-background transition-colors"><Twitter className="w-5 h-5" /></Link>
             </div>
