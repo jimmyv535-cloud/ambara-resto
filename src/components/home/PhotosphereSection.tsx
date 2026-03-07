@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
@@ -126,12 +125,12 @@ export function PhotosphereSection() {
     <section className="py-16 md:py-24 px-6 bg-white">
       <div className="max-w-7xl mx-auto text-center">
         {/* Banner Promosi Aplikasi */}
-        <div className="mb-12 flex flex-col items-center gap-3">
-          <p className="text-primary font-bold text-sm md:text-base animate-pulse">
+        <div className="mb-12 flex flex-col items-center gap-6">
+          <p className="text-orange-600 font-black text-2xl md:text-4xl animate-pulse drop-shadow-sm">
             Dapatkan harga khusus untuk setiap booking melalui Aplikasi.
           </p>
-          <Button className="btn-accent rounded-full px-10 h-14 font-bold text-lg shadow-xl shadow-accent/20 transition-all hover:scale-105 border-none">
-            <Download className="w-5 h-5 mr-3" /> Simpan ke Perangkat Anda
+          <Button className="btn-accent rounded-full px-12 h-16 font-bold text-xl shadow-2xl shadow-accent/30 transition-all hover:scale-105 border-none">
+            <Download className="w-6 h-6 mr-3" /> Simpan ke Perangkat Anda
           </Button>
         </div>
 
