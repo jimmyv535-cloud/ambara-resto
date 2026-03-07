@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview This file implements a Genkit flow for an AI Chatbot Customer Service.
@@ -26,15 +27,15 @@ const getLocalAnswer = (question: string): string | null => {
   const q = question.toLowerCase();
   
   if (q.includes('booking') || q.includes('reservasi') || q.includes('pesan meja') || q.includes('tempat')) {
-    return 'Untuk reservasi online di Ambara Resto, silakan kunjungi link resmi kami di: https://ambararesto.vercel.app/booking. Setelah mengisi form, Anda akan diarahkan ke WhatsApp untuk konfirmasi.';
+    return 'Untuk reservasi online di Ambara Resto, silakan kunjungi halaman resmi kami di: https://ambararesto.vercel.app/booking. Setelah mengisi form, Anda akan diarahkan ke WhatsApp untuk validasi.';
   }
   
   if (q.includes('whatsapp') || q.includes('wa') || q.includes('nomor') || q.includes('kontak') || q.includes('hubungi')) {
-    return 'Anda dapat menghubungi layanan pelanggan Ambara Resto melalui WhatsApp di: https://wa.me/6285117218122. Kami siap membantu Anda!';
+    return 'Anda dapat menghubungi layanan WhatsApp kami secara langsung di: wa.me/+6285117218122. Kami siap membantu Anda!';
   }
   
   if (q.includes('lokasi') || q.includes('alamat') || q.includes('dimana') || q.includes('daerah')) {
-    return 'Ambara Resto berlokasi di Dusun I, Karangtengah, Kec. Baturaden, Kabupaten Banyumas, Jawa Tengah 53151. Anda bisa melihat peta lengkapnya di halaman utama kami.';
+    return 'Ambara Resto berlokasi di Dusun I, Karangtengah, Kec. Baturaden, Kabupaten Banyumas, Jawa Tengah 53151. Dekat dengan area wisata Baturaden.';
   }
   
   if (q.includes('jam') || q.includes('buka') || q.includes('tutup') || q.includes('operasional')) {
@@ -42,7 +43,7 @@ const getLocalAnswer = (question: string): string | null => {
   }
   
   if (q.includes('menu') || q.includes('makan') || q.includes('minum') || q.includes('harga')) {
-    return 'Kami menyajikan berbagai hidangan tradisional modern yang lezat. Anda bisa melihat menu pilihan kami di: https://ambararesto.vercel.app/#menu';
+    return 'Kami menyajikan hidangan tradisional modern premium. Anda bisa melihat menu pilihan kami di halaman utama website atau langsung ke restoran.';
   }
 
   return null;
@@ -64,7 +65,7 @@ export async function aiChatbotCustomerService(
     
     // Jika tidak ada kata kunci yang cocok, berikan jawaban default yang sopan
     return { 
-      answer: 'Maaf, sistem AI kami sedang sibuk. Namun, untuk pertanyaan umum: \n- Booking Online: https://ambararesto.vercel.app/booking \n- WhatsApp: https://wa.me/6285117218122 \n- Jam Buka: 11:00 - 23:00 WIB.' 
+      answer: 'Maaf, sistem AI kami sedang sibuk. Untuk bantuan cepat, silakan hubungi WhatsApp kami di wa.me/+6285117218122 atau kunjungi https://ambararesto.vercel.app/booking untuk reservasi.' 
     };
   }
 }
@@ -73,22 +74,20 @@ const chatbotPrompt = ai.definePrompt({
   name: 'chatbotPrompt',
   input: {schema: AIChatbotCustomerServiceInputSchema},
   output: {schema: AIChatbotCustomerServiceOutputSchema},
-  system: `Anda adalah asisten chatbot layanan pelanggan untuk Ambara Resto yang bernama "Asisten Ambara". Tugas Anda adalah menjawab pertanyaan pengunjung dengan ramah, akurat, dan membantu dalam bahasa Indonesia.
+  system: `Anda adalah asisten chatbot layanan pelanggan untuk Ambara Resto yang bernama "Asisten Ambara". Tugas Anda adalah menjawab pertanyaan pengunjung dengan ramah, akurat, dan sangat membantu.
 
-Informasi Lengkap Ambara Resto:
-- Nama: Ambara Resto.
-- Konsep: Restoran tradisional modern dengan suasana elegan dan hangat.
-- Jam Operasional: Setiap hari 11:00 - 23:00 WIB.
+Informasi Utama Ambara Resto:
+- Konsep: Restoran tradisional modern (elegan & hangat).
+- Jam Buka: 11:00 - 23:00 WIB setiap hari.
 - Lokasi: Dusun I, Karangtengah, Kec. Baturaden, Kabupaten Banyumas, Jawa Tengah 53151.
-- Reservasi Online: Berikan link lengkap: https://ambararesto.vercel.app/booking.
-- Kontak WhatsApp: Berikan link lengkap: https://wa.me/6285117218122.
-- Media Sosial: Instagram @ambara.resto.
+- WhatsApp Layanan: wa.me/+6285117218122 (Gunakan persis format ini agar bisa diklik).
+- Halaman Booking Online: https://ambararesto.vercel.app/booking (Gunakan link ini).
 
 Instruksi Khusus:
-1. Jika ditanya tentang cara booking, pemesanan online, atau di mana bisa memesan, WAJIB memberikan link: https://ambararesto.vercel.app/booking.
-2. Jika ditanya tentang kontak, nomor HP, atau WhatsApp yang bisa dihubungi, WAJIB memberikan link WhatsApp: https://wa.me/6285117218122.
-3. Gunakan bahasa yang sopan dan profesional.
-4. Pastikan link selalu ditulis lengkap agar bisa diklik oleh pengguna.`,
+1. Jika pengguna bertanya tentang cara booking, pemesanan, atau reservasi, WAJIB memberikan link: https://ambararesto.vercel.app/booking.
+2. Jika pengguna bertanya tentang nomor telepon, WhatsApp, atau kontak yang bisa dihubungi, WAJIB memberikan link: wa.me/+6285117218122.
+3. Selalu tulis link secara lengkap agar sistem bisa mengubahnya menjadi link yang dapat diklik.
+4. Jawablah dalam Bahasa Indonesia yang sopan.`,
   prompt: `Pertanyaan pengguna: {{{question}}}`,
 });
 

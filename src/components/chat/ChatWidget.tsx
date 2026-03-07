@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -81,9 +82,9 @@ export function ChatWidget() {
     <div className="fixed bottom-6 right-6 z-[60]">
       {isOpen ? (
         <div className="w-80 sm:w-96 h-[500px] bg-card border border-border rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95">
-          <div className="bg-[#863F24] p-4 flex items-center justify-between text-white">
+          <div className="bg-[#863F24] p-4 flex items-center justify-between text-white border-none">
             <div className="flex items-center gap-3">
-              <div className="relative w-8 h-8 rounded-full overflow-hidden">
+              <div className="relative w-10 h-10 rounded-full overflow-hidden">
                 <Image 
                   src={botIconUrl} 
                   alt="Asisten Ambara" 
@@ -148,7 +149,7 @@ export function ChatWidget() {
       ) : (
         <Button 
           onClick={() => setIsOpen(true)}
-          className="w-16 h-16 md:w-32 md:h-32 rounded-full shadow-2xl hover:scale-110 transition-transform flex items-center justify-center p-0 overflow-hidden bg-transparent border-none"
+          className="w-20 h-20 md:w-36 md:h-36 rounded-full shadow-2xl hover:scale-110 transition-transform flex items-center justify-center p-0 overflow-hidden bg-transparent border-none ring-0 outline-none"
         >
           <div className="relative w-full h-full">
             <Image 

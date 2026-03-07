@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -9,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { 
   Utensils, 
   Clock, 
@@ -118,105 +119,138 @@ export default function Home() {
 
       <PhotosphereSection />
 
-      {/* Reservation Schedule Section - Full Width Responsive */}
-      <section id="jadwal" className="py-24 px-6 bg-secondary/5">
+      {/* Reservation Schedule Section - Full Width Modern Grid View */}
+      <section id="jadwal" className="py-24 px-4 bg-secondary/5">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
             <span className="gold-text font-bold tracking-widest uppercase text-sm">Informasi Terkini</span>
             <h2 className="font-headline text-4xl md:text-5xl font-bold mt-2">Jadwal & Status Reservasi</h2>
-            <p className="text-muted-foreground mt-4 max-w-2xl mx-auto">
+            <p className="text-muted-foreground mt-4 max-w-2xl mx-auto px-4">
               Lihat ketersediaan meja dan cek status pesanan Anda secara mandiri untuk kenyamanan kunjungan Anda.
             </p>
           </div>
 
-          <div className="flex flex-col gap-10">
-            {/* Calendar - Full Width */}
-            <Card className="border-none shadow-xl overflow-hidden rounded-3xl bg-background w-full">
-              <CardContent className="p-8 md:p-12">
-                <div className="flex items-center gap-3 mb-8 text-primary">
+          <div className="space-y-12">
+            {/* Calendar - Modern Box Grid View */}
+            <Card className="border border-border shadow-2xl overflow-hidden rounded-3xl bg-background">
+              <CardHeader className="bg-primary/5 border-b border-border py-8">
+                <CardTitle className="flex items-center gap-3 text-primary">
                   <CalendarDays className="w-8 h-8" />
-                  <h3 className="font-headline text-2xl md:text-3xl font-bold">Kalender Pesanan</h3>
-                </div>
-                <div className="bg-secondary/20 p-6 md:p-10 rounded-3xl flex flex-col items-center">
+                  <span className="font-headline text-2xl md:text-3xl font-bold">Kalender Pesanan</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-0">
+                <div className="w-full">
                   <Calendar
                     mode="single"
                     selected={selectedDate}
                     onSelect={setSelectedDate}
-                    className="w-full max-w-md scale-110 md:scale-125"
+                    className="w-full"
+                    classNames={{
+                      months: "w-full",
+                      month: "w-full space-y-0",
+                      month_caption: "flex justify-center pt-6 pb-8 relative items-center border-b border-border bg-background",
+                      caption_label: "text-xl font-headline font-bold text-primary",
+                      nav: "space-x-1 flex items-center",
+                      button_previous: "absolute left-6 h-10 w-10 bg-secondary hover:bg-primary hover:text-white transition-colors p-0 rounded-full flex items-center justify-center",
+                      button_next: "absolute right-6 h-10 w-10 bg-secondary hover:bg-primary hover:text-white transition-colors p-0 rounded-full flex items-center justify-center",
+                      month_grid: "w-full border-collapse",
+                      weekdays: "flex w-full bg-secondary/30 border-b border-border",
+                      weekday: "text-muted-foreground w-full font-bold text-[10px] md:text-xs uppercase tracking-widest py-4 text-center border-r border-border last:border-0",
+                      week: "flex w-full border-b border-border last:border-0",
+                      day: "h-20 sm:h-28 md:h-36 lg:h-44 w-full text-center text-sm p-0 relative focus-within:relative focus-within:z-20 border-r border-border last:border-0",
+                      day_button: "h-full w-full p-2 md:p-4 font-normal flex flex-col items-start justify-start hover:bg-primary/5 transition-all rounded-none outline-none",
+                      selected: "bg-primary/10 font-bold",
+                      today: "bg-accent/10 text-accent-foreground font-black after:content-['HARI_INI'] after:text-[8px] after:mt-1 after:block after:opacity-50",
+                      outside: "day-outside text-muted-foreground/20 opacity-30 bg-secondary/5",
+                      disabled: "text-muted-foreground opacity-50",
+                      hidden: "invisible",
+                    }}
                     modifiers={{ booked: bookedDates }}
                     modifiersClassNames={{
-                      booked: "relative after:absolute after:bottom-1 after:left-1/2 after:-translate-x-1/2 after:w-1.5 after:h-1.5 after:bg-accent after:rounded-full font-bold"
+                      booked: "relative after:absolute after:top-2 after:right-2 after:w-2 md:after:w-3 after:h-2 md:after:h-3 after:bg-accent after:rounded-full after:shadow-sm"
                     }}
                   />
-                  <div className="mt-12 flex flex-wrap items-center justify-center gap-8 text-sm text-muted-foreground">
-                    <div className="flex items-center gap-3">
-                      <div className="w-4 h-4 bg-accent rounded-full" />
-                      <span>Ada Reservasi Terdaftar</span>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <div className="w-4 h-4 bg-primary rounded-full" />
-                      <span>Tanggal Terpilih</span>
-                    </div>
+                </div>
+                <div className="p-6 bg-secondary/10 flex flex-wrap items-center justify-center gap-8 text-xs text-muted-foreground border-t border-border">
+                  <div className="flex items-center gap-2">
+                    <div className="w-3 h-3 bg-accent rounded-full" />
+                    <span>Terisi</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-3 h-3 bg-accent/10 border border-accent/30 rounded-sm" />
+                    <span>Hari Ini</span>
                   </div>
                 </div>
               </CardContent>
             </Card>
 
-            {/* Status Check - Full Width */}
-            <Card className="border-none shadow-xl rounded-3xl bg-background overflow-hidden w-full">
-              <CardContent className="p-8 md:p-12">
-                <div className="flex items-center gap-3 mb-8 text-primary">
-                  <Search className="w-8 h-8" />
-                  <h3 className="font-headline text-2xl md:text-3xl font-bold">Cek Status Pesanan Anda</h3>
-                </div>
-                <div className="space-y-6 max-w-3xl">
-                  <p className="text-muted-foreground">
-                    Masukkan nama atau nomor WhatsApp yang Anda daftarkan saat melakukan reservasi untuk melihat status konfirmasi tim kami.
-                  </p>
-                  <div className="relative">
-                    <Search className="absolute left-6 top-1/2 -translate-y-1/2 w-6 h-6 text-muted-foreground" />
+            {/* Status Check - Refined Full Width */}
+            <Card className="border border-border shadow-xl rounded-3xl bg-background overflow-hidden">
+              <div className="p-8 md:p-12">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 mb-12">
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-3 text-primary">
+                      <Search className="w-8 h-8" />
+                      <h3 className="font-headline text-2xl md:text-3xl font-bold">Cek Status Pesanan</h3>
+                    </div>
+                    <p className="text-muted-foreground">
+                      Gunakan nama atau nomor WhatsApp untuk memantau status konfirmasi tim kami.
+                    </p>
+                  </div>
+                  <div className="relative w-full md:max-w-md">
+                    <Search className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                     <Input 
-                      placeholder="Masukkan Nama atau Nomor WhatsApp..." 
-                      className="pl-16 h-16 text-lg rounded-full border-secondary bg-secondary/30 focus:bg-background transition-all"
+                      placeholder="Nama / No. WhatsApp..." 
+                      className="pl-14 h-16 text-lg rounded-2xl border-secondary bg-secondary/20 focus:bg-background transition-all"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                     />
                   </div>
                 </div>
 
-                <div className="mt-12 space-y-4">
+                <div className="grid gap-4">
                   {searchQuery.length > 0 && searchQuery.length < 3 && (
-                    <p className="text-sm text-center text-muted-foreground animate-pulse">Ketik minimal 3 karakter untuk mencari...</p>
+                    <div className="text-center py-8 text-sm text-muted-foreground animate-pulse">
+                      Terus mengetik... (minimal 3 karakter)
+                    </div>
                   )}
                   
                   {searchQuery.length >= 3 && searchResults.length === 0 && (
-                    <div className="text-center py-16 bg-secondary/10 rounded-3xl border-2 border-dashed border-border">
-                      <AlertCircle className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
-                      <p className="text-lg text-muted-foreground font-medium">Data tidak ditemukan. Pastikan ejaan nama sudah benar.</p>
+                    <div className="text-center py-16 bg-secondary/5 rounded-3xl border border-dashed border-border">
+                      <AlertCircle className="w-10 h-10 mx-auto text-muted-foreground/50 mb-4" />
+                      <p className="text-muted-foreground">Data tidak ditemukan. Pastikan ejaan nama sudah benar.</p>
                     </div>
                   )}
 
                   {searchResults.map((result: any) => (
                     <div 
                       key={result.id} 
-                      className="flex items-center justify-between p-6 bg-secondary/30 rounded-3xl border border-transparent hover:border-accent/50 transition-all animate-in fade-in slide-in-from-bottom-4 shadow-sm"
+                      className="flex flex-col sm:flex-row sm:items-center justify-between p-6 bg-secondary/10 rounded-2xl border border-border/50 hover:border-accent/50 transition-all shadow-sm"
                     >
-                      <div className="flex gap-6 items-center">
-                        <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center shadow-md">
-                          <Clock className="w-7 h-7 text-primary" />
+                      <div className="flex gap-5 items-center mb-4 sm:mb-0">
+                        <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center shadow-sm shrink-0">
+                          <CheckCircle2 className={cn(
+                            "w-6 h-6",
+                            result.status === 'Confirmed' ? "text-green-500" : "text-yellow-500"
+                          )} />
                         </div>
                         <div>
-                          <h4 className="font-bold text-lg md:text-xl">{result.name}</h4>
-                          <p className="text-xs md:text-sm text-muted-foreground uppercase tracking-widest mt-1">
-                            {format(parseISO(result.date), 'EEEE, d MMMM yyyy', { locale: id })} • {result.time} WIB
-                          </p>
+                          <h4 className="font-bold text-lg">{result.name}</h4>
+                          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground mt-1">
+                            <span className="font-medium text-primary">
+                              {format(parseISO(result.date), 'EEEE, d MMM yyyy', { locale: id })}
+                            </span>
+                            <span>{result.time} WIB</span>
+                            <span>{result.guests} Tamu</span>
+                          </div>
                         </div>
                       </div>
                       <Badge className={cn(
-                        "rounded-full px-6 py-2 text-xs md:text-sm font-bold uppercase",
-                        result.status === 'Confirmed' ? "bg-green-100 text-green-700 hover:bg-green-100" : 
-                        result.status === 'Cancelled' ? "bg-red-100 text-red-700 hover:bg-red-100" : 
-                        "bg-yellow-100 text-yellow-700 hover:bg-yellow-100"
+                        "rounded-full px-5 py-1.5 text-[10px] md:text-xs font-bold uppercase tracking-widest",
+                        result.status === 'Confirmed' ? "bg-green-500 text-white hover:bg-green-600 border-none" : 
+                        result.status === 'Cancelled' ? "bg-red-500 text-white hover:bg-red-600 border-none" : 
+                        "bg-yellow-500 text-white hover:bg-yellow-600 border-none"
                       )}>
                         {result.status === 'Confirmed' ? 'Terkonfirmasi' : 
                          result.status === 'Cancelled' ? 'Dibatalkan' : 'Menunggu Konfirmasi'}
@@ -224,7 +258,7 @@ export default function Home() {
                     </div>
                   ))}
                 </div>
-              </CardContent>
+              </div>
             </Card>
           </div>
         </div>
