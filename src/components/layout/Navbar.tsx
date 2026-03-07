@@ -25,6 +25,7 @@ export function Navbar() {
   const navLinks = [
     { name: 'Beranda', href: '/' },
     { name: 'Tentang Kami', href: '/#tentang' },
+    { name: 'Jadwal', href: '/#jadwal' },
     { name: 'Menu', href: '/#menu' },
     { name: 'Lokasi', href: '/#lokasi' },
   ];
@@ -36,7 +37,7 @@ export function Navbar() {
       "fixed top-0 left-0 right-0 z-50 transition-all duration-300 px-6 py-4",
       shouldHaveBackground ? "bg-white shadow-md py-3" : "bg-transparent"
     )}>
-      <div className="max-w-7xl auto flex items-center justify-between">
+      <div className="max-w-7xl mx-auto flex items-center justify-between">
         <Link href="/" className="flex items-center gap-3 group">
           <div className="relative w-10 h-10 overflow-hidden rounded-lg">
             <Image 

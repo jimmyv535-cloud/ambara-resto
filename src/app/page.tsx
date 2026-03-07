@@ -1,21 +1,45 @@
 'use client';
 
+import { useState, useMemo } from 'react';
 import { Navbar } from '@/components/layout/Navbar';
 import { HeroSlider } from '@/components/home/HeroSlider';
 import { PhotosphereSection } from '@/components/home/PhotosphereSection';
 import { ChatWidget } from '@/components/chat/ChatWidget';
 import { Button } from '@/components/ui/button';
-import { Utensils, Clock, MapPin, Phone, Instagram, Facebook, Twitter, RefreshCcw, Video } from 'lucide-react';
+import { Calendar } from '@/components/ui/calendar';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
+import { 
+  Utensils, 
+  Clock, 
+  MapPin, 
+  Phone, 
+  Instagram, 
+  Facebook, 
+  Twitter, 
+  RefreshCcw, 
+  Video, 
+  Search, 
+  CalendarDays, 
+  CheckCircle2, 
+  AlertCircle 
+} from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { query, collection, orderBy, limit } from 'firebase/firestore';
+import { query, collection, orderBy, limit, where } from 'firebase/firestore';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { format, parseISO } from 'date-fns';
+import { id } from 'date-fns/locale';
 import Script from 'next/script';
 
 export default function Home() {
   const db = useFirestore();
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
 
+  // Menu Items Query
   const menuQuery = useMemoFirebase(() => {
     if (!db) return null;
     return query(collection(db, 'menuItems'), orderBy('createdAt', 'desc'), limit(6));
@@ -23,20 +47,39 @@ export default function Home() {
 
   const { data: menuItems, isLoading: menuLoading } = useCollection(menuQuery);
 
+  // All Bookings for Calendar & Search
+  const bookingsQuery = useMemoFirebase(() => {
+    if (!db) return null;
+    return query(collection(db, 'bookings'), orderBy('date', 'asc'));
+  }, [db]);
+
+  const { data: bookings } = useCollection(bookingsQuery);
+
+  // Identify dates with bookings for calendar indicators
+  const bookedDates = useMemo(() => {
+    if (!bookings) return [];
+    return bookings
+      .filter(b => b.date && b.status !== 'Cancelled')
+      .map(b => parseISO(b.date));
+  }, [bookings]);
+
+  // Search Results
+  const searchResults = useMemo(() => {
+    if (!bookings || searchQuery.length < 3) return [];
+    const lowerQuery = searchQuery.toLowerCase();
+    return bookings.filter(b => 
+      (b.name?.toLowerCase().includes(lowerQuery)) || 
+      (b.phone?.includes(searchQuery))
+    ).slice(0, 5);
+  }, [bookings, searchQuery]);
+
   const instaImages = PlaceHolderImages.filter(img => img.id.startsWith('insta-'));
 
   const getOptimizedMenuImage = (url: string | undefined) => {
     if (!url) return 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=600&h=400&auto=format&fit=crop';
-    
-    // Strategi optimasi Imgur
     if (url.includes('i.imgur.com')) {
-      return url
-        .replace('.png', 'h.png')
-        .replace('.jpeg', 'h.jpeg')
-        .replace('.jpg', 'h.jpg');
+      return url.replace('.png', 'h.png').replace('.jpeg', 'h.jpeg').replace('.jpg', 'h.jpg');
     }
-    
-    // Untuk Firebase Storage atau sumber lain, gunakan URL asli
     return url;
   };
 
@@ -73,6 +116,135 @@ export default function Home() {
       </section>
 
       <PhotosphereSection />
+
+      {/* Reservation Schedule Section */}
+      <section id="jadwal" className="py-24 px-6 bg-secondary/10">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-16">
+            <span className="gold-text font-bold tracking-widest uppercase text-sm">Informasi Terkini</span>
+            <h2 className="font-headline text-4xl md:text-5xl font-bold mt-2">Jadwal & Status Reservasi</h2>
+            <p className="text-muted-foreground mt-4 max-w-2xl mx-auto">
+              Lihat ketersediaan meja dan cek status pesanan Anda secara mandiri.
+            </p>
+          </div>
+
+          <div className="grid lg:grid-cols-2 gap-12 items-start">
+            {/* Calendar Column */}
+            <Card className="border-none shadow-xl overflow-hidden rounded-3xl bg-background">
+              <CardContent className="p-8">
+                <div className="flex items-center gap-3 mb-6 text-primary">
+                  <CalendarDays className="w-6 h-6" />
+                  <h3 className="font-headline text-2xl font-bold">Kalender Pesanan</h3>
+                </div>
+                <div className="flex justify-center bg-secondary/20 p-4 rounded-2xl">
+                  <Calendar
+                    mode="single"
+                    selected={selectedDate}
+                    onSelect={setSelectedDate}
+                    className="w-full"
+                    modifiers={{ booked: bookedDates }}
+                    modifiersClassNames={{
+                      booked: "relative after:absolute after:bottom-1 after:left-1/2 after:-translate-x-1/2 after:w-1.5 after:h-1.5 after:bg-accent after:rounded-full font-bold"
+                    }}
+                  />
+                </div>
+                <div className="mt-6 flex items-center gap-4 text-xs text-muted-foreground">
+                  <div className="flex items-center gap-2">
+                    <div className="w-3 h-3 bg-accent rounded-full" />
+                    <span>Ada Reservasi</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-3 h-3 bg-primary rounded-full" />
+                    <span>Terpilih</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Status Check Column */}
+            <div className="space-y-8">
+              <Card className="border-none shadow-xl rounded-3xl bg-background overflow-hidden">
+                <CardContent className="p-8">
+                  <div className="flex items-center gap-3 mb-6 text-primary">
+                    <Search className="w-6 h-6" />
+                    <h3 className="font-headline text-2xl font-bold">Cek Status Pesanan</h3>
+                  </div>
+                  <div className="space-y-4">
+                    <p className="text-sm text-muted-foreground">
+                      Masukkan nama atau nomor WhatsApp yang Anda daftarkan saat melakukan reservasi.
+                    </p>
+                    <div className="relative">
+                      <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                      <Input 
+                        placeholder="Cari Nama atau Nomor WhatsApp..." 
+                        className="pl-12 h-14 rounded-full border-secondary bg-secondary/30 focus:bg-background transition-all"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="mt-8 space-y-4">
+                    {searchQuery.length > 0 && searchQuery.length < 3 && (
+                      <p className="text-xs text-center text-muted-foreground">Ketik minimal 3 karakter untuk mencari...</p>
+                    )}
+                    
+                    {searchQuery.length >= 3 && searchResults.length === 0 && (
+                      <div className="text-center py-8 bg-secondary/20 rounded-2xl border-2 border-dashed border-border">
+                        <AlertCircle className="w-8 h-8 mx-auto text-muted-foreground mb-2" />
+                        <p className="text-sm text-muted-foreground font-medium">Data tidak ditemukan.</p>
+                      </div>
+                    )}
+
+                    {searchResults.map((result: any) => (
+                      <div 
+                        key={result.id} 
+                        className="flex items-center justify-between p-4 bg-secondary/20 rounded-2xl border border-transparent hover:border-accent/30 transition-all animate-in fade-in slide-in-from-bottom-2"
+                      >
+                        <div className="flex gap-4 items-center">
+                          <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center shadow-sm">
+                            <Clock className="w-6 h-6 text-primary" />
+                          </div>
+                          <div>
+                            <h4 className="font-bold text-sm">{result.name}</h4>
+                            <p className="text-[10px] text-muted-foreground uppercase tracking-wider">
+                              {format(parseISO(result.date), 'dd MMM yyyy')} • {result.time} WIB
+                            </p>
+                          </div>
+                        </div>
+                        <Badge className={cn(
+                          "rounded-full px-4 py-1 text-[10px] font-bold uppercase",
+                          result.status === 'Confirmed' ? "bg-green-100 text-green-700 hover:bg-green-100" : 
+                          result.status === 'Cancelled' ? "bg-red-100 text-red-700 hover:bg-red-100" : 
+                          "bg-yellow-100 text-yellow-700 hover:bg-yellow-100"
+                        )}>
+                          {result.status === 'Confirmed' ? 'Terkonfirmasi' : 
+                           result.status === 'Cancelled' ? 'Dibatalkan' : 'Menunggu'}
+                        </Badge>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+
+              <div className="bg-primary/5 rounded-3xl p-8 border border-primary/10">
+                <div className="flex gap-4">
+                  <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
+                    <Phone className="w-6 h-6 text-primary" />
+                  </div>
+                  <div>
+                    <h4 className="font-bold mb-1">Butuh bantuan reservasi?</h4>
+                    <p className="text-sm text-muted-foreground mb-4">Tim kami siap membantu Anda melakukan pemesanan meja secara langsung melalui WhatsApp.</p>
+                    <Button asChild variant="outline" className="rounded-full border-primary text-primary hover:bg-primary hover:text-white transition-all">
+                      <Link href="https://wa.me/6285117218122" target="_blank">Hubungi WhatsApp</Link>
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Menu Highlight */}
       <section id="menu" className="py-24 px-6 bg-background">
