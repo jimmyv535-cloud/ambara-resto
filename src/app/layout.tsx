@@ -15,7 +15,9 @@ export const metadata: Metadata = {
       { url: 'https://i.imgur.com/x6SPOOI.png', type: 'image/png' }
     ],
     shortcut: '/favicon.ico',
-    apple: 'https://i.imgur.com/x6SPOOI.png',
+    apple: [
+      { url: 'https://i.imgur.com/x6SPOOI.png', sizes: '180x180', type: 'image/png' },
+    ],
   },
 };
 
@@ -30,7 +32,6 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet" />
-        <link rel="manifest" href="/manifest.json" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content="Ambara Resto" />
