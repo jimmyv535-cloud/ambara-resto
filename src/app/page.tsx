@@ -111,24 +111,27 @@ export default function Home() {
           </div>
           
           <div className="flex justify-center w-full px-2">
-            <div className="w-full max-w-full sm:max-w-[605px] lg:max-w-[800px] bg-card rounded-3xl overflow-hidden shadow-2xl border border-border p-2 md:p-6 transition-all hover:shadow-accent/10 duration-500">
-              <div className="flex justify-center">
+            <div className="w-full max-w-full sm:max-w-[605px] lg:max-w-[800px] bg-card rounded-3xl overflow-hidden shadow-2xl border border-border p-2 md:p-6 transition-all hover:shadow-accent/10 duration-500 min-h-[500px]">
+              <div className="flex justify-center w-full">
                 <blockquote 
                   className="tiktok-embed w-full" 
                   cite="https://www.tiktok.com/@ambara.resto" 
                   data-unique-id="ambara.resto" 
                   data-embed-from="embed_page" 
                   data-embed-type="creator"
-                  style={{ minWidth: '325px', width: '100%' }}
+                  style={{ minWidth: '325px', width: '100%', minHeight: '500px' }}
                 >
-                  <section>
-                    <Link target="_blank" href="https://www.tiktok.com/@ambara.resto?refer=embed" className="hover:text-primary transition-colors font-bold flex items-center justify-center py-10">
-                      <RefreshCcw className="w-5 h-5 animate-spin mr-2" /> Memuat Feed @ambara.resto...
+                  <section className="flex items-center justify-center py-20">
+                    <Link target="_blank" href="https://www.tiktok.com/@ambara.resto?refer=embed" className="hover:text-primary transition-colors font-bold flex flex-col items-center gap-4">
+                      <div className="w-16 h-16 rounded-full bg-secondary flex items-center justify-center">
+                        <RefreshCcw className="w-6 h-6 animate-spin text-primary" />
+                      </div>
+                      <span className="text-muted-foreground text-sm">Memuat Feed @ambara.resto...</span>
                     </Link>
                   </section>
                 </blockquote>
               </div>
-              <Script async src="https://www.tiktok.com/embed.js" strategy="afterInteractive" />
+              <Script async src="https://www.tiktok.com/embed.js" strategy="lazyOnload" />
             </div>
           </div>
         </div>
