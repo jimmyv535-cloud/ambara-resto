@@ -164,7 +164,7 @@ export default function StaffDashboard() {
         <header className="flex flex-col sm:flex-row sm:items-center justify-between mb-10 gap-4">
           <div>
             <h1 className="text-3xl font-bold text-foreground font-headline">Dashboard Staf</h1>
-            <p className="text-muted-foreground text-sm">Admin: {user.email}</p>
+            <p className="text-muted-foreground text-sm">Status Login: {user.email}</p>
           </div>
           <div className="flex items-center gap-3">
             <div className="relative flex-1 sm:flex-none">
@@ -249,12 +249,12 @@ export default function StaffDashboard() {
                   </div>
                 ))}
                 <Link href="/staff/bookings" className="block text-center p-4 text-primary font-bold text-sm hover:underline">
-                  Lihat Semua Jadwal &rarr;
+                  Lihat Jadwal & Okupansi Meja &rarr;
                 </Link>
               </div>
             ) : (
               <div className="py-20 text-center border-2 border-dashed border-border rounded-3xl">
-                <p className="text-muted-foreground">Tidak ada aktivitas hari ini.</p>
+                <p className="text-muted-foreground">Tidak ada aktivitas pada tanggal ini.</p>
               </div>
             )}
           </div>

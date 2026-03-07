@@ -245,13 +245,13 @@ export default function BookingsSchedulePage() {
           <p className="text-muted-foreground text-sm">Lihat dan kelola semua pesanan meja tamu.</p>
         </header>
 
-        {/* Section Okupasi Meja Full Lebar di Atas */}
+        {/* Section Okupasi Meja Full Lebar di Atas - Diakses oleh Admin & Kasir */}
         <div className="mb-10">
           <Card className="border-border shadow-sm overflow-hidden">
             <CardHeader className="bg-secondary/20 pb-4">
               <CardTitle className="text-sm flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Grid className="w-4 h-4 text-primary" /> Okupansi Meja Real-time: {selectedDate ? format(selectedDate, 'd MMMM yyyy', { locale: id }) : '-'}
+                  <Grid className="w-4 h-4 text-primary" /> Status Meja: {selectedDate ? format(selectedDate, 'd MMMM yyyy', { locale: id }) : '-'}
                 </div>
                 <div className="flex items-center gap-4">
                   <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
@@ -292,7 +292,7 @@ export default function BookingsSchedulePage() {
                 })}
                 {sortedTables.length === 0 && (
                   <div className="col-span-full py-10 text-center text-muted-foreground text-sm italic">
-                    Belum ada data meja yang ditambahkan.
+                    Belum ada data meja.
                   </div>
                 )}
               </div>
@@ -326,7 +326,7 @@ export default function BookingsSchedulePage() {
               </CardHeader>
               <CardContent className="pt-2">
                 <div className="text-4xl font-headline font-bold mb-1">{filteredBookings.length}</div>
-                <p className="text-xs opacity-70">Total reservasi untuk tanggal yang dipilih.</p>
+                <p className="text-xs opacity-70">Reservasi aktif pada tanggal terpilih.</p>
               </CardContent>
             </Card>
           </div>
@@ -336,9 +336,6 @@ export default function BookingsSchedulePage() {
               <h2 className="text-xl font-bold">
                 Daftar Pesanan: {selectedDate ? format(selectedDate, 'd MMMM yyyy', { locale: id }) : 'Pilih Tanggal'}
               </h2>
-              <Badge variant="outline" className="border-primary text-primary font-bold self-start sm:self-auto px-4 py-1">
-                {filteredBookings.length} Aktif
-              </Badge>
             </div>
 
             {dataLoading ? (
@@ -393,15 +390,13 @@ export default function BookingsSchedulePage() {
                           </Button>
                           
                           {booking.status === 'Pending' && (
-                            <>
-                              <Button 
-                                variant="ghost" size="icon" className="text-green-600 rounded-full h-9 w-9 hover:bg-green-50"
-                                onClick={() => updateStatus(booking.id, 'Confirmed')}
-                                title="Konfirmasi"
-                              >
-                                <CheckCircle2 className="w-5 h-5" />
-                              </Button>
-                            </>
+                            <Button 
+                              variant="ghost" size="icon" className="text-green-600 rounded-full h-9 w-9 hover:bg-green-50"
+                              onClick={() => updateStatus(booking.id, 'Confirmed')}
+                              title="Konfirmasi"
+                            >
+                              <CheckCircle2 className="w-5 h-5" />
+                            </Button>
                           )}
                         </div>
                       </div>
@@ -422,7 +417,7 @@ export default function BookingsSchedulePage() {
         <DialogContent className="max-w-md w-[95vw] rounded-2xl">
           <DialogHeader>
             <DialogTitle className="text-2xl font-headline">Alokasi Meja</DialogTitle>
-            <DialogDescription>Pilih satu atau beberapa meja untuk reservasi <strong>{assigningBooking?.name}</strong>.</DialogDescription>
+            <DialogDescription>Pilih meja untuk reservasi <strong>{assigningBooking?.name}</strong>.</DialogDescription>
           </DialogHeader>
 
           <div className="py-6 max-h-[40vh] overflow-y-auto pr-2">
@@ -442,9 +437,6 @@ export default function BookingsSchedulePage() {
                   >
                     <span className="text-[8px] font-bold opacity-60">MEJA</span>
                     <span className="text-base font-headline font-bold text-primary">{table.number}</span>
-                    {isOccupiedByOthers && (
-                      <span className="text-[6px] text-red-600 font-bold uppercase mt-1">Terisi</span>
-                    )}
                   </div>
                 );
               })}
