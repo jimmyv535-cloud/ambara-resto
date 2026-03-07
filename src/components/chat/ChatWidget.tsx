@@ -52,7 +52,7 @@ export function ChatWidget() {
                   src={botIconUrl} 
                   alt="Asisten Ambara" 
                   fill 
-                  className="object-contain p-0.5"
+                  className="object-cover"
                 />
               </div>
               <span className="font-medium">Asisten Ambara</span>
@@ -73,7 +73,7 @@ export function ChatWidget() {
                 )}>
                   {msg.role === 'bot' && (
                     <div className="relative w-5 h-5 rounded-full overflow-hidden bg-white shrink-0 mt-0.5 hidden sm:block">
-                      <Image src={botIconUrl} alt="Bot" fill className="object-contain" />
+                      <Image src={botIconUrl} alt="Bot" fill className="object-cover" />
                     </div>
                   )}
                   <span>{msg.text}</span>
@@ -82,7 +82,7 @@ export function ChatWidget() {
               {isLoading && (
                 <div className="bg-secondary text-foreground self-start rounded-2xl p-3 text-sm animate-pulse flex gap-2 items-center">
                    <div className="relative w-5 h-5 rounded-full overflow-hidden bg-white shrink-0">
-                    <Image src={botIconUrl} alt="Bot" fill className="object-contain" />
+                    <Image src={botIconUrl} alt="Bot" fill className="object-cover" />
                   </div>
                   Sedang mengetik...
                 </div>
@@ -114,7 +114,7 @@ export function ChatWidget() {
               src={botIconUrl} 
               alt="Chat" 
               fill 
-              className="object-contain p-2"
+              className="object-cover"
             />
           </div>
         </Button>
