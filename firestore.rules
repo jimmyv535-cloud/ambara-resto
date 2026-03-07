@@ -23,8 +23,11 @@ service cloud.firestore {
     }
 
     // Aturan untuk koleksi bookings (Reservasi)
+    // Diperlukan akses baca publik agar fitur 'Cek Status' di landing page berfungsi
     match /bookings/{bookingId} {
-      allow read, write: if isStaff() || true; // Publik bisa membuat (create), Staf bisa mengelola
+      allow read: if true; 
+      allow create: if true;
+      allow update, delete: if isStaff();
     }
 
     // Aturan untuk koleksi tables (Manajemen Meja)
@@ -58,7 +61,8 @@ service cloud.firestore {
 
     // Aturan default untuk koleksi lainnya (opsional/cadangan)
     match /{document=**} {
-      allow read, write: if isAdmin();
+      allow read: if true;
+      allow write: if isAdmin();
     }
   }
 }

@@ -64,7 +64,7 @@ export async function aiChatbotCustomerService(
     
     // Jika tidak ada kata kunci yang cocok, berikan jawaban default yang sopan
     return { 
-      answer: 'Maaf, sistem AI kami sedang sibuk. Namun, untuk pertanyaan umum: \n- Booking: https://ambararesto.vercel.app/booking \n- WhatsApp: https://wa.me/6285117218122 \n- Jam Buka: 11:00 - 23:00 WIB.' 
+      answer: 'Maaf, sistem AI kami sedang sibuk. Namun, untuk pertanyaan umum: \n- Booking Online: https://ambararesto.vercel.app/booking \n- WhatsApp: https://wa.me/6285117218122 \n- Jam Buka: 11:00 - 23:00 WIB.' 
     };
   }
 }
@@ -85,10 +85,10 @@ Informasi Lengkap Ambara Resto:
 - Media Sosial: Instagram @ambara.resto.
 
 Instruksi Khusus:
-1. Jika ditanya tentang cara booking atau pemesanan online, WAJIB memberikan link: https://ambararesto.vercel.app/booking.
-2. Jika ditanya tentang kontak atau nomor yang bisa dihubungi, WAJIB memberikan link WhatsApp: https://wa.me/6285117218122.
+1. Jika ditanya tentang cara booking, pemesanan online, atau di mana bisa memesan, WAJIB memberikan link: https://ambararesto.vercel.app/booking.
+2. Jika ditanya tentang kontak, nomor HP, atau WhatsApp yang bisa dihubungi, WAJIB memberikan link WhatsApp: https://wa.me/6285117218122.
 3. Gunakan bahasa yang sopan dan profesional.
-4. Pastikan link selalu ditulis lengkap dengan "https://" agar bisa diklik oleh pengguna.`,
+4. Pastikan link selalu ditulis lengkap agar bisa diklik oleh pengguna.`,
   prompt: `Pertanyaan pengguna: {{{question}}}`,
 });
 
