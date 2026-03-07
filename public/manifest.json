@@ -1,7 +1,7 @@
 {
   "name": "Ambara Resto",
   "short_name": "Ambara",
-  "description": "Pengalaman Kuliner Istimewa di Ambara Resto",
+  "description": "Restoran tradisional modern dengan suasana elegan dan hangat.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
@@ -10,14 +10,12 @@
     {
       "src": "https://i.imgur.com/x6SPOOI.png",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
     },
     {
       "src": "https://i.imgur.com/x6SPOOI.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
     }
   ]
 }

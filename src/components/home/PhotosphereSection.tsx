@@ -156,7 +156,7 @@ export function PhotosphereSection() {
         {/* Banner Promosi Aplikasi */}
         <div className="mb-12 flex flex-col items-center gap-6">
           <p className="text-orange-600 font-black text-2xl md:text-4xl animate-pulse drop-shadow-sm">
-            Dapatkan harga khusus untuk setiap booking melalui Aplikasi.
+            Dapatkan harga khusus, booking tempat melalui Aplikasi.
           </p>
           <Button 
             onClick={handleInstallClick}
