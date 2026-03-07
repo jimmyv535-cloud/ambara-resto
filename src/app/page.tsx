@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Navbar } from '@/components/layout/Navbar';
@@ -25,6 +24,21 @@ export default function Home() {
   const { data: menuItems, isLoading: menuLoading } = useCollection(menuQuery);
 
   const instaImages = PlaceHolderImages.filter(img => img.id.startsWith('insta-'));
+
+  const getOptimizedMenuImage = (url: string | undefined) => {
+    if (!url) return 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=600&h=400&auto=format&fit=crop';
+    
+    // Strategi optimasi Imgur
+    if (url.includes('i.imgur.com')) {
+      return url
+        .replace('.png', 'h.png')
+        .replace('.jpeg', 'h.jpeg')
+        .replace('.jpg', 'h.jpg');
+    }
+    
+    // Untuk Firebase Storage atau sumber lain, gunakan URL asli
+    return url;
+  };
 
   return (
     <main className="min-h-screen">
@@ -80,9 +94,8 @@ export default function Home() {
               menuItems.map((item: any) => (
                 <div key={item.id} className="group rounded-2xl bg-secondary/50 border border-white/5 hover:border-accent/50 transition-all duration-300 overflow-hidden flex flex-col shadow-sm">
                   <div className="relative h-64 w-full">
-                    {/* Menggunakan suffix 'h' untuk menu item agar tetap ringan namun tajam */}
                     <Image 
-                      src={item.imageUrl ? item.imageUrl.replace('.png', 'h.png').replace('.jpeg', 'h.jpeg').replace('.jpg', 'h.jpg') : 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=600&h=400&auto=format&fit=crop'} 
+                      src={getOptimizedMenuImage(item.imageUrl)} 
                       alt={item.name}
                       fill
                       className="object-cover group-hover:scale-105 transition-transform duration-500"
