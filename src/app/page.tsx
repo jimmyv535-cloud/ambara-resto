@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -192,7 +191,7 @@ export default function Home() {
                   <div className="space-y-3">
                     <div className="flex items-center gap-3 text-primary">
                       <Search className="w-8 h-8" />
-                      <h3 className="font-headline text-2xl md:text-3xl font-bold">Cek Status Pesanan</h3>
+                      <h3 className="font-headline text-2xl md:text-3xl font-bold">Cek Status Reservasi Anda</h3>
                     </div>
                     <p className="text-muted-foreground">
                       Gunakan nama atau nomor WhatsApp untuk memantau status konfirmasi tim kami.
