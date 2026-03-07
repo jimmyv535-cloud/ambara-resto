@@ -18,7 +18,8 @@ import {
   RefreshCcw,
   Users,
   Settings2,
-  Pizza
+  Pizza,
+  Info
 } from 'lucide-react';
 import Link from 'next/link';
 import { format, parseISO } from 'date-fns';
@@ -36,6 +37,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { useToast } from '@/hooks/use-toast';
+import React from 'react';
 
 export default function BookingsSchedulePage() {
   const { user, isLoading: authLoading } = useUser();
@@ -62,7 +64,7 @@ export default function BookingsSchedulePage() {
     return allBookings.filter(b => b.date).map(b => parseISO(b.date));
   }, [allBookings]);
 
-  // Tables Query (for assignment)
+  // Tables Query (for assignment and occupancy map)
   const tablesQuery = useMemoFirebase(() => {
     if (!db) return null;
     return query(collection(db, 'tables'), orderBy('number', 'asc'));
@@ -81,9 +83,24 @@ export default function BookingsSchedulePage() {
     if (!allBookings) return [];
     return allBookings.filter(b => {
       if (!selectedDate) return true;
-      return b.date === format(selectedDate, 'yyyy-MM-dd');
+      return b.date === format(selectedDate, 'yyyy-MM-dd') && b.status !== 'Cancelled';
     });
   }, [allBookings, selectedDate]);
+
+  // Calculate table occupancy for the selected date
+  const tableOccupancy = useMemo(() => {
+    const occupancy: Record<string, { bookingName: string, status: string }> = {};
+    filteredBookings.forEach(booking => {
+      if (booking.tableIds && Array.isArray(booking.tableIds)) {
+        booking.tableIds.forEach((num: string) => {
+          occupancy[num] = { bookingName: booking.name, status: booking.status };
+        });
+      } else if (booking.tableId && booking.tableId !== 'General') {
+        occupancy[booking.tableId] = { bookingName: booking.name, status: booking.status };
+      }
+    });
+    return occupancy;
+  }, [filteredBookings]);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -187,7 +204,7 @@ export default function BookingsSchedulePage() {
         </header>
 
         <div className="grid lg:grid-cols-12 gap-8">
-          <div className="lg:col-span-4">
+          <div className="lg:col-span-4 space-y-6">
             <Card className="border-border shadow-sm">
               <CardHeader className="pb-2">
                 <CardTitle className="text-lg">Kalender Jadwal</CardTitle>
@@ -205,6 +222,54 @@ export default function BookingsSchedulePage() {
                 />
               </CardContent>
             </Card>
+
+            <Card className="border-border shadow-sm overflow-hidden">
+              <CardHeader className="bg-secondary/20 pb-4">
+                <CardTitle className="text-sm flex items-center gap-2">
+                  <Grid className="w-4 h-4 text-primary" /> Okupansi Meja Real-time
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-6">
+                <div className="grid grid-cols-4 gap-2">
+                  {sortedTables.map((table: any) => {
+                    const occupancy = tableOccupancy[table.number];
+                    return (
+                      <div 
+                        key={table.id} 
+                        className={cn(
+                          "aspect-square flex flex-col items-center justify-center rounded-lg border text-[10px] font-bold transition-all relative group",
+                          occupancy 
+                            ? "bg-red-50 border-red-200 text-red-700" 
+                            : "bg-green-50 border-green-200 text-green-700"
+                        )}
+                        title={occupancy ? `Dipesan oleh: ${occupancy.bookingName}` : 'Meja Kosong'}
+                      >
+                        <span>{table.number}</span>
+                        {occupancy && (
+                          <div className="absolute inset-0 bg-red-600/90 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity rounded-lg p-1 text-center text-[8px] leading-tight">
+                            {occupancy.bookingName.split(' ')[0]}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="mt-6 space-y-2 border-t pt-4">
+                  <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
+                    <div className="w-3 h-3 bg-green-50 border border-green-200 rounded" /> Meja Tersedia
+                  </div>
+                  <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
+                    <div className="w-3 h-3 bg-red-50 border border-red-200 rounded" /> Meja Terisi / Gabung
+                  </div>
+                  <div className="mt-4 p-3 bg-blue-50 rounded-xl flex gap-2 items-start">
+                    <Info className="w-3 h-3 text-blue-500 mt-0.5 shrink-0" />
+                    <p className="text-[9px] text-blue-700 leading-relaxed italic">
+                      Meja merah menunjukkan meja yang sedang digunakan oleh tamu pada tanggal terpilih.
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </div>
 
           <div className="lg:col-span-8 space-y-6">
@@ -213,20 +278,27 @@ export default function BookingsSchedulePage() {
                 Daftar Booking: {selectedDate ? format(selectedDate, 'd MMMM yyyy', { locale: id }) : 'Pilih Tanggal'}
               </h2>
               <Badge variant="outline" className="border-primary text-primary font-bold">
-                {filteredBookings.length} Pesanan
+                {filteredBookings.length} Pesanan Aktif
               </Badge>
             </div>
 
             {dataLoading ? (
               <div className="flex justify-center py-20"><RefreshCcw className="animate-spin text-accent" /></div>
             ) : filteredBookings.length > 0 ? (
-              <div className="space-y-4">
+              <div className="grid gap-4">
                 {filteredBookings.map((booking: any) => (
                   <div key={booking.id} className="bg-card border border-border hover:border-accent hover:shadow-md rounded-2xl p-6 transition-all">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
                       <div className="flex gap-5 items-center">
-                        <div className="w-16 h-16 bg-secondary rounded-2xl flex flex-col items-center justify-center text-primary font-bold border border-border">
-                          <span className="uppercase text-[8px] opacity-60">MEJA</span>
+                        <div className={cn(
+                          "w-16 h-16 rounded-2xl flex flex-col items-center justify-center font-bold border",
+                          booking.tableIds && booking.tableIds.length > 1 
+                            ? "bg-accent/10 border-accent/30 text-accent-foreground" 
+                            : "bg-secondary border-border text-primary"
+                        )}>
+                          <span className="uppercase text-[8px] opacity-60">
+                            {booking.tableIds && booking.tableIds.length > 1 ? 'GABUNGAN' : 'MEJA'}
+                          </span>
                           <span className="text-sm font-headline truncate px-1">
                             {booking.tableIds && booking.tableIds.length > 0 
                               ? booking.tableIds.join('+') 
@@ -301,22 +373,30 @@ export default function BookingsSchedulePage() {
 
           <div className="py-6 max-h-[400px] overflow-y-auto pr-2">
             <div className="grid grid-cols-3 gap-3">
-              {sortedTables.map((table: any) => (
-                <div 
-                  key={table.id}
-                  onClick={() => toggleTableSelection(table.number)}
-                  className={cn(
-                    "flex flex-col items-center justify-center p-4 rounded-xl border-2 cursor-pointer transition-all",
-                    selectedTables.includes(table.number) ? "border-accent bg-accent/10" : "border-border hover:border-accent/30"
-                  )}
-                >
-                  <span className="text-[9px] font-bold opacity-60">MEJA</span>
-                  <span className="text-lg font-headline font-bold text-primary">{table.number}</span>
-                  <span className="text-[9px] text-muted-foreground mt-1 flex items-center gap-1">
-                    <Users className="w-2 h-2" /> {table.capacity}
-                  </span>
-                </div>
-              ))}
+              {sortedTables.map((table: any) => {
+                const isOccupiedByOthers = tableOccupancy[table.number] && 
+                                           tableOccupancy[table.number].bookingName !== assigningBooking?.name;
+                return (
+                  <div 
+                    key={table.id}
+                    onClick={() => !isOccupiedByOthers && toggleTableSelection(table.number)}
+                    className={cn(
+                      "flex flex-col items-center justify-center p-4 rounded-xl border-2 transition-all",
+                      isOccupiedByOthers ? "opacity-30 grayscale cursor-not-allowed bg-secondary/50 border-transparent" : "cursor-pointer",
+                      selectedTables.includes(table.number) ? "border-accent bg-accent/10" : "border-border hover:border-accent/30"
+                    )}
+                  >
+                    <span className="text-[9px] font-bold opacity-60">MEJA</span>
+                    <span className="text-lg font-headline font-bold text-primary">{table.number}</span>
+                    <span className="text-[9px] text-muted-foreground mt-1 flex items-center gap-1">
+                      <Users className="w-2 h-2" /> {table.capacity}
+                    </span>
+                    {isOccupiedByOthers && (
+                      <span className="text-[7px] text-red-600 font-bold uppercase mt-1">Terisi</span>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
 
