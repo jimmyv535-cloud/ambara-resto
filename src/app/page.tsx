@@ -5,11 +5,12 @@ import { HeroSlider } from '@/components/home/HeroSlider';
 import { PhotosphereSection } from '@/components/home/PhotosphereSection';
 import { ChatWidget } from '@/components/chat/ChatWidget';
 import { Button } from '@/components/ui/button';
-import { Utensils, Clock, MapPin, Phone, Instagram, Facebook, Twitter, RefreshCcw } from 'lucide-react';
+import { Utensils, Clock, MapPin, Phone, Instagram, Facebook, Twitter, RefreshCcw, Video } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { query, collection, orderBy, limit } from 'firebase/firestore';
+import Script from 'next/script';
 
 export default function Home() {
   const db = useFirestore();
@@ -98,8 +99,39 @@ export default function Home() {
         </div>
       </section>
 
+      {/* TikTok Section */}
+      <section className="py-24 px-6 bg-secondary/10 overflow-hidden">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-16">
+            <span className="gold-text font-bold tracking-widest uppercase text-sm">Update Terkini</span>
+            <h2 className="font-headline text-3xl md:text-5xl font-bold mt-2 flex items-center justify-center gap-4">
+              <Video className="w-8 h-8 md:w-10 md:h-10 text-primary" /> Ikuti Kami di TikTok
+            </h2>
+            <p className="text-muted-foreground mt-4 max-w-2xl mx-auto">Lihat suasana seru dan menu terbaru kami melalui video singkat di TikTok.</p>
+          </div>
+          
+          <div className="flex justify-center">
+            <div className="w-full max-w-[325px] md:max-w-[605px] bg-card rounded-3xl overflow-hidden shadow-2xl border border-border p-2 md:p-6 transition-transform hover:scale-[1.01] duration-500">
+              <blockquote 
+                className="tiktok-embed" 
+                cite="https://www.tiktok.com/@ambara.resto" 
+                data-unique-id="ambara.resto" 
+                data-embed-from="embed_page" 
+                data-embed-type="creator"
+                style={{ minWidth: '325px', maxWidth: '605px' }}
+              >
+                <section>
+                  <Link target="_blank" href="https://www.tiktok.com/@ambara.resto?refer=embed" className="hover:text-primary transition-colors font-bold">@ambara.resto</Link>
+                </section>
+              </blockquote>
+              <Script async src="https://www.tiktok.com/embed.js" strategy="afterInteractive" />
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Lokasi Section */}
-      <section id="lokasi" className="py-24 px-6 bg-secondary/10">
+      <section id="lokasi" className="py-24 px-6 bg-background">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
             <span className="gold-text font-bold tracking-widest uppercase text-sm">Temukan Kami</span>
