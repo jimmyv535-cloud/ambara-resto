@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Calendar } from '@/components/ui/calendar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -19,15 +19,17 @@ import {
   Pizza,
   Menu,
   AlertTriangle,
-  ArrowRight
+  ArrowRight,
+  BellRing
 } from 'lucide-react';
 import Link from 'next/link';
 import { format, parseISO } from 'date-fns';
 import { id } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
-import { useUser, useAuth, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useUser, useAuth, useFirestore, useCollection, useMemoFirebase, useFirebase } from '@/firebase';
 import { signOut } from 'firebase/auth';
-import { collection, query, orderBy } from 'firebase/firestore';
+import { collection, query, orderBy, onSnapshot, limit, doc, setDoc } from 'firebase/firestore';
+import { getToken } from 'firebase/messaging';
 import {
   Sheet,
   SheetContent,
@@ -44,17 +46,23 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
+import { useToast } from '@/hooks/use-toast';
 
 export default function StaffDashboard() {
   const { user, isLoading: authLoading } = useUser();
   const auth = useAuth();
   const db = useFirestore();
+  const { messaging } = useFirebase();
   const router = useRouter();
+  const { toast } = useToast();
   
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const [searchQuery, setSearchQuery] = useState('');
   const [showWarning, setShowWarning] = useState(false);
   const [unassignedToday, setUnassignedToday] = useState<any[]>([]);
+  const [notificationPermission, setNotificationPermission] = useState<NotificationPermission>('default');
+  
+  const isInitialLoad = useRef(true);
 
   // Bookings Query
   const bookingsQuery = useMemoFirebase(() => {
@@ -64,7 +72,84 @@ export default function StaffDashboard() {
 
   const { data: allBookings, isLoading: dataLoading } = useCollection(bookingsQuery);
 
-  // Identify dates with bookings for calendar indicators
+  // Real-time Notification Listener
+  useEffect(() => {
+    if (!db || !user) return;
+
+    // Listener for new bookings only (real-time)
+    const q = query(collection(db, 'bookings'), orderBy('createdAt', 'desc'), limit(1));
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      if (isInitialLoad.current) {
+        isInitialLoad.current = false;
+        return;
+      }
+
+      snapshot.docChanges().forEach((change) => {
+        if (change.type === 'added') {
+          const newBooking = change.doc.data();
+          
+          // Show browser notification if permitted
+          if (Notification.permission === 'granted') {
+            new Notification('Reservasi Baru Masuk!', {
+              body: `${newBooking.name} - ${newBooking.guests} tamu pada ${newBooking.time}`,
+              icon: 'https://i.imgur.com/x6SPOOI.png'
+            });
+            
+            // Play notification sound
+            const audio = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3');
+            audio.play().catch(() => {});
+          }
+
+          toast({
+            title: "Reservasi Baru!",
+            description: `${newBooking.name} memesan untuk jam ${newBooking.time}.`,
+          });
+        }
+      });
+    });
+
+    return () => unsubscribe();
+  }, [db, user, toast]);
+
+  // Handle FCM Token & Permissions
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setNotificationPermission(Notification.permission);
+    }
+  }, []);
+
+  const requestNotificationPermission = async () => {
+    if (!messaging || !user) return;
+
+    try {
+      const permission = await Notification.requestPermission();
+      setNotificationPermission(permission);
+
+      if (permission === 'granted') {
+        const token = await getToken(messaging, {
+          vapidKey: 'BIq53jzQdBkxrpuJvquGtuxyAbXJYBqnceEpIRSuIlfs5qgVs0Zp7kkorQxjwySj5ftT9h0qDu7_c-slU7f9b-I'
+        });
+
+        if (token) {
+          // Store token in Firestore linked to user
+          await setDoc(doc(db, 'fcmTokens', user.uid), {
+            token: token,
+            email: user.email,
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
+
+          toast({
+            title: "Notifikasi Aktif",
+            description: "Perangkat ini sekarang akan menerima pemberitahuan reservasi.",
+          });
+        }
+      }
+    } catch (error) {
+      console.error('Failed to get FCM token', error);
+    }
+  };
+
+  // Identify dates with bookings
   const bookedDates = useMemo(() => {
     if (!allBookings) return [];
     return allBookings
@@ -83,7 +168,6 @@ export default function StaffDashboard() {
     });
   }, [allBookings, selectedDate, searchQuery]);
 
-  // Check for unassigned bookings for TODAY
   useEffect(() => {
     if (allBookings) {
       const today = format(new Date(), 'yyyy-MM-dd');
@@ -143,7 +227,6 @@ export default function StaffDashboard() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col md:flex-row">
-      {/* Desktop Sidebar */}
       <aside className="w-64 border-r border-border hidden md:flex flex-col p-6 bg-secondary/10">
         <div className="flex items-center gap-3 mb-10">
           <div className="bg-primary p-2 rounded-xl">
@@ -160,7 +243,6 @@ export default function StaffDashboard() {
         </div>
       </aside>
 
-      {/* Mobile Top Header */}
       <header className="md:hidden flex items-center justify-between p-4 border-b bg-white sticky top-0 z-50">
         <div className="flex items-center gap-2">
           <UtensilsCrossed className="w-5 h-5 text-primary" />
@@ -217,6 +299,24 @@ export default function StaffDashboard() {
       </header>
 
       <main className="flex-1 p-6 md:p-8 overflow-y-auto">
+        {/* Notification Permission Banner */}
+        {notificationPermission !== 'granted' && (
+          <div className="mb-8 p-4 bg-accent/10 border border-accent/30 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4 animate-in fade-in-0 slide-in-from-top-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-accent/20 rounded-full flex items-center justify-center shrink-0">
+                <BellRing className="w-5 h-5 text-accent-foreground" />
+              </div>
+              <div className="text-center sm:text-left">
+                <p className="font-bold text-sm">Aktifkan Notifikasi Reservasi</p>
+                <p className="text-xs text-muted-foreground">Terima pemberitahuan langsung saat ada pesanan baru masuk.</p>
+              </div>
+            </div>
+            <Button onClick={requestNotificationPermission} className="btn-accent rounded-full text-xs px-6 font-bold shadow-md shrink-0">
+              Izinkan Notifikasi
+            </Button>
+          </div>
+        )}
+
         <header className="flex flex-col sm:flex-row sm:items-center justify-between mb-10 gap-4">
           <div>
             <h1 className="text-3xl font-bold text-foreground font-headline">Dashboard Staf</h1>
@@ -317,7 +417,6 @@ export default function StaffDashboard() {
         </div>
       </main>
 
-      {/* Warning Popup for Unassigned Bookings Today */}
       <Dialog open={showWarning} onOpenChange={setShowWarning}>
         <DialogContent className="max-w-md w-[95vw] rounded-2xl border-2 border-red-100">
           <DialogHeader className="flex flex-col items-center text-center">

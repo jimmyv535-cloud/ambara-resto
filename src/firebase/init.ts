@@ -5,6 +5,7 @@ import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore'
 import { getStorage } from 'firebase/storage'
+import { getMessaging, Messaging, isSupported } from 'firebase/messaging'
 
 /**
  * Initializes Firebase App and returns core service instances.
@@ -26,6 +27,12 @@ export function initializeFirebase() {
   }
 
   return getSdks(getApp());
+}
+
+export async function getMessagingInstance(app: FirebaseApp): Promise<Messaging | null> {
+  if (typeof window === 'undefined') return null;
+  const supported = await isSupported();
+  return supported ? getMessaging(app) : null;
 }
 
 export function getSdks(firebaseApp: FirebaseApp) {
