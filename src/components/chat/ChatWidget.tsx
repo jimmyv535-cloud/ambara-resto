@@ -2,14 +2,14 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { MessageSquare, X, Send } from 'lucide-react';
+import { MessageSquare, X, Send, AlertCircle } from 'lucide-react';
 import { aiChatbotCustomerService } from '@/ai/flows/ai-chatbot-customer-service';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
 
 type Message = {
-  role: 'user' | 'bot';
+  role: 'user' | 'bot' | 'system';
   text: string;
 };
 
@@ -30,14 +30,19 @@ export function ChatWidget() {
     
     return parts.map((part, i) => {
       if (part.match(urlRegex)) {
-        const href = part.startsWith('http') ? part : `https://${part}`;
+        let href = part;
+        if (part.startsWith('wa.me/')) {
+          href = `https://${part}`;
+        } else if (!part.startsWith('http')) {
+          href = `https://${part}`;
+        }
         return (
           <a 
             key={i} 
             href={href} 
             target="_blank" 
             rel="noopener noreferrer" 
-            className="underline font-bold hover:text-accent transition-colors break-all"
+            className="underline font-bold text-primary hover:text-accent transition-colors break-all"
           >
             {part}
           </a>
@@ -57,9 +62,16 @@ export function ChatWidget() {
 
     try {
       const result = await aiChatbotCustomerService({ question: userMsg });
-      setMessages(prev => [...prev, { role: 'bot', text: result.answer }]);
+      if (result && result.answer) {
+        setMessages(prev => [...prev, { role: 'bot', text: result.answer }]);
+      } else {
+        throw new Error("No answer from AI");
+      }
     } catch (error) {
-      setMessages(prev => [...prev, { role: 'bot', text: 'Maaf, saya sedang mengalami kendala teknis. Silakan hubungi kami langsung via WhatsApp di https://wa.me/6285117218122.' }]);
+      setMessages(prev => [...prev, { 
+        role: 'system', 
+        text: 'Maaf, Asisten Ambara sedang beristirahat sejenak (kendala koneksi). Silakan hubungi kami langsung via WhatsApp di wa.me/6285117218122 atau coba lagi nanti.' 
+      }]);
     } finally {
       setIsLoading(false);
     }
@@ -93,6 +105,8 @@ export function ChatWidget() {
                   "max-w-[85%] rounded-2xl p-3 text-sm flex gap-2 items-start",
                   msg.role === 'user' 
                     ? "bg-[#F2C334] text-[#1F1B1A] self-end rounded-tr-none font-medium" 
+                    : msg.role === 'system'
+                    ? "bg-red-50 text-red-800 border border-red-100 self-center text-center w-full max-w-full"
                     : "bg-secondary text-foreground self-start rounded-tl-none"
                 )}>
                   {msg.role === 'bot' && (
@@ -100,6 +114,7 @@ export function ChatWidget() {
                       <Image src={botIconUrl} alt="Bot" fill className="object-cover" />
                     </div>
                   )}
+                  {msg.role === 'system' && <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />}
                   <div className="whitespace-pre-wrap leading-relaxed">
                     {renderText(msg.text)}
                   </div>
