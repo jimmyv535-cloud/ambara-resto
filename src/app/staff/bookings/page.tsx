@@ -240,10 +240,65 @@ export default function BookingsSchedulePage() {
       </header>
 
       <main className="flex-1 p-6 md:p-8 overflow-y-auto">
-        <header className="mb-10">
+        <header className="mb-8">
           <h1 className="text-3xl font-bold text-foreground font-headline">Jadwal Reservasi</h1>
           <p className="text-muted-foreground text-sm">Lihat dan kelola semua pesanan meja tamu.</p>
         </header>
+
+        {/* Section Okupasi Meja Full Lebar di Atas */}
+        <div className="mb-10">
+          <Card className="border-border shadow-sm overflow-hidden">
+            <CardHeader className="bg-secondary/20 pb-4">
+              <CardTitle className="text-sm flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Grid className="w-4 h-4 text-primary" /> Okupansi Meja Real-time: {selectedDate ? format(selectedDate, 'd MMMM yyyy', { locale: id }) : '-'}
+                </div>
+                <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
+                    <div className="w-3 h-3 bg-green-50 border border-green-200 rounded" /> Tersedia
+                  </div>
+                  <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
+                    <div className="w-3 h-3 bg-red-50 border border-red-200 rounded" /> Terisi
+                  </div>
+                </div>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-6">
+              <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 xl:grid-cols-12 gap-3">
+                {sortedTables.map((table: any) => {
+                  const occupancy = tableOccupancy[table.number];
+                  return (
+                    <div 
+                      key={table.id} 
+                      className={cn(
+                        "aspect-square flex flex-col items-center justify-center rounded-xl border text-sm font-bold transition-all relative group cursor-default",
+                        occupancy 
+                          ? "bg-red-50 border-red-200 text-red-700 shadow-inner" 
+                          : "bg-green-50 border-green-200 text-green-700"
+                      )}
+                    >
+                      <span className="text-[10px] opacity-40 uppercase mb-1">Meja</span>
+                      <span className="text-lg font-headline">{table.number}</span>
+                      {occupancy && (
+                        <div className="absolute inset-0 bg-red-600/95 text-white flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity rounded-xl p-2 text-center">
+                          <span className="text-[8px] font-bold uppercase opacity-70 mb-1">Dipesan</span>
+                          <span className="text-[10px] font-medium leading-tight line-clamp-2">
+                            {occupancy.bookingName}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+                {sortedTables.length === 0 && (
+                  <div className="col-span-full py-10 text-center text-muted-foreground text-sm italic">
+                    Belum ada data meja yang ditambahkan.
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
 
         <div className="grid lg:grid-cols-12 gap-8">
           <div className="lg:col-span-4 space-y-6">
@@ -264,46 +319,14 @@ export default function BookingsSchedulePage() {
                 />
               </CardContent>
             </Card>
-
-            <Card className="border-border shadow-sm overflow-hidden">
-              <CardHeader className="bg-secondary/20 pb-4">
-                <CardTitle className="text-sm flex items-center gap-2">
-                  <Grid className="w-4 h-4 text-primary" /> Okupansi Meja Real-time
-                </CardTitle>
+            
+            <Card className="bg-primary text-white shadow-xl overflow-hidden">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm uppercase tracking-widest opacity-80">Ringkasan Pesanan</CardTitle>
               </CardHeader>
-              <CardContent className="p-6">
-                <div className="grid grid-cols-4 gap-2">
-                  {sortedTables.map((table: any) => {
-                    const occupancy = tableOccupancy[table.number];
-                    return (
-                      <div 
-                        key={table.id} 
-                        className={cn(
-                          "aspect-square flex flex-col items-center justify-center rounded-lg border text-[10px] font-bold transition-all relative group",
-                          occupancy 
-                            ? "bg-red-50 border-red-200 text-red-700" 
-                            : "bg-green-50 border-green-200 text-green-700"
-                        )}
-                        title={occupancy ? `Dipesan oleh: ${occupancy.bookingName}` : 'Meja Kosong'}
-                      >
-                        <span>{table.number}</span>
-                        {occupancy && (
-                          <div className="absolute inset-0 bg-red-600/90 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity rounded-lg p-1 text-center text-[8px] leading-tight">
-                            {occupancy.bookingName.split(' ')[0]}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-                <div className="mt-6 space-y-2 border-t pt-4">
-                  <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
-                    <div className="w-3 h-3 bg-green-50 border border-green-200 rounded" /> Meja Tersedia
-                  </div>
-                  <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
-                    <div className="w-3 h-3 bg-red-50 border border-red-200 rounded" /> Meja Terisi / Gabung
-                  </div>
-                </div>
+              <CardContent className="pt-2">
+                <div className="text-4xl font-headline font-bold mb-1">{filteredBookings.length}</div>
+                <p className="text-xs opacity-70">Total reservasi untuk tanggal yang dipilih.</p>
               </CardContent>
             </Card>
           </div>
@@ -311,10 +334,10 @@ export default function BookingsSchedulePage() {
           <div className="lg:col-span-8 space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <h2 className="text-xl font-bold">
-                Booking: {selectedDate ? format(selectedDate, 'd MMMM yyyy', { locale: id }) : 'Pilih Tanggal'}
+                Daftar Pesanan: {selectedDate ? format(selectedDate, 'd MMMM yyyy', { locale: id }) : 'Pilih Tanggal'}
               </h2>
-              <Badge variant="outline" className="border-primary text-primary font-bold self-start sm:self-auto">
-                {filteredBookings.length} Pesanan Aktif
+              <Badge variant="outline" className="border-primary text-primary font-bold self-start sm:self-auto px-4 py-1">
+                {filteredBookings.length} Aktif
               </Badge>
             </div>
 
@@ -327,7 +350,7 @@ export default function BookingsSchedulePage() {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
                       <div className="flex gap-5 items-center">
                         <div className={cn(
-                          "w-16 h-16 rounded-2xl flex flex-col items-center justify-center font-bold border shrink-0",
+                          "w-16 h-16 rounded-2xl flex flex-col items-center justify-center font-bold border shrink-0 shadow-sm",
                           booking.tableIds && booking.tableIds.length > 1 
                             ? "bg-accent/10 border-accent/30 text-accent-foreground" 
                             : "bg-secondary border-border text-primary"
@@ -343,9 +366,9 @@ export default function BookingsSchedulePage() {
                         </div>
                         <div className="min-w-0">
                           <h4 className="font-bold text-lg truncate">{booking.name}</h4>
-                          <div className="flex flex-wrap gap-x-4 text-xs text-muted-foreground mt-1">
+                          <div className="flex flex-wrap gap-y-1 gap-x-4 text-xs text-muted-foreground mt-1">
                             <span className="font-bold text-primary">{booking.time} WIB</span>
-                            <span>{booking.guests} Tamu</span>
+                            <span className="flex items-center gap-1"><Users className="w-3 h-3" /> {booking.guests} Tamu</span>
                             <span className="truncate">{booking.phone}</span>
                           </div>
                         </div>
@@ -362,8 +385,9 @@ export default function BookingsSchedulePage() {
                         
                         <div className="flex gap-2">
                           <Button 
-                            variant="outline" size="icon" className="rounded-full border-border h-8 w-8"
+                            variant="outline" size="icon" className="rounded-full border-border h-9 w-9 hover:bg-accent hover:text-accent-foreground"
                             onClick={() => openAssignDialog(booking)}
+                            title="Atur Meja"
                           >
                             <Settings2 className="w-4 h-4" />
                           </Button>
@@ -371,8 +395,9 @@ export default function BookingsSchedulePage() {
                           {booking.status === 'Pending' && (
                             <>
                               <Button 
-                                variant="ghost" size="icon" className="text-green-600 rounded-full h-8 w-8"
+                                variant="ghost" size="icon" className="text-green-600 rounded-full h-9 w-9 hover:bg-green-50"
                                 onClick={() => updateStatus(booking.id, 'Confirmed')}
+                                title="Konfirmasi"
                               >
                                 <CheckCircle2 className="w-5 h-5" />
                               </Button>
@@ -385,7 +410,7 @@ export default function BookingsSchedulePage() {
                 ))}
               </div>
             ) : (
-              <div className="py-20 text-center border-2 border-dashed border-border rounded-3xl">
+              <div className="py-20 text-center border-2 border-dashed border-border rounded-3xl bg-secondary/5">
                 <p className="text-muted-foreground">Tidak ada reservasi untuk tanggal ini.</p>
               </div>
             )}
