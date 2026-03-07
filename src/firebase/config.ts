@@ -1,9 +1,9 @@
 export const firebaseConfig = {
-  "projectId": "799809447605",
-  "appId": "1:799809447605:web:a1dfa19f85fd3cc162df69",
-  "apiKey": "AIzaSyDv7tkBZDY_IeakZDcD5t93BEKDjpltKiI",
+  "apiKey": "AIzaSyCOU78AQyg8kOegytufICDOczZuYvtl_1A",
   "authDomain": "ambara-resto.firebaseapp.com",
+  "projectId": "ambara-resto",
   "storageBucket": "ambara-resto.firebasestorage.app",
-  "measurementId": "",
-  "messagingSenderId": "799809447605"
+  "messagingSenderId": "899551586252",
+  "appId": "1:899551586252:web:a1dfa19f85fd3cc162df69",
+  "measurementId": ""
 };
