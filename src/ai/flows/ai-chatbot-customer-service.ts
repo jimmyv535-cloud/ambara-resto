@@ -68,7 +68,7 @@ export async function aiChatbotCustomerService(
     
     // Jika tidak ada kata kunci yang cocok, berikan jawaban default yang sopan
     return { 
-      answer: 'Maaf, sistem AI kami sedang sibuk. Untuk bantuan cepat, silakan hubungi WhatsApp kami di wa.me/+6285117218122 atau kunjungi https://ambararesto.vercel.app/#jadwal untuk reservasi.' 
+      answer: 'Maaf, sistem AI kami sedang sibuk. Untuk bantuan cepat, silakan hubungi WhatsApp kami di wa.me/+6285117218122 atau kunjungi https://ambararesto.vercel.app/#jadwal untuk cek status booking.' 
     };
   }
 }
@@ -86,6 +86,8 @@ Informasi Utama Ambara Resto:
 - WhatsApp Layanan: wa.me/+6285117218122 (WAJIB berikan ini jika ditanya kontak/wa).
 - Halaman Booking Online: https://ambararesto.vercel.app/booking (WAJIB berikan ini jika ditanya cara booking).
 - Cek Status Reservasi: https://ambararesto.vercel.app/#jadwal (WAJIB berikan ini jika pengguna ingin tahu status pesanan/reservasi mereka).
+
+PENTING: JANGAN PERNAH menambahkan parameter seperti ?embedded=0 pada link URL. Gunakan link bersih: https://ambararesto.vercel.app/#jadwal
 
 Instruksi Khusus Mengenai Status Reservasi:
 1. Jika pengguna bertanya tentang status reservasi, cara melihat pesanan, atau konfirmasi: 
