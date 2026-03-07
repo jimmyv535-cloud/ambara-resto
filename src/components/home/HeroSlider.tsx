@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -8,17 +9,17 @@ import Link from 'next/link';
 
 const slides = [
   {
-    image: 'https://i.imgur.com/eHXLoN0.png',
+    image: 'https://i.imgur.com/eHXLoN0h.png',
     title: 'Kemewahan Dalam Setiap Sajian',
     description: 'Nikmati perpaduan rasa autentik dan internasional dalam suasana yang elegan.',
   },
   {
-    image: 'https://i.imgur.com/FrUykIY.png',
+    image: 'https://i.imgur.com/FrUykIYh.png',
     title: 'Momen Istimewa Menanti Anda',
     description: 'Tempat sempurna untuk makan malam romantis maupun pertemuan keluarga hangat.',
   },
   {
-    image: 'https://i.imgur.com/5Nwce9w.png',
+    image: 'https://i.imgur.com/5Nwce9wh.png',
     title: 'Cita Rasa Tak Terlupakan',
     description: 'Bahan-bahan pilihan diolah oleh koki profesional untuk kepuasan kuliner Anda.',
   },

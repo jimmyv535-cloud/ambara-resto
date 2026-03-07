@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Navbar } from '@/components/layout/Navbar';
@@ -79,12 +80,12 @@ export default function Home() {
               menuItems.map((item: any) => (
                 <div key={item.id} className="group rounded-2xl bg-secondary/50 border border-white/5 hover:border-accent/50 transition-all duration-300 overflow-hidden flex flex-col shadow-sm">
                   <div className="relative h-64 w-full">
+                    {/* Menggunakan suffix 'h' untuk menu item agar tetap ringan namun tajam */}
                     <Image 
-                      src={item.imageUrl || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=600&h=400&auto=format&fit=crop'} 
+                      src={item.imageUrl ? item.imageUrl.replace('.png', 'h.png').replace('.jpeg', 'h.jpeg').replace('.jpg', 'h.jpg') : 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=600&h=400&auto=format&fit=crop'} 
                       alt={item.name}
                       fill
                       className="object-cover group-hover:scale-105 transition-transform duration-500"
-                      unoptimized
                     />
                   </div>
                   <div className="p-8">
@@ -126,7 +127,6 @@ export default function Home() {
                   alt={img.description}
                   fill
                   className="object-cover group-hover:scale-110 transition-transform duration-500"
-                  unoptimized
                   data-ai-hint={img.imageHint}
                 />
                 <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
@@ -212,7 +212,7 @@ export default function Home() {
               <Utensils className="w-6 h-6 gold-text" />
               <span className="font-headline text-2xl font-bold gold-text">Ambara Resto</span>
             </div>
-            <p className="text-muted-foreground max-w-sm mb-8 leading-relaxed">
+            <p className="text-muted-foreground max-sm mb-8 leading-relaxed">
               Membangun kenangan indah melalui hidangan lezat dan suasana yang tak terlupakan sejak tahun 2024.
             </p>
             <div className="flex gap-4">

@@ -1,21 +1,22 @@
+
 {
   "placeholderImages": [
     {
       "id": "hero-1",
       "description": "Ambara Resto Interior 1",
-      "imageUrl": "https://i.imgur.com/eHXLoN0.png",
+      "imageUrl": "https://i.imgur.com/eHXLoN0h.png",
       "imageHint": "restaurant luxury"
     },
     {
       "id": "hero-2",
       "description": "Ambara Resto Interior 2",
-      "imageUrl": "https://i.imgur.com/FrUykIY.png",
+      "imageUrl": "https://i.imgur.com/FrUykIYh.png",
       "imageHint": "fine dining"
     },
     {
       "id": "hero-3",
       "description": "Ambara Resto Food",
-      "imageUrl": "https://i.imgur.com/5Nwce9w.png",
+      "imageUrl": "https://i.imgur.com/5Nwce9wh.png",
       "imageHint": "gourmet food"
     },
     {
@@ -27,25 +28,25 @@
     {
       "id": "insta-1",
       "description": "Ambara Resto Instagram 1",
-      "imageUrl": "https://i.imgur.com/8pDHdp5.jpeg",
+      "imageUrl": "https://i.imgur.com/8pDHdp5l.jpeg",
       "imageHint": "instagram food"
     },
     {
       "id": "insta-2",
       "description": "Ambara Resto Instagram 2",
-      "imageUrl": "https://i.imgur.com/t3M8VoI.jpeg",
+      "imageUrl": "https://i.imgur.com/t3M8VoIl.jpeg",
       "imageHint": "instagram interior"
     },
     {
       "id": "insta-3",
       "description": "Ambara Resto Instagram 3",
-      "imageUrl": "https://i.imgur.com/MRMmTfs.jpeg",
+      "imageUrl": "https://i.imgur.com/MRMmTfsl.jpeg",
       "imageHint": "instagram plating"
     },
     {
       "id": "insta-4",
       "description": "Ambara Resto Instagram 4",
-      "imageUrl": "https://i.imgur.com/MnkgVYO.jpeg",
+      "imageUrl": "https://i.imgur.com/MnkgVYOl.jpeg",
       "imageHint": "instagram drink"
     }
   ]
