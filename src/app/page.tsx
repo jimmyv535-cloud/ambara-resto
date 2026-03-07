@@ -10,6 +10,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { query, collection, orderBy, limit } from 'firebase/firestore';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Script from 'next/script';
 
 export default function Home() {
@@ -21,6 +22,8 @@ export default function Home() {
   }, [db]);
 
   const { data: menuItems, isLoading: menuLoading } = useCollection(menuQuery);
+
+  const instaImages = PlaceHolderImages.filter(img => img.id.startsWith('insta-'));
 
   return (
     <main className="min-h-screen">
@@ -42,7 +45,7 @@ export default function Home() {
               <Clock className="w-8 h-8 gold-text" />
             </div>
             <h3 className="font-headline text-2xl font-bold mb-4">Layanan Cepat</h3>
-            <p className="text-muted-foreground">Kenyamanan Anda adalah prioritas kami, buka setiap hari pukul 11:00 - 23:00.</p>
+            <p className="text-muted-foreground">Kenyamanan Anda adalah prioritas kami, buka setiap hari pukul 11:00 - 23:00 WIB.</p>
           </div>
           <div className="flex flex-col items-center text-center">
             <div className="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mb-6 border border-primary/30">
@@ -111,19 +114,20 @@ export default function Home() {
           </div>
           
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
-            {[1, 2, 3, 4].map((i) => (
+            {instaImages.map((img) => (
               <Link 
-                key={i}
+                key={img.id}
                 href="https://www.instagram.com/ambara.resto/?hl=id" 
                 target="_blank"
                 className="group relative aspect-square overflow-hidden rounded-2xl border border-border shadow-md"
               >
                 <Image 
-                  src={`https://picsum.photos/seed/insta-grid-${i}/600/600`} 
-                  alt={`Instagram Feed ${i}`}
+                  src={img.imageUrl} 
+                  alt={img.description}
                   fill
                   className="object-cover group-hover:scale-110 transition-transform duration-500"
                   unoptimized
+                  data-ai-hint={img.imageHint}
                 />
                 <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                   <Instagram className="w-8 h-8 text-white drop-shadow-lg" />

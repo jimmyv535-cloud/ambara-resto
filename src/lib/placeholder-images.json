@@ -23,6 +23,30 @@
       "description": "Ambara Resto Atmosphere",
       "imageUrl": "https://lh3.googleusercontent.com/gps-cs-s/AHVAwermfVT8WvP0cGJzgGOSGIefh-30VTDCEzuDaMwj9AkMMkz7IHNj7-JeLGqG8CUS44W_yQxnYYMcYt_QgGbRnkol9XmLaMOFC-LGzByAWy8VC06h7zqj3meww2R0r4kIoVlNB17dnHgBS1oz=w1200-h600-k-no",
       "imageHint": "restaurant ambience"
+    },
+    {
+      "id": "insta-1",
+      "description": "Ambara Resto Instagram 1",
+      "imageUrl": "https://i.imgur.com/8pDHdp5.jpeg",
+      "imageHint": "instagram food"
+    },
+    {
+      "id": "insta-2",
+      "description": "Ambara Resto Instagram 2",
+      "imageUrl": "https://i.imgur.com/t3M8VoI.jpeg",
+      "imageHint": "instagram interior"
+    },
+    {
+      "id": "insta-3",
+      "description": "Ambara Resto Instagram 3",
+      "imageUrl": "https://i.imgur.com/MRMmTfs.jpeg",
+      "imageHint": "instagram plating"
+    },
+    {
+      "id": "insta-4",
+      "description": "Ambara Resto Instagram 4",
+      "imageUrl": "https://i.imgur.com/MnkgVYO.jpeg",
+      "imageHint": "instagram drink"
     }
   ]
 }
