@@ -148,7 +148,7 @@ export function ChatWidget() {
       ) : (
         <Button 
           onClick={() => setIsOpen(true)}
-          className="w-16 h-16 rounded-full shadow-2xl hover:scale-110 transition-transform flex items-center justify-center p-0 overflow-hidden bg-transparent border-none"
+          className="w-16 h-16 md:w-32 md:h-32 rounded-full shadow-2xl hover:scale-110 transition-transform flex items-center justify-center p-0 overflow-hidden bg-transparent border-none"
         >
           <div className="relative w-full h-full">
             <Image 
