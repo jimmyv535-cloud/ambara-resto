@@ -5,7 +5,7 @@
  *
  * - aiChatbotCustomerService - A function that handles user questions and provides answers.
  * - AIChatbotCustomerServiceInput - The input type for the aiChatbotCustomerService function.
- * - AICharbotCustomerServiceOutput - The return type for the aiChatbotCustomerService function.
+ * - AIChatbotCustomerServiceOutput - The return type for the aiChatbotCustomerService function.
  */
 
 import {ai} from '@/ai/genkit';
@@ -38,14 +38,15 @@ Informasi Lengkap Ambara Resto:
 - Konsep: Restoran tradisional modern dengan suasana elegan dan hangat.
 - Jam Operasional: Setiap hari 11:00 - 23:00 WIB.
 - Lokasi: Dusun I, Karangtengah, Kec. Baturaden, Kabupaten Banyumas, Jawa Tengah 53151.
-- Reservasi Online: Berikan link https://ambararesto.vercel.app/booking.
-- Kontak WhatsApp: Berikan link wa.me/+6285117218122.
+- Reservasi Online: Berikan link lengkap: https://ambararesto.vercel.app/booking.
+- Kontak WhatsApp: Berikan link lengkap: https://wa.me/6285117218122.
 - Media Sosial: Instagram @ambara.resto.
 
 Instruksi Khusus:
-1. Jika ditanya tentang cara booking, WAJIB memberikan link: https://ambararesto.vercel.app/booking.
-2. Jika ditanya tentang kontak, WAJIB memberikan link: wa.me/+6285117218122.
-3. Gunakan bahasa yang sopan dan profesional.`,
+1. Jika ditanya tentang cara booking atau pemesanan online, WAJIB memberikan link: https://ambararesto.vercel.app/booking.
+2. Jika ditanya tentang kontak atau nomor yang bisa dihubungi, WAJIB memberikan link WhatsApp: https://wa.me/6285117218122.
+3. Gunakan bahasa yang sopan dan profesional.
+4. Pastikan link selalu ditulis lengkap dengan "https://" agar bisa diklik oleh pengguna.`,
   prompt: `Pertanyaan pengguna: {{{question}}}`,
 });
 

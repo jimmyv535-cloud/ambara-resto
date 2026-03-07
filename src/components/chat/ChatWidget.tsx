@@ -23,6 +23,30 @@ export function ChatWidget() {
 
   const botIconUrl = "https://i.imgur.com/i3zW9C5.png";
 
+  const renderText = (text: string) => {
+    // Regex to match URLs starting with http://, https:// or wa.me/
+    const urlRegex = /(https?:\/\/[^\s]+|wa\.me\/[^\s]+)/g;
+    const parts = text.split(urlRegex);
+    
+    return parts.map((part, i) => {
+      if (part.match(urlRegex)) {
+        const href = part.startsWith('http') ? part : `https://${part}`;
+        return (
+          <a 
+            key={i} 
+            href={href} 
+            target="_blank" 
+            rel="noopener noreferrer" 
+            className="underline font-bold hover:text-accent transition-colors break-all"
+          >
+            {part}
+          </a>
+        );
+      }
+      return part;
+    });
+  };
+
   const handleSend = async () => {
     if (!input.trim() || isLoading) return;
 
@@ -35,7 +59,7 @@ export function ChatWidget() {
       const result = await aiChatbotCustomerService({ question: userMsg });
       setMessages(prev => [...prev, { role: 'bot', text: result.answer }]);
     } catch (error) {
-      setMessages(prev => [...prev, { role: 'bot', text: 'Maaf, saya sedang mengalami kendala teknis. Silakan hubungi kami langsung via WhatsApp di wa.me/+6285117218122.' }]);
+      setMessages(prev => [...prev, { role: 'bot', text: 'Maaf, saya sedang mengalami kendala teknis. Silakan hubungi kami langsung via WhatsApp di https://wa.me/6285117218122.' }]);
     } finally {
       setIsLoading(false);
     }
@@ -76,7 +100,9 @@ export function ChatWidget() {
                       <Image src={botIconUrl} alt="Bot" fill className="object-cover" />
                     </div>
                   )}
-                  <span className="whitespace-pre-wrap">{msg.text}</span>
+                  <div className="whitespace-pre-wrap leading-relaxed">
+                    {renderText(msg.text)}
+                  </div>
                 </div>
               ))}
               {isLoading && (
