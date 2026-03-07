@@ -17,7 +17,9 @@ import {
   Grid,
   RefreshCcw,
   Pizza,
-  Menu
+  Menu,
+  AlertTriangle,
+  ArrowRight
 } from 'lucide-react';
 import Link from 'next/link';
 import { format, parseISO } from 'date-fns';
@@ -34,6 +36,14 @@ import {
   SheetTrigger,
   SheetClose
 } from "@/components/ui/sheet";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
 
 export default function StaffDashboard() {
   const { user, isLoading: authLoading } = useUser();
@@ -43,6 +53,8 @@ export default function StaffDashboard() {
   
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const [searchQuery, setSearchQuery] = useState('');
+  const [showWarning, setShowWarning] = useState(false);
+  const [unassignedToday, setUnassignedToday] = useState<any[]>([]);
 
   // Bookings Query
   const bookingsQuery = useMemoFirebase(() => {
@@ -70,6 +82,24 @@ export default function StaffDashboard() {
       return dateMatch && searchMatch;
     });
   }, [allBookings, selectedDate, searchQuery]);
+
+  // Check for unassigned bookings for TODAY
+  useEffect(() => {
+    if (allBookings) {
+      const today = format(new Date(), 'yyyy-MM-dd');
+      const unassigned = allBookings.filter(b => 
+        b.date === today && 
+        b.status !== 'Cancelled' && 
+        (!b.tableIds || b.tableIds.length === 0) &&
+        (b.tableId === 'General' || !b.tableId)
+      );
+      
+      if (unassigned.length > 0) {
+        setUnassignedToday(unassigned);
+        setShowWarning(true);
+      }
+    }
+  }, [allBookings]);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -286,6 +316,41 @@ export default function StaffDashboard() {
           </div>
         </div>
       </main>
+
+      {/* Warning Popup for Unassigned Bookings Today */}
+      <Dialog open={showWarning} onOpenChange={setShowWarning}>
+        <DialogContent className="max-w-md w-[95vw] rounded-2xl border-2 border-red-100">
+          <DialogHeader className="flex flex-col items-center text-center">
+            <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mb-4">
+              <AlertTriangle className="w-8 h-8 text-red-600" />
+            </div>
+            <DialogTitle className="text-2xl font-headline text-red-600">Peringatan Penting!</DialogTitle>
+            <DialogDescription className="text-base mt-2">
+              Terdapat <strong className="text-foreground">{unassignedToday.length} reservasi</strong> untuk hari ini yang <strong className="text-red-600">belum dialokasikan ke nomor meja</strong>.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="bg-secondary/30 rounded-xl p-4 my-4 max-h-[150px] overflow-y-auto">
+            <ul className="space-y-2">
+              {unassignedToday.map((b, i) => (
+                <li key={i} className="text-sm flex justify-between items-center border-b border-border/50 pb-2 last:border-0 last:pb-0">
+                  <span className="font-bold">{b.name}</span>
+                  <span className="text-xs bg-white px-2 py-0.5 rounded border">{b.time} WIB</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <DialogFooter className="flex-col sm:flex-row gap-2">
+            <Button variant="outline" onClick={() => setShowWarning(false)} className="flex-1 rounded-full order-2 sm:order-1">Tutup</Button>
+            <Button asChild className="flex-1 btn-primary rounded-full order-1 sm:order-2 font-bold shadow-lg">
+              <Link href="/staff/bookings" className="flex items-center gap-2 justify-center">
+                Atur Meja Sekarang <ArrowRight className="w-4 h-4" />
+              </Link>
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
