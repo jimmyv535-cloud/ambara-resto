@@ -43,6 +43,7 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
+  SheetClose
 } from "@/components/ui/sheet";
 import { useToast } from '@/hooks/use-toast';
 import React from 'react';
@@ -227,7 +228,32 @@ export default function BookingsSchedulePage() {
               </SheetTitle>
             </SheetHeader>
             <div className="flex flex-col h-full">
-              <NavLinks />
+              <nav className="flex-1 space-y-2">
+                <SheetClose asChild>
+                  <Link href="/staff/dashboard" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+                    <LayoutDashboard className="w-5 h-5" />
+                    <span>Dashboard</span>
+                  </Link>
+                </SheetClose>
+                <SheetClose asChild>
+                  <Link href="/staff/bookings" className="flex items-center gap-3 p-3 bg-primary text-white rounded-xl shadow-lg shadow-primary/20">
+                    <CalendarDays className="w-5 h-5" />
+                    <span className="font-medium">Jadwal Booking</span>
+                  </Link>
+                </SheetClose>
+                <SheetClose asChild>
+                  <Link href="/staff/menu" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+                    <Pizza className="w-5 h-5" />
+                    <span>Daftar Menu</span>
+                  </Link>
+                </SheetClose>
+                <SheetClose asChild>
+                  <Link href="/staff/tables" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+                    <Grid className="w-5 h-5" />
+                    <span>Meja Reservasi</span>
+                  </Link>
+                </SheetClose>
+              </nav>
               <div className="mt-auto pb-8 border-t pt-4">
                 <Button variant="ghost" className="w-full justify-start text-red-500" onClick={handleLogout}>
                   <LogOut className="w-5 h-5 mr-3" />
