@@ -7,6 +7,6 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  // Minimal fetch handler to satisfy PWA requirements
+  // Handler dasar untuk memenuhi syarat PWA installable
   event.respondWith(fetch(event.request));
 });
