@@ -6,6 +6,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { 
   UtensilsCrossed, 
   LayoutDashboard, 
@@ -14,12 +15,11 @@ import {
   Grid,
   Loader2,
   CheckCircle2,
-  XCircle,
   RefreshCcw,
   Users,
   Settings2,
   Pizza,
-  Info,
+  AlertTriangle,
   Menu
 } from 'lucide-react';
 import Link from 'next/link';
@@ -95,6 +95,14 @@ export default function BookingsSchedulePage() {
       return b.date === format(selectedDate, 'yyyy-MM-dd') && b.status !== 'Cancelled';
     });
   }, [allBookings, selectedDate]);
+
+  // Identify unassigned bookings for the selected date
+  const unassignedBookings = useMemo(() => {
+    return filteredBookings.filter(b => 
+      (!b.tableIds || b.tableIds.length === 0) && 
+      (b.tableId === 'General' || !b.tableId)
+    );
+  }, [filteredBookings]);
 
   // Calculate table occupancy for the selected date
   const tableOccupancy = useMemo(() => {
@@ -271,7 +279,7 @@ export default function BookingsSchedulePage() {
           <p className="text-muted-foreground text-sm">Lihat dan kelola semua pesanan meja tamu.</p>
         </header>
 
-        {/* Section Okupasi Meja Full Lebar di Atas - Diakses oleh Admin & Kasir */}
+        {/* Section Okupasi Meja Full Lebar */}
         <div className="mb-10">
           <Card className="border-border shadow-sm overflow-hidden">
             <CardHeader className="bg-secondary/20 pb-4">
@@ -364,71 +372,95 @@ export default function BookingsSchedulePage() {
               </h2>
             </div>
 
+            {unassignedBookings.length > 0 && (
+              <Alert variant="destructive" className="bg-red-50 border-red-200 text-red-800 animate-in fade-in slide-in-from-top-1">
+                <AlertTriangle className="h-4 w-4 text-red-600" />
+                <AlertTitle className="font-bold">Meja Belum Ditetapkan!</AlertTitle>
+                <AlertDescription className="text-xs">
+                  Ada {unassignedBookings.length} reservasi pada tanggal ini yang belum mendapatkan alokasi nomor meja. Silakan klik ikon pengaturan meja di bawah.
+                </AlertDescription>
+              </Alert>
+            )}
+
             {dataLoading ? (
               <div className="flex justify-center py-20"><RefreshCcw className="animate-spin text-accent" /></div>
             ) : filteredBookings.length > 0 ? (
               <div className="grid gap-4">
-                {filteredBookings.map((booking: any) => (
-                  <div key={booking.id} className="bg-card border border-border hover:border-accent hover:shadow-md rounded-2xl p-6 transition-all">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-                      <div className="flex gap-5 items-center">
-                        <div className={cn(
-                          "w-16 h-16 rounded-2xl flex flex-col items-center justify-center font-bold border shrink-0 shadow-sm",
-                          booking.tableIds && booking.tableIds.length > 1 
-                            ? "bg-accent/10 border-accent/30 text-accent-foreground" 
-                            : "bg-secondary border-border text-primary"
-                        )}>
-                          <span className="uppercase text-[8px] opacity-60">
-                            {booking.tableIds && booking.tableIds.length > 1 ? 'GABUNGAN' : 'MEJA'}
-                          </span>
-                          <span className="text-sm font-headline truncate px-1">
-                            {booking.tableIds && booking.tableIds.length > 0 
-                              ? booking.tableIds.join('+') 
-                              : (booking.tableId || '??')}
-                          </span>
+                {filteredBookings.map((booking: any) => {
+                  const isUnassigned = (!booking.tableIds || booking.tableIds.length === 0) && (booking.tableId === 'General' || !booking.tableId);
+                  
+                  return (
+                    <div key={booking.id} className={cn(
+                      "bg-card border rounded-2xl p-6 transition-all",
+                      isUnassigned ? "border-red-300 shadow-sm bg-red-50/10" : "border-border hover:border-accent hover:shadow-md"
+                    )}>
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                        <div className="flex gap-5 items-center">
+                          <div className={cn(
+                            "w-16 h-16 rounded-2xl flex flex-col items-center justify-center font-bold border shrink-0 shadow-sm",
+                            isUnassigned ? "bg-red-100 border-red-200 text-red-600" : 
+                            (booking.tableIds && booking.tableIds.length > 1 
+                              ? "bg-accent/10 border-accent/30 text-accent-foreground" 
+                              : "bg-secondary border-border text-primary")
+                          )}>
+                            <span className="uppercase text-[8px] opacity-60">
+                              {booking.tableIds && booking.tableIds.length > 1 ? 'GABUNGAN' : 'MEJA'}
+                            </span>
+                            <span className="text-sm font-headline truncate px-1">
+                              {booking.tableIds && booking.tableIds.length > 0 
+                                ? booking.tableIds.join('+') 
+                                : (isUnassigned ? '??' : booking.tableId)}
+                            </span>
+                          </div>
+                          <div className="min-w-0">
+                            <h4 className="font-bold text-lg truncate flex items-center gap-2">
+                              {booking.name}
+                              {isUnassigned && <Badge variant="destructive" className="text-[8px] px-1 py-0 h-4 bg-red-500">MEJA BELUM SET</Badge>}
+                            </h4>
+                            <div className="flex flex-wrap gap-y-1 gap-x-4 text-xs text-muted-foreground mt-1">
+                              <span className="font-bold text-primary">{booking.time} WIB</span>
+                              <span className="flex items-center gap-1"><Users className="w-3 h-3" /> {booking.guests} Tamu</span>
+                              <span className="truncate">{booking.phone}</span>
+                            </div>
+                          </div>
                         </div>
-                        <div className="min-w-0">
-                          <h4 className="font-bold text-lg truncate">{booking.name}</h4>
-                          <div className="flex flex-wrap gap-y-1 gap-x-4 text-xs text-muted-foreground mt-1">
-                            <span className="font-bold text-primary">{booking.time} WIB</span>
-                            <span className="flex items-center gap-1"><Users className="w-3 h-3" /> {booking.guests} Tamu</span>
-                            <span className="truncate">{booking.phone}</span>
+                        
+                        <div className="flex items-center justify-between sm:justify-end gap-3 border-t sm:border-none pt-4 sm:pt-0">
+                          <Badge className={cn(
+                            "rounded-full px-3 py-1 text-[10px] font-bold uppercase",
+                            booking.status === 'Confirmed' ? "bg-green-100 text-green-700" : 
+                            booking.status === 'Cancelled' ? "bg-red-100 text-red-700" : "bg-yellow-100 text-yellow-700"
+                          )}>
+                            {booking.status}
+                          </Badge>
+                          
+                          <div className="flex gap-2">
+                            <Button 
+                              variant="outline" size="icon" className={cn(
+                                "rounded-full h-9 w-9 border-border transition-colors",
+                                isUnassigned ? "border-red-400 bg-red-50 text-red-600 animate-pulse hover:bg-red-100" : "hover:bg-accent hover:text-accent-foreground"
+                              )}
+                              onClick={() => openAssignDialog(booking)}
+                              title="Atur Meja"
+                            >
+                              <Settings2 className="w-4 h-4" />
+                            </Button>
+                            
+                            {booking.status === 'Pending' && (
+                              <Button 
+                                variant="ghost" size="icon" className="text-green-600 rounded-full h-9 w-9 hover:bg-green-50"
+                                onClick={() => updateStatus(booking.id, 'Confirmed')}
+                                title="Konfirmasi"
+                              >
+                                <CheckCircle2 className="w-5 h-5" />
+                              </Button>
+                            )}
                           </div>
                         </div>
                       </div>
-                      
-                      <div className="flex items-center justify-between sm:justify-end gap-3 border-t sm:border-none pt-4 sm:pt-0">
-                        <Badge className={cn(
-                          "rounded-full px-3 py-1 text-[10px] font-bold uppercase",
-                          booking.status === 'Confirmed' ? "bg-green-100 text-green-700" : 
-                          booking.status === 'Cancelled' ? "bg-red-100 text-red-700" : "bg-yellow-100 text-yellow-700"
-                        )}>
-                          {booking.status}
-                        </Badge>
-                        
-                        <div className="flex gap-2">
-                          <Button 
-                            variant="outline" size="icon" className="rounded-full border-border h-9 w-9 hover:bg-accent hover:text-accent-foreground"
-                            onClick={() => openAssignDialog(booking)}
-                            title="Atur Meja"
-                          >
-                            <Settings2 className="w-4 h-4" />
-                          </Button>
-                          
-                          {booking.status === 'Pending' && (
-                            <Button 
-                              variant="ghost" size="icon" className="text-green-600 rounded-full h-9 w-9 hover:bg-green-50"
-                              onClick={() => updateStatus(booking.id, 'Confirmed')}
-                              title="Konfirmasi"
-                            >
-                              <CheckCircle2 className="w-5 h-5" />
-                            </Button>
-                          )}
-                        </div>
-                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             ) : (
               <div className="py-20 text-center border-2 border-dashed border-border rounded-3xl bg-secondary/5">
