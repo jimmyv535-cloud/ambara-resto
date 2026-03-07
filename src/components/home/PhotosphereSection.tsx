@@ -3,7 +3,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import * as THREE_LIB from 'three';
-import { Loader2, Move } from 'lucide-react';
+import { Loader2, Move, Smartphone, Download } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export function PhotosphereSection() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -54,7 +55,6 @@ export function PhotosphereSection() {
     const onPointerMove = (event: PointerEvent) => {
       if (event.isPrimary === false) return;
       if (isUserInteracting === true) {
-        // Menggunakan delta pergerakan agar rotasi manual bisa bergabung dengan auto-rotate
         const dX = event.clientX - lastPointerX;
         const dY = event.clientY - lastPointerY;
         
@@ -84,7 +84,6 @@ export function PhotosphereSection() {
     const animate = () => {
       requestAnimationFrame(animate);
 
-      // Selalu auto putar, meskipun sedang disentuh atau digeser oleh pengguna
       lon += 0.05;
 
       lat = Math.max(-85, Math.min(85, lat));
@@ -126,6 +125,16 @@ export function PhotosphereSection() {
   return (
     <section className="py-16 md:py-24 px-6 bg-white">
       <div className="max-w-7xl mx-auto text-center">
+        {/* Banner Promosi Aplikasi */}
+        <div className="mb-12 flex flex-col items-center gap-3">
+          <p className="text-primary font-bold text-sm md:text-base animate-pulse">
+            Dapatkan harga khusus untuk setiap booking melalui Aplikasi.
+          </p>
+          <Button className="btn-accent rounded-full px-10 h-14 font-bold text-lg shadow-xl shadow-accent/20 transition-all hover:scale-105 border-none">
+            <Download className="w-5 h-5 mr-3" /> Simpan ke Perangkat Anda
+          </Button>
+        </div>
+
         <h2 className="font-headline text-3xl md:text-5xl font-bold mb-4 text-primary">Selamat Datang di Ambara Resto</h2>
         <p className="text-muted-foreground text-sm md:text-lg mb-8 md:mb-12 max-w-3xl mx-auto leading-relaxed px-4">
           Rasakan harmoni rasa dan kenyamanan suasana dalam tampilan interaktif kami.
