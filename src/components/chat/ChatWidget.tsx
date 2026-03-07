@@ -21,7 +21,7 @@ export function ChatWidget() {
   ]);
   const [isLoading, setIsLoading] = useState(false);
 
-  const botIconUrl = "https://i.imgur.com/ANMlfwn.png";
+  const botIconUrl = "https://i.imgur.com/i3zW9C5.png";
 
   const handleSend = async () => {
     if (!input.trim() || isLoading) return;
