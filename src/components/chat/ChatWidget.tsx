@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -71,7 +70,7 @@ export function ChatWidget() {
     } catch (error) {
       setMessages(prev => [...prev, { 
         role: 'system', 
-        text: 'Maaf, Asisten Ambara sedang beristirahat sejenak (kendala koneksi). Silakan hubungi kami langsung via WhatsApp di https://wa.me/6285117218122 atau coba lagi nanti.' 
+        text: 'Maaf, Asisten Ambara sedang beristirahat sejenak (kendala koneksi). Silakan hubungi kami langsung via WhatsApp di https://wa.me/6285117218122 atau kunjungi https://ambararesto.vercel.app/#jadwal untuk cek status booking.' 
       }]);
     } finally {
       setIsLoading(false);
@@ -149,7 +148,7 @@ export function ChatWidget() {
       ) : (
         <Button 
           onClick={() => setIsOpen(true)}
-          className="w-20 h-20 md:w-36 md:h-36 rounded-full shadow-2xl hover:scale-110 transition-transform flex items-center justify-center p-0 overflow-hidden bg-transparent border-none ring-0 outline-none"
+          className="w-20 h-20 md:w-40 md:h-40 rounded-full shadow-2xl hover:scale-110 transition-transform flex items-center justify-center p-0 overflow-hidden bg-transparent border-none ring-0 outline-none"
         >
           <div className="relative w-full h-full">
             <Image 
