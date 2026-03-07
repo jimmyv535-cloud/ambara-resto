@@ -26,15 +26,15 @@ const getLocalAnswer = (question: string): string | null => {
   const q = question.toLowerCase();
   
   if (q.includes('status') || q.includes('cek') || q.includes('konfirmasi') || q.includes('sudah jadi belum') || q.includes('tahu')) {
-    return 'Untuk melihat status reservasi Anda, silakan kunjungi bagian jadwal di: https://ambararesto.vercel.app/#jadwal. Cari kolom "Cek Status Reservasi Anda", lalu masukkan NAMA atau NOMOR WHATSAPP yang Anda daftarkan pada kolom pencarian di sana untuk melihat status konfirmasi tim kami secara instan.';
+    return 'Untuk melihat status reservasi Anda, silakan kunjungi bagian jadwal di: https://ambararesto.vercel.app/#jadwal . Cari kolom "Cek Status Reservasi Anda", lalu masukkan NAMA atau NOMOR WHATSAPP yang Anda daftarkan pada kolom pencarian di sana untuk melihat status konfirmasi tim kami secara instan.';
   }
 
   if (q.includes('booking') || q.includes('reservasi') || q.includes('pesan meja') || q.includes('tempat')) {
-    return 'Untuk reservasi online di Ambara Resto, silakan kunjungi halaman resmi kami di: https://ambararesto.vercel.app/booking. Setelah mengisi form, Anda akan diarahkan ke WhatsApp untuk validasi.';
+    return 'Untuk reservasi online di Ambara Resto, silakan kunjungi halaman resmi kami di: https://ambararesto.vercel.app/booking . Setelah mengisi form, Anda akan diarahkan ke WhatsApp untuk validasi.';
   }
   
   if (q.includes('whatsapp') || q.includes('wa') || q.includes('nomor') || q.includes('kontak') || q.includes('hubungi')) {
-    return 'Anda dapat menghubungi layanan WhatsApp kami secara langsung di: wa.me/+6285117218122. Kami siap membantu Anda!';
+    return 'Anda dapat menghubungi layanan WhatsApp kami secara langsung di: wa.me/+6285117218122 . Kami siap membantu Anda!';
   }
   
   if (q.includes('lokasi') || q.includes('alamat') || q.includes('dimana') || q.includes('daerah')) {
@@ -68,7 +68,7 @@ export async function aiChatbotCustomerService(
     
     // Jika tidak ada kata kunci yang cocok, berikan jawaban default yang sopan
     return { 
-      answer: 'Maaf, sistem AI kami sedang sibuk. Untuk bantuan cepat, silakan hubungi WhatsApp kami di wa.me/+6285117218122 atau kunjungi https://ambararesto.vercel.app/booking untuk reservasi.' 
+      answer: 'Maaf, sistem AI kami sedang sibuk. Untuk bantuan cepat, silakan hubungi WhatsApp kami di wa.me/+6285117218122 atau kunjungi https://ambararesto.vercel.app/#jadwal untuk reservasi.' 
     };
   }
 }
@@ -89,11 +89,11 @@ Informasi Utama Ambara Resto:
 
 Instruksi Khusus Mengenai Status Reservasi:
 1. Jika pengguna bertanya tentang status reservasi, cara melihat pesanan, atau konfirmasi: 
-   - Arahkan mereka secara spesifik ke bagian "Cek Status Reservasi Anda" melalui link: https://ambararesto.vercel.app/#jadwal.
+   - Arahkan mereka secara spesifik ke bagian "Cek Status Reservasi Anda" melalui link: https://ambararesto.vercel.app/#jadwal
    - Jelaskan bahwa mereka harus memasukkan NAMA atau NOMOR WHATSAPP yang didaftarkan pada kolom pencarian yang tersedia di sana.
-2. Jika pengguna bertanya tentang cara booking, berikan link: https://ambararesto.vercel.app/booking.
-3. Jika pengguna bertanya tentang kontak/WhatsApp, berikan link: wa.me/+6285117218122.
-4. Selalu tulis link secara lengkap (dengan https://) agar sistem bisa mengubahnya menjadi link yang dapat diklik.
+2. Jika pengguna bertanya tentang cara booking, berikan link: https://ambararesto.vercel.app/booking
+3. Jika pengguna bertanya tentang kontak/WhatsApp, berikan link: wa.me/+6285117218122
+4. Selalu tulis link secara lengkap (dengan https://) agar sistem bisa mengubahnya menjadi link yang dapat diklik. Pastikan ada spasi setelah link sebelum tanda baca apapun.
 5. Jawablah dalam Bahasa Indonesia yang sopan.`,
   prompt: `Pertanyaan pengguna: {{{question}}}`,
 });

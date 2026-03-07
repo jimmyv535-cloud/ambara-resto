@@ -31,10 +31,14 @@ export function ChatWidget() {
     return parts.map((part, i) => {
       if (part.match(urlRegex)) {
         let href = part;
-        if (part.startsWith('wa.me/')) {
-          href = `https://${part}`;
-        } else if (!part.startsWith('http')) {
-          href = `https://${part}`;
+        // Clean trailing punctuation if any (like a period at the end of a sentence)
+        const cleanedPart = part.replace(/[.,!?;:]$/, '');
+        if (cleanedPart.startsWith('wa.me/')) {
+          href = `https://${cleanedPart}`;
+        } else if (!cleanedPart.startsWith('http')) {
+          href = `https://${cleanedPart}`;
+        } else {
+          href = cleanedPart;
         }
         return (
           <a 
@@ -44,7 +48,7 @@ export function ChatWidget() {
             rel="noopener noreferrer" 
             className="underline font-bold text-primary hover:text-accent transition-colors break-all"
           >
-            {part}
+            {cleanedPart}
           </a>
         );
       }
