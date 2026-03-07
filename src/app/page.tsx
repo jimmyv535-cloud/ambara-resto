@@ -171,27 +171,30 @@ export default function Home() {
           </div>
           
           <div className="flex justify-center w-full px-2">
-            <div className="w-full max-w-full sm:max-w-[605px] lg:max-w-[800px] bg-card rounded-3xl overflow-hidden shadow-2xl border border-border p-2 md:p-6 transition-all hover:shadow-accent/10 duration-500 min-h-[500px]">
-              <div className="flex justify-center w-full">
+            <div className="w-full max-w-full sm:max-w-[605px] lg:max-w-[800px] bg-card rounded-3xl overflow-hidden shadow-2xl border border-border p-2 md:p-6 transition-all hover:shadow-accent/10 duration-500 min-h-[580px] flex items-center justify-center">
+              <div className="w-full">
                 <blockquote 
-                  className="tiktok-embed w-full" 
+                  className="tiktok-embed w-full m-0" 
                   cite="https://www.tiktok.com/@ambara.resto" 
                   data-unique-id="ambara.resto" 
                   data-embed-from="embed_page" 
                   data-embed-type="creator"
-                  style={{ minWidth: '325px', width: '100%', minHeight: '500px' }}
+                  style={{ minWidth: '325px', width: '100%', minHeight: '580px' }}
                 >
-                  <section className="flex items-center justify-center py-20">
-                    <Link target="_blank" href="https://www.tiktok.com/@ambara.resto?refer=embed" className="hover:text-primary transition-colors font-bold flex flex-col items-center gap-4">
-                      <div className="w-16 h-16 rounded-full bg-secondary flex items-center justify-center">
-                        <RefreshCcw className="w-6 h-6 animate-spin text-primary" />
+                  <section className="flex flex-col items-center justify-center py-20 w-full h-full">
+                    <Link target="_blank" href="https://www.tiktok.com/@ambara.resto?refer=embed" className="hover:text-primary transition-colors font-bold flex flex-col items-center gap-6">
+                      <div className="w-20 h-20 rounded-full bg-secondary flex items-center justify-center shadow-inner">
+                        <RefreshCcw className="w-8 h-8 animate-spin text-primary" />
                       </div>
-                      <span className="text-muted-foreground text-sm">Memuat Feed @ambara.resto...</span>
+                      <div className="text-center">
+                        <span className="text-foreground font-headline text-lg block mb-1">Menghubungkan ke TikTok...</span>
+                        <span className="text-muted-foreground text-xs uppercase tracking-widest">@ambara.resto</span>
+                      </div>
                     </Link>
                   </section>
                 </blockquote>
               </div>
-              <Script async src="https://www.tiktok.com/embed.js" strategy="lazyOnload" />
+              <Script async src="https://www.tiktok.com/embed.js" strategy="afterInteractive" />
             </div>
           </div>
         </div>
