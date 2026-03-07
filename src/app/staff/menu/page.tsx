@@ -16,7 +16,8 @@ import {
   Upload,
   Eye,
   X,
-  Edit2
+  Edit2,
+  Menu
 } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -43,6 +44,13 @@ import {
   DialogFooter,
   DialogDescription,
 } from "@/components/ui/dialog";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { useUser, useAuth, useFirestore, useStorage, useCollection, useMemoFirebase } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { collection, addDoc, deleteDoc, doc, query, orderBy, serverTimestamp, updateDoc } from 'firebase/firestore';
@@ -60,12 +68,10 @@ export default function MenuManagementPage() {
   const router = useRouter();
   const { toast } = useToast();
   
-  // States for Adding
   const [newMenu, setNewMenu] = useState({ name: '', description: '' });
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   
-  // States for Editing
   const [editingMenu, setEditingMenu] = useState<any | null>(null);
   const [editForm, setEditForm] = useState({ name: '', description: '' });
   const [editFile, setEditFile] = useState<File | null>(null);
@@ -128,19 +134,15 @@ export default function MenuManagementPage() {
       toast({ variant: "destructive", title: "Akses Ditolak", description: "Hanya Admin yang dapat mengelola menu." });
       return;
     }
-
     if (!selectedFile) {
       toast({ variant: "destructive", title: "Foto Wajib", description: "Silakan pilih foto menu terlebih dahulu." });
       return;
     }
-    
     setIsSubmitting(true);
-
     try {
       const storageRef = ref(storage, `menu-images/${Date.now()}-${selectedFile.name}`);
       const uploadResult = await uploadBytes(storageRef, selectedFile);
       const downloadUrl = await getDownloadURL(uploadResult.ref);
-
       const menuData = {
         name: newMenu.name,
         imageUrl: downloadUrl,
@@ -151,20 +153,12 @@ export default function MenuManagementPage() {
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       };
-
-      const menuRef = collection(db, 'menuItems');
-      await addDoc(menuRef, menuData);
-
+      await addDoc(collection(db, 'menuItems'), menuData);
       setNewMenu({ name: '', description: '' });
       clearFileSelection();
-      toast({ title: "Berhasil", description: `${newMenu.name} telah ditambahkan ke menu.` });
-
+      toast({ title: "Berhasil", description: `${newMenu.name} telah ditambahkan.` });
     } catch (error: any) {
-      toast({ 
-        variant: "destructive", 
-        title: "Gagal Mengunggah", 
-        description: "Terjadi kesalahan saat menyimpan menu." 
-      });
+      toast({ variant: "destructive", title: "Gagal", description: "Terjadi kesalahan saat menyimpan." });
     } finally {
       setIsSubmitting(false);
     }
@@ -180,34 +174,24 @@ export default function MenuManagementPage() {
   const handleUpdateMenu = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isAdmin || !editingMenu) return;
-
     setIsSubmitting(true);
-
     try {
       let finalImageUrl = editingMenu.imageUrl;
-
       if (editFile) {
         const storageRef = ref(storage, `menu-images/${Date.now()}-${editFile.name}`);
         const uploadResult = await uploadBytes(storageRef, editFile);
         finalImageUrl = await getDownloadURL(uploadResult.ref);
       }
-
-      const menuRef = doc(db, 'menuItems', editingMenu.id);
-      await updateDoc(menuRef, {
+      await updateDoc(doc(db, 'menuItems', editingMenu.id), {
         name: editForm.name,
         description: editForm.description,
         imageUrl: finalImageUrl,
         updatedAt: serverTimestamp()
       });
-
       setEditingMenu(null);
       toast({ title: "Berhasil", description: "Menu telah diperbarui." });
     } catch (error: any) {
-      toast({ 
-        variant: "destructive", 
-        title: "Gagal Memperbarui", 
-        description: "Terjadi kesalahan saat menyimpan perubahan." 
-      });
+      toast({ variant: "destructive", title: "Gagal", description: "Terjadi kesalahan." });
     } finally {
       setIsSubmitting(false);
     }
@@ -215,23 +199,9 @@ export default function MenuManagementPage() {
 
   const confirmDelete = async () => {
     if (!menuToDelete || !isAdmin) return;
-
-    const docRef = doc(db, 'menuItems', menuToDelete.id);
-    
-    deleteDoc(docRef)
-      .then(() => {
-        toast({ title: "Dihapus", description: `${menuToDelete.name} telah dihapus dari menu.` });
-      })
-      .catch(async (error) => {
-        const permissionError = new FirestorePermissionError({
-          path: docRef.path,
-          operation: 'delete',
-        });
-        errorEmitter.emit('permission-error', permissionError);
-      })
-      .finally(() => {
-        setMenuToDelete(null);
-      });
+    deleteDoc(doc(db, 'menuItems', menuToDelete.id))
+      .then(() => toast({ title: "Dihapus", description: `${menuToDelete.name} telah dihapus.` }))
+      .finally(() => setMenuToDelete(null));
   };
 
   if (authLoading || !user) {
@@ -242,8 +212,30 @@ export default function MenuManagementPage() {
     );
   }
 
+  const NavLinks = () => (
+    <nav className="flex-1 space-y-2">
+      <Link href="/staff/dashboard" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+        <LayoutDashboard className="w-5 h-5" />
+        <span>Dashboard</span>
+      </Link>
+      <Link href="/staff/bookings" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+        <CalendarDays className="w-5 h-5" />
+        <span>Jadwal Booking</span>
+      </Link>
+      <Link href="/staff/menu" className="flex items-center gap-3 p-3 bg-primary text-white rounded-xl shadow-lg shadow-primary/20">
+        <Pizza className="w-5 h-5" />
+        <span className="font-medium">Daftar Menu</span>
+      </Link>
+      <Link href="/staff/tables" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+        <Grid className="w-5 h-5" />
+        <span>Meja Reservasi</span>
+      </Link>
+    </nav>
+  );
+
   return (
-    <div className="min-h-screen bg-background flex">
+    <div className="min-h-screen bg-background flex flex-col md:flex-row">
+      {/* Desktop Sidebar */}
       <aside className="w-64 border-r border-border hidden md:flex flex-col p-6 space-y-8 bg-secondary/10">
         <div className="flex items-center gap-3">
           <div className="bg-primary p-2 rounded-xl">
@@ -251,26 +243,7 @@ export default function MenuManagementPage() {
           </div>
           <span className="font-headline text-xl font-bold text-foreground">Ambara Panel</span>
         </div>
-
-        <nav className="flex-1 space-y-2">
-          <Link href="/staff/dashboard" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
-            <LayoutDashboard className="w-5 h-5" />
-            <span>Dashboard</span>
-          </Link>
-          <Link href="/staff/bookings" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
-            <CalendarDays className="w-5 h-5" />
-            <span>Jadwal Booking</span>
-          </Link>
-          <Link href="/staff/menu" className="flex items-center gap-3 p-3 bg-primary text-white rounded-xl shadow-lg shadow-primary/20">
-            <Pizza className="w-5 h-5" />
-            <span className="font-medium">Daftar Menu</span>
-          </Link>
-          <Link href="/staff/tables" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
-            <Grid className="w-5 h-5" />
-            <span>Meja Reservasi</span>
-          </Link>
-        </nav>
-
+        <NavLinks />
         <div className="pt-6 border-t border-border">
           <Button variant="ghost" className="w-full justify-start text-muted-foreground hover:text-red-500" onClick={handleLogout}>
             <LogOut className="w-5 h-5 mr-3" />
@@ -279,15 +252,46 @@ export default function MenuManagementPage() {
         </div>
       </aside>
 
-      <main className="flex-1 p-8 overflow-y-auto">
-        <header className="mb-10 flex justify-between items-end">
+      {/* Mobile Top Header */}
+      <header className="md:hidden flex items-center justify-between p-4 border-b bg-white sticky top-0 z-50">
+        <div className="flex items-center gap-2">
+          <UtensilsCrossed className="w-5 h-5 text-primary" />
+          <span className="font-headline font-bold text-lg">Ambara Panel</span>
+        </div>
+        <Sheet>
+          <SheetTrigger asChild>
+            <Button variant="ghost" size="icon">
+              <Menu className="w-6 h-6" />
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="left" className="w-72">
+            <SheetHeader className="mb-8">
+              <SheetTitle className="text-left font-headline text-2xl flex items-center gap-2 text-primary">
+                <UtensilsCrossed className="w-6 h-6" /> Ambara
+              </SheetTitle>
+            </SheetHeader>
+            <div className="flex flex-col h-full">
+              <NavLinks />
+              <div className="mt-auto pb-8 border-t pt-4">
+                <Button variant="ghost" className="w-full justify-start text-red-500" onClick={handleLogout}>
+                  <LogOut className="w-5 h-5 mr-3" />
+                  Keluar Sistem
+                </Button>
+              </div>
+            </div>
+          </SheetContent>
+        </Sheet>
+      </header>
+
+      <main className="flex-1 p-6 md:p-8 overflow-y-auto">
+        <header className="mb-10 flex flex-col sm:flex-row justify-between sm:items-end gap-4">
           <div>
             <h1 className="text-3xl font-bold font-headline">Manajemen Menu</h1>
-            <p className="text-muted-foreground">Kelola daftar hidangan yang tampil di landing page.</p>
+            <p className="text-muted-foreground text-sm">Kelola daftar hidangan yang tampil di landing page.</p>
           </div>
-          <Button variant="outline" asChild className="rounded-full hidden sm:flex">
+          <Button variant="outline" asChild className="rounded-full flex sm:w-auto">
             <Link href="/#menu" target="_blank" className="flex items-center gap-2">
-              Lihat Landing Page <ArrowRight className="w-4 h-4" />
+              Lihat Web <ArrowRight className="w-4 h-4" />
             </Link>
           </Button>
         </header>
@@ -295,12 +299,11 @@ export default function MenuManagementPage() {
         <div className="grid lg:grid-cols-12 gap-8">
           <div className="lg:col-span-4">
             {isAdmin ? (
-              <Card className="border-border shadow-sm sticky top-8">
+              <Card className="border-border shadow-sm">
                 <CardHeader>
                   <CardTitle className="text-lg flex items-center gap-2">
-                    <Plus className="w-5 h-5 text-primary" /> Tambah Menu Baru
+                    <Plus className="w-5 h-5 text-primary" /> Tambah Menu
                   </CardTitle>
-                  <CardDescription>Unggah foto asli masakan Anda.</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <form onSubmit={handleAddMenu} className="space-y-4">
@@ -308,70 +311,42 @@ export default function MenuManagementPage() {
                       <Label htmlFor="name">Nama Hidangan</Label>
                       <Input 
                         id="name"
-                        placeholder="Cth: Nasi Goreng Ambara" 
+                        placeholder="Cth: Nasi Goreng" 
                         value={newMenu.name}
                         onChange={(e) => setNewMenu({...newMenu, name: e.target.value})}
                         required
                       />
                     </div>
-                    
                     <div className="space-y-2">
-                      <Label>Foto Menu</Label>
+                      <Label>Foto</Label>
                       {!previewUrl ? (
                         <div 
                           onClick={() => fileInputRef.current?.click()}
-                          className="border-2 border-dashed border-border rounded-xl p-8 flex flex-col items-center justify-center gap-3 cursor-pointer hover:bg-secondary/30 transition-all"
+                          className="border-2 border-dashed border-border rounded-xl p-6 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-secondary/30 transition-all"
                         >
-                          <div className="w-12 h-12 bg-secondary rounded-full flex items-center justify-center">
-                            <Upload className="w-6 h-6 text-primary" />
-                          </div>
-                          <p className="text-xs text-muted-foreground font-medium">Klik untuk pilih foto</p>
+                          <Upload className="w-5 h-5 text-primary" />
+                          <p className="text-[10px] text-muted-foreground">Pilih foto</p>
                         </div>
                       ) : (
-                        <div className="relative group rounded-xl overflow-hidden border border-border h-48 w-full bg-muted">
-                          <Image 
-                            src={previewUrl} 
-                            alt="Preview" 
-                            fill 
-                            className="object-cover" 
-                            unoptimized 
-                          />
-                          <button 
-                            type="button"
-                            onClick={() => clearFileSelection(false)}
-                            className="absolute top-2 right-2 bg-red-500 text-white p-1.5 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
-                          >
-                            <X className="w-4 h-4" />
-                          </button>
+                        <div className="relative group rounded-xl overflow-hidden border border-border h-32 w-full">
+                          <Image src={previewUrl} alt="Preview" fill className="object-cover" unoptimized />
+                          <button type="button" onClick={() => clearFileSelection()} className="absolute top-1 right-1 bg-red-500 text-white p-1 rounded-full"><X className="w-3 h-3" /></button>
                         </div>
                       )}
-                      <input 
-                        type="file" 
-                        ref={fileInputRef}
-                        className="hidden" 
-                        accept="image/*"
-                        onChange={(e) => handleFileChange(e, false)}
-                      />
+                      <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={(e) => handleFileChange(e)} />
                     </div>
-
                     <div className="space-y-2">
                       <Label htmlFor="description">Deskripsi</Label>
                       <Textarea 
                         id="description"
-                        placeholder="Jelaskan bahan atau rasa masakan..." 
-                        className="min-h-[100px]"
+                        className="min-h-[80px]"
                         value={newMenu.description}
                         onChange={(e) => setNewMenu({...newMenu, description: e.target.value})}
                         required
                       />
                     </div>
                     <Button type="submit" className="w-full btn-accent" disabled={isSubmitting}>
-                      {isSubmitting ? (
-                        <>
-                          <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                          Mengunggah...
-                        </>
-                      ) : "Terbitkan Menu"}
+                      {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Simpan"}
                     </Button>
                   </form>
                 </CardContent>
@@ -379,71 +354,41 @@ export default function MenuManagementPage() {
             ) : (
               <div className="p-8 bg-secondary/20 rounded-2xl border-2 border-dashed border-border text-center">
                 <Pizza className="w-12 h-12 mx-auto text-muted-foreground mb-4 opacity-50" />
-                <h3 className="font-bold mb-1">Akses Terbatas</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">Hanya Admin yang diizinkan mengelola daftar menu utama.</p>
+                <h3 className="font-bold mb-1 text-sm">Akses Terbatas</h3>
+                <p className="text-[10px] text-muted-foreground">Hanya Admin yang dapat mengelola menu.</p>
               </div>
             )}
           </div>
 
           <div className="lg:col-span-8">
-            <div className="grid sm:grid-cols-2 gap-6">
+            <div className="grid sm:grid-cols-2 gap-4">
               {menuLoading ? (
                 <div className="col-span-full py-20 text-center flex flex-col items-center gap-3">
                   <Loader2 className="w-8 h-8 animate-spin text-primary" />
-                  <p className="text-sm text-muted-foreground">Memuat daftar menu...</p>
                 </div>
               ) : menuItems && menuItems.length > 0 ? (
                 menuItems.map((item: any) => (
                   <Card key={item.id} className="group hover:border-accent transition-all relative border-border shadow-sm overflow-hidden flex flex-col">
-                    <div className="relative h-48 w-full">
-                      <Image 
-                        src={item.imageUrl || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=600&h=400&auto=format&fit=crop'} 
-                        alt={item.name}
-                        fill
-                        className="object-cover"
-                        unoptimized
-                      />
+                    <div className="relative h-40 w-full">
+                      <Image src={item.imageUrl} alt={item.name} fill className="object-cover" unoptimized />
                       <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                         {isAdmin && (
                           <>
-                            <Button 
-                              variant="secondary" 
-                              size="icon"
-                              onClick={() => handleEditClick(item)}
-                              className="rounded-full h-10 w-10 shadow-lg"
-                            >
-                              <Edit2 className="w-5 h-5" />
-                            </Button>
-                            <Button 
-                              variant="destructive" 
-                              size="icon"
-                              onClick={() => setMenuToDelete({id: item.id, name: item.name})}
-                              className="rounded-full h-10 w-10 shadow-lg"
-                            >
-                              <Trash2 className="w-5 h-5" />
-                            </Button>
+                            <Button variant="secondary" size="icon" onClick={() => handleEditClick(item)} className="rounded-full h-8 w-8"><Edit2 className="w-4 h-4" /></Button>
+                            <Button variant="destructive" size="icon" onClick={() => setMenuToDelete({id: item.id, name: item.name})} className="rounded-full h-8 w-8"><Trash2 className="w-4 h-4" /></Button>
                           </>
                         )}
-                        <Link href={item.imageUrl} target="_blank">
-                          <Button variant="outline" size="icon" className="rounded-full h-10 w-10 bg-white/20 text-white border-white/40">
-                            <Eye className="w-5 h-5" />
-                          </Button>
-                        </Link>
                       </div>
                     </div>
-                    <CardHeader className="pb-3">
-                      <CardTitle className="text-xl font-headline font-bold text-primary">{item.name}</CardTitle>
+                    <CardHeader className="p-4">
+                      <CardTitle className="text-lg font-headline font-bold text-primary">{item.name}</CardTitle>
+                      <p className="text-xs text-muted-foreground line-clamp-2 mt-1">{item.description}</p>
                     </CardHeader>
-                    <CardContent className="flex-1">
-                      <p className="text-sm text-muted-foreground line-clamp-3 leading-relaxed">
-                        {item.description}
-                      </p>
-                    </CardContent>
                   </Card>
                 ))
               ) : (
                 <div className="col-span-full py-20 text-center border-2 border-dashed border-border rounded-3xl">
-                  <p className="text-muted-foreground">Belum ada menu yang diterbitkan.</p>
+                  <p className="text-muted-foreground">Belum ada menu.</p>
                 </div>
               )}
             </div>
@@ -453,65 +398,33 @@ export default function MenuManagementPage() {
 
       {/* Edit Dialog */}
       <Dialog open={!!editingMenu} onOpenChange={(open) => !open && setEditingMenu(null)}>
-        <DialogContent className="max-w-md rounded-2xl">
+        <DialogContent className="max-w-md w-[95vw] rounded-2xl">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-headline">Edit Menu</DialogTitle>
-            <DialogDescription>Perbarui informasi hidangan Anda.</DialogDescription>
+            <DialogTitle className="text-xl font-headline">Edit Menu</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleUpdateMenu} className="space-y-4 py-4">
             <div className="space-y-2">
               <Label htmlFor="edit-name">Nama Hidangan</Label>
-              <Input 
-                id="edit-name"
-                value={editForm.name}
-                onChange={(e) => setEditForm({...editForm, name: e.target.value})}
-                required
-              />
+              <Input id="edit-name" value={editForm.name} onChange={(e) => setEditForm({...editForm, name: e.target.value})} required />
             </div>
-
             <div className="space-y-2">
-              <Label>Foto Menu</Label>
-              <div className="relative group rounded-xl overflow-hidden border border-border h-40 w-full bg-muted">
-                {editPreviewUrl && (
-                  <Image 
-                    src={editPreviewUrl} 
-                    alt="Preview" 
-                    fill 
-                    className="object-cover" 
-                    unoptimized 
-                  />
-                )}
-                <div 
-                  onClick={() => editFileInputRef.current?.click()}
-                  className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center cursor-pointer transition-opacity"
-                >
-                  <Upload className="w-8 h-8 text-white" />
+              <Label>Foto</Label>
+              <div className="relative group rounded-xl overflow-hidden border border-border h-32 w-full bg-muted">
+                {editPreviewUrl && <Image src={editPreviewUrl} alt="Preview" fill className="object-cover" unoptimized />}
+                <div onClick={() => editFileInputRef.current?.click()} className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center cursor-pointer transition-opacity">
+                  <Upload className="w-6 h-6 text-white" />
                 </div>
               </div>
-              <input 
-                type="file" 
-                ref={editFileInputRef}
-                className="hidden" 
-                accept="image/*"
-                onChange={(e) => handleFileChange(e, true)}
-              />
+              <input type="file" ref={editFileInputRef} className="hidden" accept="image/*" onChange={(e) => handleFileChange(e, true)} />
             </div>
-
             <div className="space-y-2">
               <Label htmlFor="edit-description">Deskripsi</Label>
-              <Textarea 
-                id="edit-description"
-                className="min-h-[100px]"
-                value={editForm.description}
-                onChange={(e) => setEditForm({...editForm, description: e.target.value})}
-                required
-              />
+              <Textarea id="edit-description" value={editForm.description} onChange={(e) => setEditForm({...editForm, description: e.target.value})} required />
             </div>
-
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setEditingMenu(null)} className="rounded-full">Batal</Button>
-              <Button type="submit" className="btn-accent rounded-full font-bold px-8" disabled={isSubmitting}>
-                {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Simpan Perubahan"}
+            <DialogFooter className="flex-row gap-2">
+              <Button type="button" variant="outline" onClick={() => setEditingMenu(null)} className="flex-1 rounded-full">Batal</Button>
+              <Button type="submit" className="flex-1 btn-accent rounded-full font-bold" disabled={isSubmitting}>
+                {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Simpan"}
               </Button>
             </DialogFooter>
           </form>
@@ -520,21 +433,14 @@ export default function MenuManagementPage() {
 
       {/* Delete Confirmation */}
       <AlertDialog open={!!menuToDelete} onOpenChange={() => setMenuToDelete(null)}>
-        <AlertDialogContent className="rounded-2xl">
+        <AlertDialogContent className="w-[90vw] rounded-2xl">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-xl font-headline">Hapus Menu ini?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Hidangan <strong>{menuToDelete?.name}</strong> akan dihapus dari sistem secara permanen.
-            </AlertDialogDescription>
+            <AlertDialogTitle>Hapus Menu?</AlertDialogTitle>
+            <AlertDialogDescription>Hidangan <strong>{menuToDelete?.name}</strong> akan dihapus permanen.</AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel className="rounded-full">Batal</AlertDialogCancel>
-            <AlertDialogAction 
-              onClick={confirmDelete}
-              className="bg-red-500 hover:bg-red-600 text-white rounded-full px-6"
-            >
-              Ya, Hapus
-            </AlertDialogAction>
+          <AlertDialogFooter className="flex-row gap-2">
+            <AlertDialogCancel className="flex-1 rounded-full">Batal</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDelete} className="flex-1 bg-red-500 text-white rounded-full">Hapus</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

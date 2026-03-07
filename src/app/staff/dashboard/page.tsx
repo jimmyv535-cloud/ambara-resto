@@ -16,7 +16,8 @@ import {
   CalendarDays,
   Grid,
   RefreshCcw,
-  Pizza
+  Pizza,
+  Menu
 } from 'lucide-react';
 import Link from 'next/link';
 import { format, parseISO } from 'date-fns';
@@ -25,6 +26,13 @@ import { cn } from '@/lib/utils';
 import { useUser, useAuth, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { collection, query, orderBy } from 'firebase/firestore';
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 
 export default function StaffDashboard() {
   const { user, isLoading: authLoading } = useUser();
@@ -46,10 +54,9 @@ export default function StaffDashboard() {
   // Identify dates with bookings for calendar indicators
   const bookedDates = useMemo(() => {
     if (!allBookings) return [];
-    const dates = allBookings
+    return allBookings
       .filter(b => b.date)
       .map(b => parseISO(b.date));
-    return dates;
   }, [allBookings]);
 
   const filteredBookings = useMemo(() => {
@@ -82,8 +89,30 @@ export default function StaffDashboard() {
     );
   }
 
+  const NavLinks = () => (
+    <nav className="flex-1 space-y-2">
+      <Link href="/staff/dashboard" className="flex items-center gap-3 p-3 bg-primary text-white rounded-xl shadow-lg shadow-primary/20">
+        <LayoutDashboard className="w-5 h-5" />
+        <span className="font-medium">Dashboard</span>
+      </Link>
+      <Link href="/staff/bookings" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+        <CalendarDays className="w-5 h-5" />
+        <span>Jadwal Booking</span>
+      </Link>
+      <Link href="/staff/menu" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+        <Pizza className="w-5 h-5" />
+        <span>Daftar Menu</span>
+      </Link>
+      <Link href="/staff/tables" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+        <Grid className="w-5 h-5" />
+        <span>Meja Reservasi</span>
+      </Link>
+    </nav>
+  );
+
   return (
-    <div className="min-h-screen bg-background flex">
+    <div className="min-h-screen bg-background flex flex-col md:flex-row">
+      {/* Desktop Sidebar */}
       <aside className="w-64 border-r border-border hidden md:flex flex-col p-6 bg-secondary/10">
         <div className="flex items-center gap-3 mb-10">
           <div className="bg-primary p-2 rounded-xl">
@@ -91,26 +120,7 @@ export default function StaffDashboard() {
           </div>
           <span className="font-headline text-xl font-bold text-foreground">Ambara Panel</span>
         </div>
-
-        <nav className="flex-1 space-y-2">
-          <Link href="/staff/dashboard" className="flex items-center gap-3 p-3 bg-primary text-white rounded-xl shadow-lg shadow-primary/20">
-            <LayoutDashboard className="w-5 h-5" />
-            <span className="font-medium">Dashboard</span>
-          </Link>
-          <Link href="/staff/bookings" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
-            <CalendarDays className="w-5 h-5" />
-            <span>Jadwal Booking</span>
-          </Link>
-          <Link href="/staff/menu" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
-            <Pizza className="w-5 h-5" />
-            <span>Daftar Menu</span>
-          </Link>
-          <Link href="/staff/tables" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
-            <Grid className="w-5 h-5" />
-            <span>Meja Reservasi</span>
-          </Link>
-        </nav>
-
+        <NavLinks />
         <div className="pt-6 border-t border-border">
           <Button variant="ghost" className="w-full justify-start text-muted-foreground hover:text-red-500" onClick={handleLogout}>
             <LogOut className="w-5 h-5 mr-3" />
@@ -119,23 +129,54 @@ export default function StaffDashboard() {
         </div>
       </aside>
 
-      <main className="flex-1 p-8 overflow-y-auto">
+      {/* Mobile Top Header */}
+      <header className="md:hidden flex items-center justify-between p-4 border-b bg-white sticky top-0 z-50">
+        <div className="flex items-center gap-2">
+          <UtensilsCrossed className="w-5 h-5 text-primary" />
+          <span className="font-headline font-bold text-lg">Ambara Panel</span>
+        </div>
+        <Sheet>
+          <SheetTrigger asChild>
+            <Button variant="ghost" size="icon">
+              <Menu className="w-6 h-6" />
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="left" className="w-72">
+            <SheetHeader className="mb-8">
+              <SheetTitle className="text-left font-headline text-2xl flex items-center gap-2 text-primary">
+                <UtensilsCrossed className="w-6 h-6" /> Ambara
+              </SheetTitle>
+            </SheetHeader>
+            <div className="flex flex-col h-full">
+              <NavLinks />
+              <div className="mt-auto pb-8 border-t pt-4">
+                <Button variant="ghost" className="w-full justify-start text-red-500" onClick={handleLogout}>
+                  <LogOut className="w-5 h-5 mr-3" />
+                  Keluar Sistem
+                </Button>
+              </div>
+            </div>
+          </SheetContent>
+        </Sheet>
+      </header>
+
+      <main className="flex-1 p-6 md:p-8 overflow-y-auto">
         <header className="flex flex-col sm:flex-row sm:items-center justify-between mb-10 gap-4">
           <div>
             <h1 className="text-3xl font-bold text-foreground font-headline">Dashboard Staf</h1>
-            <p className="text-muted-foreground">Admin: {user.email}</p>
+            <p className="text-muted-foreground text-sm">Admin: {user.email}</p>
           </div>
           <div className="flex items-center gap-3">
-            <div className="relative">
+            <div className="relative flex-1 sm:flex-none">
               <Search className="absolute left-3 top-2.5 w-4 h-4 text-muted-foreground" />
               <input 
                 placeholder="Cari nama/kontak..." 
-                className="bg-secondary/50 border border-border rounded-full py-2 pl-10 pr-4 text-sm w-64 outline-none focus:ring-2 focus:ring-accent"
+                className="bg-secondary/50 border border-border rounded-full py-2 pl-10 pr-4 text-sm w-full sm:w-64 outline-none focus:ring-2 focus:ring-accent"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
-            <Button size="icon" variant="outline" className="rounded-full relative border-border">
+            <Button size="icon" variant="outline" className="rounded-full relative border-border shrink-0">
               <Bell className="w-5 h-5" />
               <span className="absolute top-2 right-2 w-2 h-2 bg-accent rounded-full border-2 border-background" />
             </Button>
@@ -189,11 +230,11 @@ export default function StaffDashboard() {
                   <div key={booking.id} className="bg-card border border-border rounded-2xl p-6">
                     <div className="flex items-center justify-between">
                       <div className="flex gap-4 items-center">
-                        <div className="w-12 h-12 bg-secondary rounded-xl flex items-center justify-center text-primary font-bold">
+                        <div className="w-12 h-12 bg-secondary rounded-xl flex items-center justify-center text-primary font-bold shrink-0">
                           {booking.tableIds && booking.tableIds.length > 0 ? booking.tableIds.join('+') : (booking.tableId || '?')}
                         </div>
                         <div>
-                          <h4 className="font-bold">{booking.name}</h4>
+                          <h4 className="font-bold text-sm sm:text-base">{booking.name}</h4>
                           <p className="text-xs text-muted-foreground">{booking.time} WIB • {booking.guests} Tamu</p>
                         </div>
                       </div>

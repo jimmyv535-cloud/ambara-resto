@@ -14,7 +14,8 @@ import {
   Loader2,
   AlertTriangle,
   CalendarDays,
-  Pizza
+  Pizza,
+  Menu
 } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -31,6 +32,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { useUser, useAuth, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { collection, addDoc, deleteDoc, doc, query, orderBy } from 'firebase/firestore';
@@ -83,7 +91,6 @@ export default function TableManagementPage() {
       toast({ variant: "destructive", title: "Akses Ditolak", description: "Hanya Admin yang dapat menambah meja." });
       return;
     }
-    
     setIsSubmitting(true);
     const tableData = {
       number: newTable.number,
@@ -92,45 +99,19 @@ export default function TableManagementPage() {
       isActive: true,
       createdAt: new Date().toISOString()
     };
-
-    const tablesRef = collection(db, 'tables');
-    addDoc(tablesRef, tableData)
+    addDoc(collection(db, 'tables'), tableData)
       .then(() => {
         setNewTable({ number: '', capacity: 2, type: 'Standard' });
-        toast({ title: "Berhasil", description: `Meja ${newTable.number} telah ditambahkan.` });
+        toast({ title: "Berhasil", description: `Meja ${newTable.number} ditambahkan.` });
       })
-      .catch(async (error) => {
-        const permissionError = new FirestorePermissionError({
-          path: 'tables',
-          operation: 'create',
-          requestResourceData: tableData,
-        });
-        errorEmitter.emit('permission-error', permissionError);
-      })
-      .finally(() => {
-        setIsSubmitting(false);
-      });
+      .finally(() => setIsSubmitting(false));
   };
 
   const confirmDelete = async () => {
     if (!tableToDelete || !isAdmin) return;
-
-    const tableRef = doc(db, 'tables', tableToDelete.id);
-    
-    deleteDoc(tableRef)
-      .then(() => {
-        toast({ title: "Dihapus", description: `Meja ${tableToDelete.number} telah dihapus dari sistem.` });
-      })
-      .catch(async (error) => {
-        const permissionError = new FirestorePermissionError({
-          path: tableRef.path,
-          operation: 'delete',
-        });
-        errorEmitter.emit('permission-error', permissionError);
-      })
-      .finally(() => {
-        setTableToDelete(null);
-      });
+    deleteDoc(doc(db, 'tables', tableToDelete.id))
+      .then(() => toast({ title: "Dihapus", description: `Meja ${tableToDelete.number} dihapus.` }))
+      .finally(() => setTableToDelete(null));
   };
 
   if (authLoading || !user) {
@@ -141,8 +122,30 @@ export default function TableManagementPage() {
     );
   }
 
+  const NavLinks = () => (
+    <nav className="flex-1 space-y-2">
+      <Link href="/staff/dashboard" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+        <LayoutDashboard className="w-5 h-5" />
+        <span>Dashboard</span>
+      </Link>
+      <Link href="/staff/bookings" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+        <CalendarDays className="w-5 h-5" />
+        <span>Jadwal Booking</span>
+      </Link>
+      <Link href="/staff/menu" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+        <Pizza className="w-5 h-5" />
+        <span>Daftar Menu</span>
+      </Link>
+      <Link href="/staff/tables" className="flex items-center gap-3 p-3 bg-primary text-white rounded-xl shadow-lg shadow-primary/20">
+        <Grid className="w-5 h-5" />
+        <span className="font-medium">Meja Reservasi</span>
+      </Link>
+    </nav>
+  );
+
   return (
-    <div className="min-h-screen bg-background flex">
+    <div className="min-h-screen bg-background flex flex-col md:flex-row">
+      {/* Desktop Sidebar */}
       <aside className="w-64 border-r border-border hidden md:flex flex-col p-6 space-y-8 bg-secondary/10">
         <div className="flex items-center gap-3">
           <div className="bg-primary p-2 rounded-xl">
@@ -150,26 +153,7 @@ export default function TableManagementPage() {
           </div>
           <span className="font-headline text-xl font-bold text-foreground">Ambara Panel</span>
         </div>
-
-        <nav className="flex-1 space-y-2">
-          <Link href="/staff/dashboard" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
-            <LayoutDashboard className="w-5 h-5" />
-            <span>Dashboard</span>
-          </Link>
-          <Link href="/staff/bookings" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
-            <CalendarDays className="w-5 h-5" />
-            <span>Jadwal Booking</span>
-          </Link>
-          <Link href="/staff/menu" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
-            <Pizza className="w-5 h-5" />
-            <span>Daftar Menu</span>
-          </Link>
-          <Link href="/staff/tables" className="flex items-center gap-3 p-3 bg-primary text-white rounded-xl shadow-lg shadow-primary/20">
-            <Grid className="w-5 h-5" />
-            <span className="font-medium">Meja Reservasi</span>
-          </Link>
-        </nav>
-
+        <NavLinks />
         <div className="pt-6 border-t border-border">
           <Button variant="ghost" className="w-full justify-start text-muted-foreground hover:text-red-500" onClick={handleLogout}>
             <LogOut className="w-5 h-5 mr-3" />
@@ -178,21 +162,51 @@ export default function TableManagementPage() {
         </div>
       </aside>
 
-      <main className="flex-1 p-8 overflow-y-auto">
+      {/* Mobile Top Header */}
+      <header className="md:hidden flex items-center justify-between p-4 border-b bg-white sticky top-0 z-50">
+        <div className="flex items-center gap-2">
+          <UtensilsCrossed className="w-5 h-5 text-primary" />
+          <span className="font-headline font-bold text-lg">Ambara Panel</span>
+        </div>
+        <Sheet>
+          <SheetTrigger asChild>
+            <Button variant="ghost" size="icon">
+              <Menu className="w-6 h-6" />
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="left" className="w-72">
+            <SheetHeader className="mb-8">
+              <SheetTitle className="text-left font-headline text-2xl flex items-center gap-2 text-primary">
+                <UtensilsCrossed className="w-6 h-6" /> Ambara
+              </SheetTitle>
+            </SheetHeader>
+            <div className="flex flex-col h-full">
+              <NavLinks />
+              <div className="mt-auto pb-8 border-t pt-4">
+                <Button variant="ghost" className="w-full justify-start text-red-500" onClick={handleLogout}>
+                  <LogOut className="w-5 h-5 mr-3" />
+                  Keluar Sistem
+                </Button>
+              </div>
+            </div>
+          </SheetContent>
+        </Sheet>
+      </header>
+
+      <main className="flex-1 p-6 md:p-8 overflow-y-auto">
         <header className="mb-10">
           <h1 className="text-3xl font-bold font-headline">Manajemen Meja</h1>
-          <p className="text-muted-foreground">Konfigurasi tata letak dan kapasitas meja restoran.</p>
+          <p className="text-muted-foreground text-sm">Konfigurasi tata letak dan kapasitas meja restoran.</p>
         </header>
 
         <div className="grid lg:grid-cols-12 gap-8">
           <div className="lg:col-span-4">
             {isAdmin ? (
-              <Card className="border-border shadow-sm sticky top-8">
+              <Card className="border-border shadow-sm">
                 <CardHeader>
                   <CardTitle className="text-lg flex items-center gap-2">
                     <Plus className="w-5 h-5 text-primary" /> Tambah Meja
                   </CardTitle>
-                  <CardDescription>Masukkan detail meja baru di bawah ini.</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <form onSubmit={handleAddTable} className="space-y-4">
@@ -200,23 +214,20 @@ export default function TableManagementPage() {
                       <Label htmlFor="tableNumber">Nomor Meja</Label>
                       <Input 
                         id="tableNumber"
-                        placeholder="Cth: 01, VIP-A" 
+                        placeholder="Cth: 01" 
                         value={newTable.number}
                         onChange={(e) => setNewTable({...newTable, number: e.target.value.toUpperCase()})}
                         required
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="capacity">Kapasitas Tamu</Label>
+                      <Label htmlFor="capacity">Kapasitas</Label>
                       <Input 
                         id="capacity"
                         type="number" 
                         min="1"
                         value={newTable.capacity || ''}
-                        onChange={(e) => {
-                          const val = e.target.value === '' ? 0 : parseInt(e.target.value);
-                          setNewTable({...newTable, capacity: isNaN(val) ? 0 : val});
-                        }}
+                        onChange={(e) => setNewTable({...newTable, capacity: parseInt(e.target.value) || 0})}
                         required
                       />
                     </div>
@@ -224,7 +235,7 @@ export default function TableManagementPage() {
                       <Label htmlFor="tableType">Kategori</Label>
                       <select 
                         id="tableType"
-                        className="w-full h-10 rounded-md border border-input bg-background px-3 py-2 text-sm focus:ring-2 focus:ring-accent outline-none"
+                        className="w-full h-10 rounded-md border border-input bg-background px-3 py-2 text-sm outline-none"
                         value={newTable.type}
                         onChange={(e) => setNewTable({...newTable, type: e.target.value})}
                       >
@@ -242,55 +253,43 @@ export default function TableManagementPage() {
             ) : (
               <div className="p-8 bg-secondary/20 rounded-2xl border-2 border-dashed border-border text-center">
                 <ShieldCheck className="w-12 h-12 mx-auto text-muted-foreground mb-4 opacity-50" />
-                <h3 className="font-bold mb-1">Akses Terbatas</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">Hanya akun Administrator yang diizinkan mengelola data master meja.</p>
+                <h3 className="font-bold mb-1 text-sm">Akses Terbatas</h3>
+                <p className="text-[10px] text-muted-foreground">Hanya Administrator yang dapat mengelola meja.</p>
               </div>
             )}
           </div>
 
           <div className="lg:col-span-8">
-            <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
+            <div className="grid sm:grid-cols-2 gap-4">
               {tablesLoading ? (
-                <div className="col-span-full py-20 text-center flex flex-col items-center gap-3">
-                  <Loader2 className="w-8 h-8 animate-spin text-primary" />
-                  <p className="text-sm text-muted-foreground">Memuat daftar meja...</p>
-                </div>
+                <div className="col-span-full py-20 text-center"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
               ) : sortedTables && sortedTables.length > 0 ? (
                 sortedTables.map((table: any) => (
-                  <Card key={table.id} className="group hover:border-accent transition-all relative border-border shadow-sm overflow-hidden">
-                    <CardContent className="p-8 flex flex-col items-center justify-center min-h-[220px]">
+                  <Card key={table.id} className="relative border-border shadow-sm overflow-hidden">
+                    <CardContent className="p-6 flex flex-col items-center justify-center min-h-[160px]">
                       {isAdmin && (
                         <Button 
-                          variant="ghost" 
-                          size="icon"
+                          variant="ghost" size="icon"
                           onClick={() => setTableToDelete({id: table.id, number: table.number})}
-                          className="absolute top-2 right-2 text-muted-foreground hover:text-red-500 hover:bg-red-50 rounded-full h-8 w-8"
-                          title="Hapus Meja"
+                          className="absolute top-2 right-2 text-muted-foreground hover:text-red-500 h-8 w-8"
                         >
                           <Trash2 className="w-4 h-4" />
                         </Button>
                       )}
-                      
-                      <div className="relative flex flex-col items-center justify-center mb-6">
-                        <div className="absolute w-20 h-20 bg-primary/5 rounded-full -z-0" />
-                        <div className="relative z-10 text-center">
-                          <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary/60 mb-1">MEJA</p>
-                          <p className="text-4xl font-headline font-bold text-primary leading-none">{table.number}</p>
+                      <div className="text-center">
+                        <p className="text-[8px] font-bold uppercase text-primary/60 mb-1 tracking-wider">MEJA</p>
+                        <p className="text-3xl font-headline font-bold text-primary">{table.number}</p>
+                        <p className="text-xs font-medium mt-2">{table.type}</p>
+                        <div className="mt-3 flex items-center gap-1 justify-center text-[10px] text-muted-foreground bg-secondary px-2 py-0.5 rounded-full">
+                          <Users className="w-3 h-3" /> Maks {table.capacity}
                         </div>
-                      </div>
-
-                      <h4 className="font-headline text-xl font-bold text-foreground mb-2">{table.type}</h4>
-                      
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground font-medium bg-secondary/50 px-3 py-1 rounded-full">
-                        <Users className="w-3 h-3 text-accent" /> 
-                        <span>Maks {table.capacity} Orang</span>
                       </div>
                     </CardContent>
                   </Card>
                 ))
               ) : (
                 <div className="col-span-full py-20 text-center border-2 border-dashed border-border rounded-3xl">
-                  <p className="text-muted-foreground">Belum ada meja yang terdaftar.</p>
+                  <p className="text-muted-foreground">Belum ada meja.</p>
                 </div>
               )}
             </div>
@@ -298,25 +297,15 @@ export default function TableManagementPage() {
         </div>
       </main>
 
-      <AlertDialog open={!!tableToDelete} onOpenChange={(open) => !open && setTableToDelete(null)}>
-        <AlertDialogContent className="rounded-2xl border-2">
+      <AlertDialog open={!!tableToDelete} onOpenChange={() => setTableToDelete(null)}>
+        <AlertDialogContent className="w-[90vw] rounded-2xl">
           <AlertDialogHeader>
-            <div className="w-12 h-12 bg-red-50 rounded-full flex items-center justify-center mb-4 mx-auto sm:mx-0">
-              <AlertTriangle className="w-6 h-6 text-red-500" />
-            </div>
-            <AlertDialogTitle className="text-xl font-headline">Hapus Meja {tableToDelete?.number}?</AlertDialogTitle>
-            <AlertDialogDescription className="text-muted-foreground leading-relaxed">
-              Tindakan ini tidak dapat dibatalkan. Meja akan dihapus secara permanen dari basis data restoran.
-            </AlertDialogDescription>
+            <AlertDialogTitle>Hapus Meja {tableToDelete?.number}?</AlertDialogTitle>
+            <AlertDialogDescription>Tindakan ini permanen.</AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="gap-2 sm:gap-0">
-            <AlertDialogCancel className="rounded-full">Batal</AlertDialogCancel>
-            <AlertDialogAction 
-              onClick={confirmDelete}
-              className="bg-red-500 hover:bg-red-600 text-white rounded-full font-bold px-6"
-            >
-              Ya, Hapus Meja
-            </AlertDialogAction>
+          <AlertDialogFooter className="flex-row gap-2">
+            <AlertDialogCancel className="flex-1 rounded-full">Batal</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDelete} className="flex-1 bg-red-500 text-white rounded-full">Hapus</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

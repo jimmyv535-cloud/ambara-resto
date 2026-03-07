@@ -19,7 +19,8 @@ import {
   Users,
   Settings2,
   Pizza,
-  Info
+  Info,
+  Menu
 } from 'lucide-react';
 import Link from 'next/link';
 import { format, parseISO } from 'date-fns';
@@ -36,6 +37,13 @@ import {
   DialogFooter,
   DialogDescription,
 } from "@/components/ui/dialog";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { useToast } from '@/hooks/use-toast';
 import React from 'react';
 
@@ -160,8 +168,30 @@ export default function BookingsSchedulePage() {
     );
   }
 
+  const NavLinks = () => (
+    <nav className="flex-1 space-y-2">
+      <Link href="/staff/dashboard" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+        <LayoutDashboard className="w-5 h-5" />
+        <span>Dashboard</span>
+      </Link>
+      <Link href="/staff/bookings" className="flex items-center gap-3 p-3 bg-primary text-white rounded-xl shadow-lg shadow-primary/20">
+        <CalendarDays className="w-5 h-5" />
+        <span className="font-medium">Jadwal Booking</span>
+      </Link>
+      <Link href="/staff/menu" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+        <Pizza className="w-5 h-5" />
+        <span>Daftar Menu</span>
+      </Link>
+      <Link href="/staff/tables" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+        <Grid className="w-5 h-5" />
+        <span>Meja Reservasi</span>
+      </Link>
+    </nav>
+  );
+
   return (
-    <div className="min-h-screen bg-background flex">
+    <div className="min-h-screen bg-background flex flex-col md:flex-row">
+      {/* Desktop Sidebar */}
       <aside className="w-64 border-r border-border hidden md:flex flex-col p-6 bg-secondary/10">
         <div className="flex items-center gap-3 mb-10">
           <div className="bg-primary p-2 rounded-xl">
@@ -169,26 +199,7 @@ export default function BookingsSchedulePage() {
           </div>
           <span className="font-headline text-xl font-bold text-foreground">Ambara Panel</span>
         </div>
-
-        <nav className="flex-1 space-y-2">
-          <Link href="/staff/dashboard" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
-            <LayoutDashboard className="w-5 h-5" />
-            <span>Dashboard</span>
-          </Link>
-          <Link href="/staff/bookings" className="flex items-center gap-3 p-3 bg-primary text-white rounded-xl shadow-lg shadow-primary/20">
-            <CalendarDays className="w-5 h-5" />
-            <span className="font-medium">Jadwal Booking</span>
-          </Link>
-          <Link href="/staff/menu" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
-            <Pizza className="w-5 h-5" />
-            <span>Daftar Menu</span>
-          </Link>
-          <Link href="/staff/tables" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
-            <Grid className="w-5 h-5" />
-            <span>Meja Reservasi</span>
-          </Link>
-        </nav>
-
+        <NavLinks />
         <div className="pt-6 border-t border-border">
           <Button variant="ghost" className="w-full justify-start text-muted-foreground hover:text-red-500" onClick={handleLogout}>
             <LogOut className="w-5 h-5 mr-3" />
@@ -197,10 +208,41 @@ export default function BookingsSchedulePage() {
         </div>
       </aside>
 
-      <main className="flex-1 p-8 overflow-y-auto">
+      {/* Mobile Top Header */}
+      <header className="md:hidden flex items-center justify-between p-4 border-b bg-white sticky top-0 z-50">
+        <div className="flex items-center gap-2">
+          <UtensilsCrossed className="w-5 h-5 text-primary" />
+          <span className="font-headline font-bold text-lg">Ambara Panel</span>
+        </div>
+        <Sheet>
+          <SheetTrigger asChild>
+            <Button variant="ghost" size="icon">
+              <Menu className="w-6 h-6" />
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="left" className="w-72">
+            <SheetHeader className="mb-8">
+              <SheetTitle className="text-left font-headline text-2xl flex items-center gap-2 text-primary">
+                <UtensilsCrossed className="w-6 h-6" /> Ambara
+              </SheetTitle>
+            </SheetHeader>
+            <div className="flex flex-col h-full">
+              <NavLinks />
+              <div className="mt-auto pb-8 border-t pt-4">
+                <Button variant="ghost" className="w-full justify-start text-red-500" onClick={handleLogout}>
+                  <LogOut className="w-5 h-5 mr-3" />
+                  Keluar Sistem
+                </Button>
+              </div>
+            </div>
+          </SheetContent>
+        </Sheet>
+      </header>
+
+      <main className="flex-1 p-6 md:p-8 overflow-y-auto">
         <header className="mb-10">
           <h1 className="text-3xl font-bold text-foreground font-headline">Jadwal Reservasi</h1>
-          <p className="text-muted-foreground">Lihat dan kelola semua pesanan meja tamu.</p>
+          <p className="text-muted-foreground text-sm">Lihat dan kelola semua pesanan meja tamu.</p>
         </header>
 
         <div className="grid lg:grid-cols-12 gap-8">
@@ -261,23 +303,17 @@ export default function BookingsSchedulePage() {
                   <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
                     <div className="w-3 h-3 bg-red-50 border border-red-200 rounded" /> Meja Terisi / Gabung
                   </div>
-                  <div className="mt-4 p-3 bg-blue-50 rounded-xl flex gap-2 items-start">
-                    <Info className="w-3 h-3 text-blue-500 mt-0.5 shrink-0" />
-                    <p className="text-[9px] text-blue-700 leading-relaxed italic">
-                      Meja merah menunjukkan meja yang sedang digunakan oleh tamu pada tanggal terpilih.
-                    </p>
-                  </div>
                 </div>
               </CardContent>
             </Card>
           </div>
 
           <div className="lg:col-span-8 space-y-6">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <h2 className="text-xl font-bold">
-                Daftar Booking: {selectedDate ? format(selectedDate, 'd MMMM yyyy', { locale: id }) : 'Pilih Tanggal'}
+                Booking: {selectedDate ? format(selectedDate, 'd MMMM yyyy', { locale: id }) : 'Pilih Tanggal'}
               </h2>
-              <Badge variant="outline" className="border-primary text-primary font-bold">
+              <Badge variant="outline" className="border-primary text-primary font-bold self-start sm:self-auto">
                 {filteredBookings.length} Pesanan Aktif
               </Badge>
             </div>
@@ -291,7 +327,7 @@ export default function BookingsSchedulePage() {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
                       <div className="flex gap-5 items-center">
                         <div className={cn(
-                          "w-16 h-16 rounded-2xl flex flex-col items-center justify-center font-bold border",
+                          "w-16 h-16 rounded-2xl flex flex-col items-center justify-center font-bold border shrink-0",
                           booking.tableIds && booking.tableIds.length > 1 
                             ? "bg-accent/10 border-accent/30 text-accent-foreground" 
                             : "bg-secondary border-border text-primary"
@@ -305,17 +341,17 @@ export default function BookingsSchedulePage() {
                               : (booking.tableId || '??')}
                           </span>
                         </div>
-                        <div>
-                          <h4 className="font-bold text-lg">{booking.name}</h4>
+                        <div className="min-w-0">
+                          <h4 className="font-bold text-lg truncate">{booking.name}</h4>
                           <div className="flex flex-wrap gap-x-4 text-xs text-muted-foreground mt-1">
-                            <span className="flex items-center gap-1 font-bold text-primary">{booking.time} WIB</span>
-                            <span className="flex items-center gap-1"><Users className="w-3 h-3 text-accent" /> {booking.guests} Tamu</span>
-                            <span className="text-primary">{booking.phone}</span>
+                            <span className="font-bold text-primary">{booking.time} WIB</span>
+                            <span>{booking.guests} Tamu</span>
+                            <span className="truncate">{booking.phone}</span>
                           </div>
                         </div>
                       </div>
                       
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center justify-between sm:justify-end gap-3 border-t sm:border-none pt-4 sm:pt-0">
                         <Badge className={cn(
                           "rounded-full px-3 py-1 text-[10px] font-bold uppercase",
                           booking.status === 'Confirmed' ? "bg-green-100 text-green-700" : 
@@ -326,9 +362,8 @@ export default function BookingsSchedulePage() {
                         
                         <div className="flex gap-2">
                           <Button 
-                            variant="outline" size="icon" className="rounded-full border-border"
+                            variant="outline" size="icon" className="rounded-full border-border h-8 w-8"
                             onClick={() => openAssignDialog(booking)}
-                            title="Atur Meja"
                           >
                             <Settings2 className="w-4 h-4" />
                           </Button>
@@ -336,16 +371,10 @@ export default function BookingsSchedulePage() {
                           {booking.status === 'Pending' && (
                             <>
                               <Button 
-                                variant="ghost" size="icon" className="text-green-600 rounded-full"
+                                variant="ghost" size="icon" className="text-green-600 rounded-full h-8 w-8"
                                 onClick={() => updateStatus(booking.id, 'Confirmed')}
                               >
                                 <CheckCircle2 className="w-5 h-5" />
-                              </Button>
-                              <Button 
-                                variant="ghost" size="icon" className="text-red-500 rounded-full"
-                                onClick={() => updateStatus(booking.id, 'Cancelled')}
-                              >
-                                <XCircle className="w-5 h-5" />
                               </Button>
                             </>
                           )}
@@ -365,13 +394,13 @@ export default function BookingsSchedulePage() {
       </main>
 
       <Dialog open={!!assigningBooking} onOpenChange={() => setAssigningBooking(null)}>
-        <DialogContent className="max-w-md rounded-2xl">
+        <DialogContent className="max-w-md w-[95vw] rounded-2xl">
           <DialogHeader>
             <DialogTitle className="text-2xl font-headline">Alokasi Meja</DialogTitle>
             <DialogDescription>Pilih satu atau beberapa meja untuk reservasi <strong>{assigningBooking?.name}</strong>.</DialogDescription>
           </DialogHeader>
 
-          <div className="py-6 max-h-[400px] overflow-y-auto pr-2">
+          <div className="py-6 max-h-[40vh] overflow-y-auto pr-2">
             <div className="grid grid-cols-3 gap-3">
               {sortedTables.map((table: any) => {
                 const isOccupiedByOthers = tableOccupancy[table.number] && 
@@ -381,18 +410,15 @@ export default function BookingsSchedulePage() {
                     key={table.id}
                     onClick={() => !isOccupiedByOthers && toggleTableSelection(table.number)}
                     className={cn(
-                      "flex flex-col items-center justify-center p-4 rounded-xl border-2 transition-all",
+                      "flex flex-col items-center justify-center p-3 rounded-xl border-2 transition-all",
                       isOccupiedByOthers ? "opacity-30 grayscale cursor-not-allowed bg-secondary/50 border-transparent" : "cursor-pointer",
                       selectedTables.includes(table.number) ? "border-accent bg-accent/10" : "border-border hover:border-accent/30"
                     )}
                   >
-                    <span className="text-[9px] font-bold opacity-60">MEJA</span>
-                    <span className="text-lg font-headline font-bold text-primary">{table.number}</span>
-                    <span className="text-[9px] text-muted-foreground mt-1 flex items-center gap-1">
-                      <Users className="w-2 h-2" /> {table.capacity}
-                    </span>
+                    <span className="text-[8px] font-bold opacity-60">MEJA</span>
+                    <span className="text-base font-headline font-bold text-primary">{table.number}</span>
                     {isOccupiedByOthers && (
-                      <span className="text-[7px] text-red-600 font-bold uppercase mt-1">Terisi</span>
+                      <span className="text-[6px] text-red-600 font-bold uppercase mt-1">Terisi</span>
                     )}
                   </div>
                 );
@@ -400,9 +426,9 @@ export default function BookingsSchedulePage() {
             </div>
           </div>
 
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setAssigningBooking(null)} className="rounded-full">Batal</Button>
-            <Button onClick={saveTableAssignment} className="btn-accent rounded-full font-bold px-8">Simpan Gabungan</Button>
+          <DialogFooter className="flex-row gap-2">
+            <Button variant="outline" onClick={() => setAssigningBooking(null)} className="flex-1 rounded-full">Batal</Button>
+            <Button onClick={saveTableAssignment} className="flex-1 btn-accent rounded-full font-bold">Simpan</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
