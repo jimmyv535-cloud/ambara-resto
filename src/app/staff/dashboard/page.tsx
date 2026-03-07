@@ -64,7 +64,7 @@ export default function StaffDashboard() {
   
   const isInitialLoad = useRef(true);
 
-  // Bookings Query
+  // Bookings Query - Ambil semua untuk kebutuhan pencarian global di client
   const bookingsQuery = useMemoFirebase(() => {
     if (!db) return null;
     return query(collection(db, 'bookings'), orderBy('createdAt', 'desc'));
@@ -159,12 +159,21 @@ export default function StaffDashboard() {
 
   const filteredBookings = useMemo(() => {
     if (!allBookings) return [];
+    
     return allBookings.filter(b => {
-      const dateMatch = selectedDate ? b.date === format(selectedDate, 'yyyy-MM-dd') : true;
+      // Jika ada pencarian, prioritaskan pencarian ke seluruh data
       const searchMatch = searchQuery 
-        ? b.name.toLowerCase().includes(searchQuery.toLowerCase()) || (b.phone && b.phone.includes(searchQuery))
+        ? b.name?.toLowerCase().includes(searchQuery.toLowerCase()) || 
+          (b.phone && b.phone.includes(searchQuery))
         : true;
-      return dateMatch && searchMatch;
+      
+      if (searchQuery) {
+        return searchMatch;
+      }
+
+      // Jika tidak ada pencarian, filter berdasarkan tanggal yang dipilih
+      const dateMatch = selectedDate ? b.date === format(selectedDate, 'yyyy-MM-dd') : true;
+      return dateMatch;
     });
   }, [allBookings, selectedDate, searchQuery]);
 
@@ -377,13 +386,15 @@ export default function StaffDashboard() {
           </div>
 
           <div className="lg:col-span-8 space-y-6">
-            <h2 className="text-xl font-bold">Ringkasan Aktivitas</h2>
+            <h2 className="text-xl font-bold">
+              {searchQuery ? `Hasil Pencarian: "${searchQuery}"` : "Ringkasan Aktivitas"}
+            </h2>
             {dataLoading ? (
               <div className="flex justify-center py-20"><RefreshCcw className="animate-spin text-accent" /></div>
             ) : filteredBookings.length > 0 ? (
               <div className="space-y-4">
-                {filteredBookings.slice(0, 5).map((booking: any) => (
-                  <div key={booking.id} className="bg-card border border-border rounded-2xl p-6">
+                {filteredBookings.slice(0, 10).map((booking: any) => (
+                  <div key={booking.id} className="bg-card border border-border rounded-2xl p-6 hover:border-accent transition-all cursor-default">
                     <div className="flex items-center justify-between">
                       <div className="flex gap-4 items-center">
                         <div className="w-12 h-12 bg-secondary rounded-xl flex items-center justify-center text-primary font-bold shrink-0">
@@ -391,7 +402,9 @@ export default function StaffDashboard() {
                         </div>
                         <div>
                           <h4 className="font-bold text-sm sm:text-base">{booking.name}</h4>
-                          <p className="text-xs text-muted-foreground">{booking.time} WIB • {booking.guests} Tamu</p>
+                          <p className="text-xs text-muted-foreground">
+                            {format(parseISO(booking.date), 'd MMM yyyy', { locale: id })} • {booking.time} WIB • {booking.guests} Tamu
+                          </p>
                         </div>
                       </div>
                       <Badge className={cn(
@@ -404,13 +417,17 @@ export default function StaffDashboard() {
                     </div>
                   </div>
                 ))}
-                <Link href="/staff/bookings" className="block text-center p-4 text-primary font-bold text-sm hover:underline">
-                  Lihat Jadwal & Okupansi Meja &rarr;
-                </Link>
+                {!searchQuery && (
+                  <Link href="/staff/bookings" className="block text-center p-4 text-primary font-bold text-sm hover:underline">
+                    Lihat Jadwal & Okupansi Meja &rarr;
+                  </Link>
+                )}
               </div>
             ) : (
-              <div className="py-20 text-center border-2 border-dashed border-border rounded-3xl">
-                <p className="text-muted-foreground">Tidak ada aktivitas pada tanggal ini.</p>
+              <div className="py-20 text-center border-2 border-dashed border-border rounded-3xl bg-secondary/5">
+                <p className="text-muted-foreground">
+                  {searchQuery ? "Tidak ditemukan reservasi yang cocok." : "Tidak ada aktivitas pada tanggal ini."}
+                </p>
               </div>
             )}
           </div>
