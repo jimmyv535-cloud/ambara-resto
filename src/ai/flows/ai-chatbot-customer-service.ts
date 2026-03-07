@@ -5,7 +5,7 @@
  *
  * - aiChatbotCustomerService - A function that handles user questions and provides answers.
  * - AIChatbotCustomerServiceInput - The input type for the aiChatbotCustomerService function.
- * - AIChatbotCustomerServiceOutput - The return type for the aiChatbotCustomerService function.
+ * - AIChetbotCustomerServiceOutput - The return type for the aiChatbotCustomerService function.
  */
 
 import {ai} from '@/ai/genkit';
@@ -25,8 +25,8 @@ export type AIChatbotCustomerServiceOutput = z.infer<typeof AIChatbotCustomerSer
 const getLocalAnswer = (question: string): string | null => {
   const q = question.toLowerCase();
   
-  if (q.includes('status') || q.includes('cek') || q.includes('konfirmasi') || q.includes('sudah jadi belum')) {
-    return 'Untuk melihat status booking Anda, silakan kunjungi bagian jadwal di: https://ambararesto.vercel.app/#jadwal. Masukkan nama atau nomor WhatsApp yang Anda daftarkan pada kolom pencarian di sana untuk melihat status konfirmasi tim kami.';
+  if (q.includes('status') || q.includes('cek') || q.includes('konfirmasi') || q.includes('sudah jadi belum') || q.includes('tahu')) {
+    return 'Untuk melihat status reservasi Anda, silakan kunjungi bagian jadwal di: https://ambararesto.vercel.app/#jadwal. Cari kolom "Cek Status Reservasi Anda", lalu masukkan NAMA atau NOMOR WHATSAPP yang Anda daftarkan pada kolom pencarian di sana untuk melihat status konfirmasi tim kami secara instan.';
   }
 
   if (q.includes('booking') || q.includes('reservasi') || q.includes('pesan meja') || q.includes('tempat')) {
@@ -85,10 +85,12 @@ Informasi Utama Ambara Resto:
 - Lokasi: Dusun I, Karangtengah, Kec. Baturaden, Kabupaten Banyumas, Jawa Tengah 53151.
 - WhatsApp Layanan: wa.me/+6285117218122 (WAJIB berikan ini jika ditanya kontak/wa).
 - Halaman Booking Online: https://ambararesto.vercel.app/booking (WAJIB berikan ini jika ditanya cara booking).
-- Cek Status Booking: https://ambararesto.vercel.app/#jadwal (WAJIB berikan ini jika pengguna ingin tahu status pesanan mereka).
+- Cek Status Reservasi: https://ambararesto.vercel.app/#jadwal (WAJIB berikan ini jika pengguna ingin tahu status pesanan/reservasi mereka).
 
-Instruksi Khusus:
-1. Jika pengguna bertanya tentang status booking, konfirmasi, atau sudah pesan tapi ingin cek: Arahkan ke https://ambararesto.vercel.app/#jadwal dan jelaskan bahwa mereka harus memasukkan NAMA atau NOMOR WHATSAPP yang didaftarkan pada kolom pencarian di sana.
+Instruksi Khusus Mengenai Status Reservasi:
+1. Jika pengguna bertanya tentang status reservasi, cara melihat pesanan, atau konfirmasi: 
+   - Arahkan mereka secara spesifik ke bagian "Cek Status Reservasi Anda" melalui link: https://ambararesto.vercel.app/#jadwal.
+   - Jelaskan bahwa mereka harus memasukkan NAMA atau NOMOR WHATSAPP yang didaftarkan pada kolom pencarian yang tersedia di sana.
 2. Jika pengguna bertanya tentang cara booking, berikan link: https://ambararesto.vercel.app/booking.
 3. Jika pengguna bertanya tentang kontak/WhatsApp, berikan link: wa.me/+6285117218122.
 4. Selalu tulis link secara lengkap (dengan https://) agar sistem bisa mengubahnya menjadi link yang dapat diklik.
