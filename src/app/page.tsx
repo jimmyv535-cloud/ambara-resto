@@ -110,20 +110,24 @@ export default function Home() {
             <p className="text-muted-foreground mt-4 max-w-2xl mx-auto">Lihat suasana seru dan menu terbaru kami melalui video singkat di TikTok.</p>
           </div>
           
-          <div className="flex justify-center">
-            <div className="w-full max-w-[325px] md:max-w-[605px] bg-card rounded-3xl overflow-hidden shadow-2xl border border-border p-2 md:p-6 transition-transform hover:scale-[1.01] duration-500">
-              <blockquote 
-                className="tiktok-embed" 
-                cite="https://www.tiktok.com/@ambara.resto" 
-                data-unique-id="ambara.resto" 
-                data-embed-from="embed_page" 
-                data-embed-type="creator"
-                style={{ minWidth: '325px', maxWidth: '605px' }}
-              >
-                <section>
-                  <Link target="_blank" href="https://www.tiktok.com/@ambara.resto?refer=embed" className="hover:text-primary transition-colors font-bold">@ambara.resto</Link>
-                </section>
-              </blockquote>
+          <div className="flex justify-center w-full px-2">
+            <div className="w-full max-w-full sm:max-w-[605px] lg:max-w-[800px] bg-card rounded-3xl overflow-hidden shadow-2xl border border-border p-2 md:p-6 transition-all hover:shadow-accent/10 duration-500">
+              <div className="flex justify-center">
+                <blockquote 
+                  className="tiktok-embed w-full" 
+                  cite="https://www.tiktok.com/@ambara.resto" 
+                  data-unique-id="ambara.resto" 
+                  data-embed-from="embed_page" 
+                  data-embed-type="creator"
+                  style={{ minWidth: '325px', width: '100%' }}
+                >
+                  <section>
+                    <Link target="_blank" href="https://www.tiktok.com/@ambara.resto?refer=embed" className="hover:text-primary transition-colors font-bold flex items-center justify-center py-10">
+                      <RefreshCcw className="w-5 h-5 animate-spin mr-2" /> Memuat Feed @ambara.resto...
+                    </Link>
+                  </section>
+                </blockquote>
+              </div>
               <Script async src="https://www.tiktok.com/embed.js" strategy="afterInteractive" />
             </div>
           </div>
