@@ -47,7 +47,7 @@ export function ChatWidget() {
         <div className="w-80 sm:w-96 h-[500px] bg-card border border-border rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95">
           <div className="bg-primary p-4 flex items-center justify-between text-white">
             <div className="flex items-center gap-3">
-              <div className="relative w-8 h-8 rounded-full overflow-hidden bg-white border border-white/20">
+              <div className="relative w-8 h-8 rounded-full overflow-hidden">
                 <Image 
                   src={botIconUrl} 
                   alt="Asisten Ambara" 
@@ -72,7 +72,7 @@ export function ChatWidget() {
                     : "bg-secondary text-foreground self-start rounded-tl-none"
                 )}>
                   {msg.role === 'bot' && (
-                    <div className="relative w-5 h-5 rounded-full overflow-hidden bg-white shrink-0 mt-0.5 hidden sm:block">
+                    <div className="relative w-5 h-5 rounded-full overflow-hidden shrink-0 mt-0.5 hidden sm:block">
                       <Image src={botIconUrl} alt="Bot" fill className="object-cover" />
                     </div>
                   )}
@@ -81,7 +81,7 @@ export function ChatWidget() {
               ))}
               {isLoading && (
                 <div className="bg-secondary text-foreground self-start rounded-2xl p-3 text-sm animate-pulse flex gap-2 items-center">
-                   <div className="relative w-5 h-5 rounded-full overflow-hidden bg-white shrink-0">
+                   <div className="relative w-5 h-5 rounded-full overflow-hidden shrink-0">
                     <Image src={botIconUrl} alt="Bot" fill className="object-cover" />
                   </div>
                   Sedang mengetik...
@@ -107,7 +107,7 @@ export function ChatWidget() {
       ) : (
         <Button 
           onClick={() => setIsOpen(true)}
-          className="w-16 h-16 rounded-full shadow-2xl btn-accent hover:scale-110 transition-transform flex items-center justify-center p-0 border-4 border-white overflow-hidden"
+          className="w-16 h-16 rounded-full shadow-2xl hover:scale-110 transition-transform flex items-center justify-center p-0 overflow-hidden bg-transparent border-none"
         >
           <div className="relative w-full h-full">
             <Image 
