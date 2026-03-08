@@ -172,16 +172,29 @@ export default function BookingsSchedulePage() {
   };
 
   const exportToExcel = () => {
-    if (!filteredBookings || filteredBookings.length === 0) {
+    if (!allBookings || allBookings.length === 0 || !selectedDate) {
       toast({
         title: "Ekspor Gagal",
-        description: "Tidak ada data reservasi untuk diekspor pada tanggal ini.",
+        description: "Tidak ada data reservasi untuk diekspor.",
         variant: "destructive"
       });
       return;
     }
 
-    const exportData = filteredBookings.map(b => ({
+    // Filter all bookings for the current month and year of the selected date
+    const targetMonth = format(selectedDate, 'yyyy-MM');
+    const monthBookings = allBookings.filter(b => b.date && b.date.startsWith(targetMonth));
+
+    if (monthBookings.length === 0) {
+      toast({
+        title: "Ekspor Gagal",
+        description: `Tidak ada data reservasi pada bulan ${format(selectedDate, 'MMMM yyyy', { locale: id })}.`,
+        variant: "destructive"
+      });
+      return;
+    }
+
+    const exportData = monthBookings.map(b => ({
       'Nama Pelanggan': b.name,
       'WhatsApp': b.phone,
       'Tanggal': b.date,
@@ -215,12 +228,12 @@ export default function BookingsSchedulePage() {
     ];
     worksheet['!cols'] = maxWidths;
 
-    const fileName = `Laporan_Reservasi_${selectedDate ? format(selectedDate, 'yyyy-MM-dd') : 'Semua'}.xlsx`;
+    const fileName = `Laporan_Reservasi_Bulanan_${format(selectedDate, 'yyyy-MM')}.xlsx`;
     XLSX.writeFile(workbook, fileName);
 
     toast({
       title: "Ekspor Berhasil",
-      description: "File laporan Excel telah diunduh.",
+      description: `Laporan bulan ${format(selectedDate, 'MMMM yyyy', { locale: id })} telah diunduh.`,
     });
   };
 
@@ -353,7 +366,7 @@ export default function BookingsSchedulePage() {
             <p className="text-muted-foreground text-sm">Lihat dan kelola semua pesanan meja tamu.</p>
           </div>
           <Button onClick={exportToExcel} className="rounded-full bg-green-600 hover:bg-green-700 text-white font-bold flex items-center gap-2 px-6">
-            <FileDown className="w-4 h-4" /> Ekspor ke Excel
+            <FileDown className="w-4 h-4" /> Ekspor Excel Bulanan
           </Button>
         </header>
 
