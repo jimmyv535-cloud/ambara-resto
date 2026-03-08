@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -13,7 +14,8 @@ import {
   Settings,
   Menu,
   Save,
-  CheckCircle2
+  CheckCircle2,
+  Utensils
 } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
@@ -115,9 +117,13 @@ export default function StaffSettingsPage() {
         <CalendarDays className="w-5 h-5" />
         <span>Jadwal Booking</span>
       </Link>
+      <Link href="/staff/booking-menu" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+        <Utensils className="w-5 h-5" />
+        <span>Daftar Menu</span>
+      </Link>
       <Link href="/staff/menu" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
         <Pizza className="w-5 h-5" />
-        <span>Daftar Menu</span>
+        <span>Menu Unggulan</span>
       </Link>
       <Link href="/staff/tables" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
         <Grid className="w-5 h-5" />
@@ -180,9 +186,15 @@ export default function StaffSettingsPage() {
                   </Link>
                 </SheetClose>
                 <SheetClose asChild>
+                  <Link href="/staff/booking-menu" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+                    <Utensils className="w-5 h-5" />
+                    <span>Daftar Menu</span>
+                  </Link>
+                </SheetClose>
+                <SheetClose asChild>
                   <Link href="/staff/menu" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
                     <Pizza className="w-5 h-5" />
-                    <span>Daftar Menu</span>
+                    <span>Menu Unggulan</span>
                   </Link>
                 </SheetClose>
                 <SheetClose asChild>

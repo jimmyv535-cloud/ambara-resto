@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useMemo, useRef } from 'react';
@@ -21,9 +22,9 @@ import {
   AlertTriangle,
   ArrowRight,
   BellRing,
-  Settings
+  Settings,
+  Utensils
 } from 'lucide-react';
-import Link from 'next/navigation';
 import { format, parseISO } from 'date-fns';
 import { id } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
@@ -215,9 +216,13 @@ export default function StaffDashboard() {
         <CalendarDays className="w-5 h-5" />
         <span>Jadwal Booking</span>
       </NextLink>
+      <NextLink href="/staff/booking-menu" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+        <Utensils className="w-5 h-5" />
+        <span>Daftar Menu</span>
+      </NextLink>
       <NextLink href="/staff/menu" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
         <Pizza className="w-5 h-5" />
-        <span>Daftar Menu</span>
+        <span>Menu Unggulan</span>
       </NextLink>
       <NextLink href="/staff/tables" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
         <Grid className="w-5 h-5" />
@@ -280,9 +285,15 @@ export default function StaffDashboard() {
                   </NextLink>
                 </SheetClose>
                 <SheetClose asChild>
+                  <NextLink href="/staff/booking-menu" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+                    <Utensils className="w-5 h-5" />
+                    <span>Daftar Menu</span>
+                  </NextLink>
+                </SheetClose>
+                <SheetClose asChild>
                   <NextLink href="/staff/menu" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
                     <Pizza className="w-5 h-5" />
-                    <span>Daftar Menu</span>
+                    <span>Menu Unggulan</span>
                   </NextLink>
                 </SheetClose>
                 <SheetClose asChild>

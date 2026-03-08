@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -5,6 +6,7 @@ import { Navbar } from '@/components/layout/Navbar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { 
@@ -16,7 +18,21 @@ import {
   SelectSeparator 
 } from '@/components/ui/select';
 import { Card } from '@/components/ui/card';
-import { CalendarIcon, User, Phone, Clock, Users, ChevronRight, Utensils, Minus, Plus, ShoppingCart, ArrowLeft, Loader2 } from 'lucide-react';
+import { 
+  CalendarIcon, 
+  User, 
+  Phone, 
+  Clock, 
+  Users, 
+  ChevronRight, 
+  Utensils, 
+  Minus, 
+  Plus, 
+  ShoppingCart, 
+  ArrowLeft, 
+  Loader2,
+  StickyNote
+} from 'lucide-react';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
@@ -38,7 +54,8 @@ export default function BookingPage() {
     name: '',
     phone: '',
     guests: '2',
-    time: '19:00'
+    time: '19:00',
+    notes: ''
   });
   const [selectedItems, setSelectedItems] = useState<Record<string, { name: string, quantity: number, price: number }>>({});
 
@@ -47,8 +64,8 @@ export default function BookingPage() {
   const { data: bookingConfig } = useDoc(configRef);
   const showMenuSelection = bookingConfig?.showMenuSelection ?? false;
 
-  // Fetch Menu Items
-  const menuQuery = useMemoFirebase(() => query(collection(db, 'menuItems'), orderBy('name', 'asc')), [db]);
+  // Fetch Booking Menu Items
+  const menuQuery = useMemoFirebase(() => query(collection(db, 'bookingMenuItems'), orderBy('name', 'asc')), [db]);
   const { data: menuItems } = useCollection(menuQuery);
 
   const handleDetailsSubmit = (e: React.FormEvent) => {
@@ -74,6 +91,7 @@ export default function BookingPage() {
     setIsSubmitting(true);
 
     const itemsList = Object.values(selectedItems).filter(item => item.quantity > 0);
+    const totalPrice = itemsList.reduce((sum, item) => sum + (item.price * item.quantity), 0);
     
     const bookingData = {
       name: formData.name,
@@ -81,9 +99,11 @@ export default function BookingPage() {
       date: date ? format(date, 'yyyy-MM-dd') : '',
       time: formData.time,
       guests: parseInt(formData.guests),
+      notes: formData.notes,
       tableId: 'General',
       status: 'Pending',
       selectedItems: itemsList,
+      totalPrice: totalPrice,
       createdAt: serverTimestamp()
     };
 
@@ -105,8 +125,13 @@ Tanggal: ${date ? format(date, 'EEEE, d MMMM yyyy', { locale: id }) : ''}
 Waktu: ${formData.time}
 Jumlah Orang: ${formData.guests} orang`;
 
+      if (formData.notes) {
+        message += `\nCatatan: ${formData.notes}`;
+      }
+
       if (itemsList.length > 0) {
-        message += `\n\nPesanan Menu:\n` + itemsList.map(item => `- ${item.name} (${item.quantity}x)`).join('\n');
+        message += `\n\nPesanan Menu:\n` + itemsList.map(item => `- ${item.name} (${item.quantity}x) - Rp ${(item.price * item.quantity).toLocaleString('id-ID')}`).join('\n');
+        message += `\n\nEstimasi Total: Rp ${totalPrice.toLocaleString('id-ID')}`;
       }
 
       const waUrl = `https://wa.me/+6285117218122?text=${encodeURIComponent(message)}`;
@@ -143,7 +168,8 @@ Jumlah Orang: ${formData.guests} orang`;
     });
   };
 
-  const totalItems = Object.values(selectedItems).reduce((sum, item) => sum + item.quantity, 0);
+  const totalItemsCount = Object.values(selectedItems).reduce((sum, item) => sum + item.quantity, 0);
+  const totalItemsPrice = Object.values(selectedItems).reduce((sum, item) => sum + (item.price * item.quantity), 0);
 
   const timeOptions = ["11:00", "13:00", "15:00", "17:00", "19:00", "21:00"];
   const guestOptions = Array.from({ length: 20 }, (_, i) => i + 1);
@@ -273,6 +299,20 @@ Jumlah Orang: ${formData.guests} orang`;
                     </Select>
                   </div>
                 </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="notes">Catatan Tambahan (Opsional)</Label>
+                  <div className="relative">
+                    <StickyNote className="absolute left-3 top-3 w-4 h-4 text-muted-foreground z-10" />
+                    <Textarea 
+                      id="notes"
+                      placeholder="Contoh: Alergi udang, butuh kursi bayi, dll." 
+                      className="pl-10 min-h-[100px]"
+                      value={formData.notes}
+                      onChange={(e) => setFormData({...formData, notes: e.target.value})}
+                    />
+                  </div>
+                </div>
               </div>
 
               <Button type="submit" className="w-full btn-accent h-12 text-lg shadow-md font-bold" disabled={isSubmitting}>
@@ -294,15 +334,21 @@ Jumlah Orang: ${formData.guests} orang`;
               <Button variant="ghost" onClick={() => setStep('details')} className="flex items-center gap-2 text-muted-foreground hover:text-foreground">
                 <ArrowLeft className="w-4 h-4" /> Kembali ke Detail
               </Button>
-              <div className="flex items-center gap-2 bg-primary/10 px-4 py-2 rounded-full border border-primary/20">
-                <ShoppingCart className="w-4 h-4 text-primary" />
-                <span className="text-sm font-bold text-primary">{totalItems} Menu Terpilih</span>
+              <div className="flex items-center gap-4">
+                <div className="flex flex-col items-end">
+                  <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Estimasi Total</span>
+                  <span className="text-xl font-headline font-bold text-primary">Rp {totalItemsPrice.toLocaleString('id-ID')}</span>
+                </div>
+                <div className="flex items-center gap-2 bg-primary/10 px-4 py-2 rounded-full border border-primary/20">
+                  <ShoppingCart className="w-4 h-4 text-primary" />
+                  <span className="text-sm font-bold text-primary">{totalItemsCount} Menu</span>
+                </div>
               </div>
             </div>
 
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {menuItems?.map((item: any) => (
-                <Card key={item.id} className="overflow-hidden group hover:border-accent transition-all duration-300">
+                <Card key={item.id} className="overflow-hidden group hover:border-accent transition-all duration-300 flex flex-col">
                   <div className="relative h-48 w-full">
                     <Image 
                       src={item.imageUrl} 
@@ -310,12 +356,18 @@ Jumlah Orang: ${formData.guests} orang`;
                       fill 
                       className="object-cover group-hover:scale-105 transition-transform duration-500"
                     />
+                    <div className="absolute top-2 left-2">
+                      <Badge className="bg-white/90 text-primary hover:bg-white text-[9px] uppercase">{item.categoryId}</Badge>
+                    </div>
                   </div>
-                  <div className="p-4 space-y-3">
-                    <h3 className="font-headline font-bold text-lg">{item.name}</h3>
+                  <div className="p-4 space-y-3 flex-1 flex flex-col">
+                    <div className="flex justify-between items-start gap-2">
+                      <h3 className="font-headline font-bold text-lg leading-tight">{item.name}</h3>
+                      <span className="text-sm font-bold text-primary shrink-0">Rp {item.price?.toLocaleString('id-ID')}</span>
+                    </div>
                     <p className="text-xs text-muted-foreground line-clamp-2 h-8">{item.description}</p>
-                    <div className="flex items-center justify-between pt-2">
-                      <div className="flex items-center gap-3 bg-secondary rounded-full p-1 border">
+                    <div className="flex items-center justify-center pt-2 mt-auto">
+                      <div className="flex items-center gap-4 bg-secondary rounded-full p-1 border">
                         <Button 
                           variant="ghost" 
                           size="icon" 

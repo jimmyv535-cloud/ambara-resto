@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -21,7 +22,8 @@ import {
   Pizza,
   AlertTriangle,
   Menu,
-  Settings
+  Settings,
+  Utensils
 } from 'lucide-react';
 import Link from 'next/link';
 import { format, parseISO } from 'date-fns';
@@ -36,7 +38,6 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
-  DialogDescription,
 } from "@/components/ui/dialog";
 import {
   Sheet,
@@ -186,9 +187,13 @@ export default function BookingsSchedulePage() {
         <CalendarDays className="w-5 h-5" />
         <span className="font-medium">Jadwal Booking</span>
       </Link>
+      <Link href="/staff/booking-menu" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+        <Utensils className="w-5 h-5" />
+        <span>Daftar Menu</span>
+      </Link>
       <Link href="/staff/menu" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
         <Pizza className="w-5 h-5" />
-        <span>Daftar Menu</span>
+        <span>Menu Unggulan</span>
       </Link>
       <Link href="/staff/tables" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
         <Grid className="w-5 h-5" />
@@ -251,9 +256,15 @@ export default function BookingsSchedulePage() {
                   </Link>
                 </SheetClose>
                 <SheetClose asChild>
+                  <Link href="/staff/booking-menu" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+                    <Utensils className="w-5 h-5" />
+                    <span>Daftar Menu</span>
+                  </Link>
+                </SheetClose>
+                <SheetClose asChild>
                   <Link href="/staff/menu" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
                     <Pizza className="w-5 h-5" />
-                    <span>Daftar Menu</span>
+                    <span>Menu Unggulan</span>
                   </Link>
                 </SheetClose>
                 <SheetClose asChild>

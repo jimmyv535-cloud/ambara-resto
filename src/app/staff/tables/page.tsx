@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -15,7 +16,9 @@ import {
   AlertTriangle,
   CalendarDays,
   Pizza,
-  Menu
+  Menu,
+  Utensils,
+  Settings
 } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -45,8 +48,6 @@ import { signOut } from 'firebase/auth';
 import { collection, addDoc, deleteDoc, doc, query, orderBy } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import { errorEmitter } from '@/firebase/error-emitter';
-import { FirestorePermissionError } from '@/firebase/errors';
 
 export default function TableManagementPage() {
   const { user, isLoading: authLoading } = useUser();
@@ -133,20 +134,27 @@ export default function TableManagementPage() {
         <CalendarDays className="w-5 h-5" />
         <span>Jadwal Booking</span>
       </Link>
+      <Link href="/staff/booking-menu" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+        <Utensils className="w-5 h-5" />
+        <span>Daftar Menu</span>
+      </Link>
       <Link href="/staff/menu" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
         <Pizza className="w-5 h-5" />
-        <span>Daftar Menu</span>
+        <span>Menu Unggulan</span>
       </Link>
       <Link href="/staff/tables" className="flex items-center gap-3 p-3 bg-primary text-white rounded-xl shadow-lg shadow-primary/20">
         <Grid className="w-5 h-5" />
         <span className="font-medium">Meja Reservasi</span>
+      </Link>
+      <Link href="/staff/settings" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+        <Settings className="w-5 h-5" />
+        <span>Pengaturan</span>
       </Link>
     </nav>
   );
 
   return (
     <div className="min-h-screen bg-background flex flex-col md:flex-row">
-      {/* Desktop Sidebar */}
       <aside className="w-64 border-r border-border hidden md:flex flex-col p-6 space-y-8 bg-secondary/10">
         <div className="flex items-center gap-3">
           <div className="bg-primary p-2 rounded-xl">
@@ -163,7 +171,6 @@ export default function TableManagementPage() {
         </div>
       </aside>
 
-      {/* Mobile Top Header */}
       <header className="md:hidden flex items-center justify-between p-4 border-b bg-white sticky top-0 z-50">
         <div className="flex items-center gap-2">
           <UtensilsCrossed className="w-5 h-5 text-primary" />
@@ -196,15 +203,27 @@ export default function TableManagementPage() {
                   </Link>
                 </SheetClose>
                 <SheetClose asChild>
+                  <Link href="/staff/booking-menu" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+                    <Utensils className="w-5 h-5" />
+                    <span>Daftar Menu</span>
+                  </Link>
+                </SheetClose>
+                <SheetClose asChild>
                   <Link href="/staff/menu" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
                     <Pizza className="w-5 h-5" />
-                    <span>Daftar Menu</span>
+                    <span>Menu Unggulan</span>
                   </Link>
                 </SheetClose>
                 <SheetClose asChild>
                   <Link href="/staff/tables" className="flex items-center gap-3 p-3 bg-primary text-white rounded-xl shadow-lg shadow-primary/20">
                     <Grid className="w-5 h-5" />
                     <span className="font-medium">Meja Reservasi</span>
+                  </Link>
+                </SheetClose>
+                <SheetClose asChild>
+                  <Link href="/staff/settings" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+                    <Settings className="w-5 h-5" />
+                    <span>Pengaturan</span>
                   </Link>
                 </SheetClose>
               </nav>

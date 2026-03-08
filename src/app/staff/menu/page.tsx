@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
@@ -17,7 +18,9 @@ import {
   Eye,
   X,
   Edit2,
-  Menu
+  Menu,
+  Utensils,
+  Settings
 } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -58,10 +61,8 @@ import { collection, addDoc, deleteDoc, doc, query, orderBy, serverTimestamp, up
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import { errorEmitter } from '@/firebase/error-emitter';
-import { FirestorePermissionError } from '@/firebase/errors';
 
-export default function MenuManagementPage() {
+export default function FeaturedMenuPage() {
   const { user, isLoading: authLoading } = useUser();
   const auth = useAuth();
   const db = useFirestore();
@@ -150,7 +151,7 @@ export default function MenuManagementPage() {
         description: newMenu.description,
         isAvailable: true,
         price: 0, 
-        categoryId: 'general',
+        categoryId: 'featured',
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       };
@@ -223,20 +224,27 @@ export default function MenuManagementPage() {
         <CalendarDays className="w-5 h-5" />
         <span>Jadwal Booking</span>
       </Link>
+      <Link href="/staff/booking-menu" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+        <Utensils className="w-5 h-5" />
+        <span>Daftar Menu</span>
+      </Link>
       <Link href="/staff/menu" className="flex items-center gap-3 p-3 bg-primary text-white rounded-xl shadow-lg shadow-primary/20">
         <Pizza className="w-5 h-5" />
-        <span className="font-medium">Daftar Menu</span>
+        <span className="font-medium">Menu Unggulan</span>
       </Link>
       <Link href="/staff/tables" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
         <Grid className="w-5 h-5" />
         <span>Meja Reservasi</span>
+      </Link>
+      <Link href="/staff/settings" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+        <Settings className="w-5 h-5" />
+        <span>Pengaturan</span>
       </Link>
     </nav>
   );
 
   return (
     <div className="min-h-screen bg-background flex flex-col md:flex-row">
-      {/* Desktop Sidebar */}
       <aside className="w-64 border-r border-border hidden md:flex flex-col p-6 space-y-8 bg-secondary/10">
         <div className="flex items-center gap-3">
           <div className="bg-primary p-2 rounded-xl">
@@ -253,7 +261,6 @@ export default function MenuManagementPage() {
         </div>
       </aside>
 
-      {/* Mobile Top Header */}
       <header className="md:hidden flex items-center justify-between p-4 border-b bg-white sticky top-0 z-50">
         <div className="flex items-center gap-2">
           <UtensilsCrossed className="w-5 h-5 text-primary" />
@@ -286,15 +293,27 @@ export default function MenuManagementPage() {
                   </Link>
                 </SheetClose>
                 <SheetClose asChild>
+                  <Link href="/staff/booking-menu" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+                    <Utensils className="w-5 h-5" />
+                    <span>Daftar Menu</span>
+                  </Link>
+                </SheetClose>
+                <SheetClose asChild>
                   <Link href="/staff/menu" className="flex items-center gap-3 p-3 bg-primary text-white rounded-xl shadow-lg shadow-primary/20">
                     <Pizza className="w-5 h-5" />
-                    <span className="font-medium">Daftar Menu</span>
+                    <span className="font-medium">Menu Unggulan</span>
                   </Link>
                 </SheetClose>
                 <SheetClose asChild>
                   <Link href="/staff/tables" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
                     <Grid className="w-5 h-5" />
                     <span>Meja Reservasi</span>
+                  </Link>
+                </SheetClose>
+                <SheetClose asChild>
+                  <Link href="/staff/settings" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+                    <Settings className="w-5 h-5" />
+                    <span>Pengaturan</span>
                   </Link>
                 </SheetClose>
               </nav>
@@ -312,8 +331,8 @@ export default function MenuManagementPage() {
       <main className="flex-1 p-6 md:p-8 overflow-y-auto">
         <header className="mb-10 flex flex-col sm:flex-row justify-between sm:items-end gap-4">
           <div>
-            <h1 className="text-3xl font-bold font-headline">Manajemen Menu</h1>
-            <p className="text-muted-foreground text-sm">Kelola daftar hidangan yang tampil di landing page.</p>
+            <h1 className="text-3xl font-bold font-headline">Menu Unggulan</h1>
+            <p className="text-muted-foreground text-sm">Kelola hidangan yang tampil di bagian "Menu Pilihan Kami" halaman utama.</p>
           </div>
           <Button variant="outline" asChild className="rounded-full flex sm:w-auto">
             <Link href="/#menu" target="_blank" className="flex items-center gap-2">
@@ -328,7 +347,7 @@ export default function MenuManagementPage() {
               <Card className="border-border shadow-sm">
                 <CardHeader>
                   <CardTitle className="text-lg flex items-center gap-2">
-                    <Plus className="w-5 h-5 text-primary" /> Tambah Menu
+                    <Plus className="w-5 h-5 text-primary" /> Tambah Unggulan
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -337,7 +356,7 @@ export default function MenuManagementPage() {
                       <Label htmlFor="name">Nama Hidangan</Label>
                       <Input 
                         id="name"
-                        placeholder="Cth: Nasi Goreng" 
+                        placeholder="Cth: Signature Dish" 
                         value={newMenu.name}
                         onChange={(e) => setNewMenu({...newMenu, name: e.target.value})}
                         required
@@ -381,7 +400,7 @@ export default function MenuManagementPage() {
               <div className="p-8 bg-secondary/20 rounded-2xl border-2 border-dashed border-border text-center">
                 <Pizza className="w-12 h-12 mx-auto text-muted-foreground mb-4 opacity-50" />
                 <h3 className="font-bold mb-1 text-sm">Akses Terbatas</h3>
-                <p className="text-[10px] text-muted-foreground">Hanya Admin yang dapat mengelola menu.</p>
+                <p className="text-[10px] text-muted-foreground">Hanya Admin yang dapat mengelola menu unggulan.</p>
               </div>
             )}
           </div>
@@ -414,7 +433,7 @@ export default function MenuManagementPage() {
                 ))
               ) : (
                 <div className="col-span-full py-20 text-center border-2 border-dashed border-border rounded-3xl">
-                  <p className="text-muted-foreground">Belum ada menu.</p>
+                  <p className="text-muted-foreground">Belum ada menu unggulan.</p>
                 </div>
               )}
             </div>
@@ -422,11 +441,10 @@ export default function MenuManagementPage() {
         </div>
       </main>
 
-      {/* Edit Dialog */}
       <Dialog open={!!editingMenu} onOpenChange={(open) => !open && setEditingMenu(null)}>
         <DialogContent className="max-w-md w-[95vw] rounded-2xl">
           <DialogHeader>
-            <DialogTitle className="text-xl font-headline">Edit Menu</DialogTitle>
+            <DialogTitle className="text-xl font-headline">Edit Menu Unggulan</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleUpdateMenu} className="space-y-4 py-4">
             <div className="space-y-2">
@@ -457,12 +475,11 @@ export default function MenuManagementPage() {
         </DialogContent>
       </Dialog>
 
-      {/* Delete Confirmation */}
       <AlertDialog open={!!menuToDelete} onOpenChange={() => setMenuToDelete(null)}>
         <AlertDialogContent className="w-[90vw] rounded-2xl">
           <AlertDialogHeader>
-            <AlertDialogTitle>Hapus Menu?</AlertDialogTitle>
-            <AlertDialogDescription>Hidangan <strong>{menuToDelete?.name}</strong> akan dihapus permanen.</AlertDialogDescription>
+            <AlertDialogTitle>Hapus Unggulan?</AlertDialogTitle>
+            <AlertDialogDescription>Hidangan <strong>{menuToDelete?.name}</strong> akan dihapus dari daftar unggulan.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="flex-row gap-2">
             <AlertDialogCancel className="flex-1 rounded-full">Batal</AlertDialogCancel>
