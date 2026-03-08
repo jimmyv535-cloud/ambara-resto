@@ -20,9 +20,10 @@ import {
   Menu,
   AlertTriangle,
   ArrowRight,
-  BellRing
+  BellRing,
+  Settings
 } from 'lucide-react';
-import Link from 'next/link';
+import Link from 'next/navigation';
 import { format, parseISO } from 'date-fns';
 import { id } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
@@ -47,6 +48,8 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { useToast } from '@/hooks/use-toast';
+import React from 'react';
+import NextLink from 'next/link';
 
 export default function StaffDashboard() {
   const { user, isLoading: authLoading } = useUser();
@@ -64,7 +67,7 @@ export default function StaffDashboard() {
   
   const isInitialLoad = useRef(true);
 
-  // Bookings Query - Ambil semua untuk kebutuhan pencarian global di client
+  // Bookings Query
   const bookingsQuery = useMemoFirebase(() => {
     if (!db) return null;
     return query(collection(db, 'bookings'), orderBy('createdAt', 'desc'));
@@ -76,7 +79,6 @@ export default function StaffDashboard() {
   useEffect(() => {
     if (!db || !user) return;
 
-    // Listener for new bookings only (real-time)
     const q = query(collection(db, 'bookings'), orderBy('createdAt', 'desc'), limit(1));
     const unsubscribe = onSnapshot(q, (snapshot) => {
       if (isInitialLoad.current) {
@@ -88,14 +90,12 @@ export default function StaffDashboard() {
         if (change.type === 'added') {
           const newBooking = change.doc.data();
           
-          // Show browser notification if permitted
           if (Notification.permission === 'granted') {
             new Notification('Reservasi Baru Masuk!', {
               body: `${newBooking.name} - ${newBooking.guests} tamu pada ${newBooking.time}`,
               icon: 'https://i.imgur.com/x6SPOOI.png'
             });
             
-            // Play notification sound
             const audio = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3');
             audio.play().catch(() => {});
           }
@@ -111,7 +111,6 @@ export default function StaffDashboard() {
     return () => unsubscribe();
   }, [db, user, toast]);
 
-  // Handle FCM Token & Permissions
   useEffect(() => {
     if (typeof window !== 'undefined') {
       setNotificationPermission(Notification.permission);
@@ -131,7 +130,6 @@ export default function StaffDashboard() {
         });
 
         if (token) {
-          // Store token in Firestore linked to user
           await setDoc(doc(db, 'fcmTokens', user.uid), {
             token: token,
             email: user.email,
@@ -149,7 +147,6 @@ export default function StaffDashboard() {
     }
   };
 
-  // Identify dates with bookings
   const bookedDates = useMemo(() => {
     if (!allBookings) return [];
     return allBookings
@@ -161,17 +158,12 @@ export default function StaffDashboard() {
     if (!allBookings) return [];
     
     return allBookings.filter(b => {
-      // Jika ada pencarian, prioritaskan pencarian ke seluruh data
       const searchMatch = searchQuery 
         ? b.name?.toLowerCase().includes(searchQuery.toLowerCase()) || 
           (b.phone && b.phone.includes(searchQuery))
         : true;
       
-      if (searchQuery) {
-        return searchMatch;
-      }
-
-      // Jika tidak ada pencarian, filter berdasarkan tanggal yang dipilih
+      if (searchQuery) return searchMatch;
       const dateMatch = selectedDate ? b.date === format(selectedDate, 'yyyy-MM-dd') : true;
       return dateMatch;
     });
@@ -215,22 +207,26 @@ export default function StaffDashboard() {
 
   const NavLinks = () => (
     <nav className="flex-1 space-y-2">
-      <Link href="/staff/dashboard" className="flex items-center gap-3 p-3 bg-primary text-white rounded-xl shadow-lg shadow-primary/20">
+      <NextLink href="/staff/dashboard" className="flex items-center gap-3 p-3 bg-primary text-white rounded-xl shadow-lg shadow-primary/20">
         <LayoutDashboard className="w-5 h-5" />
         <span className="font-medium">Dashboard</span>
-      </Link>
-      <Link href="/staff/bookings" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+      </NextLink>
+      <NextLink href="/staff/bookings" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
         <CalendarDays className="w-5 h-5" />
         <span>Jadwal Booking</span>
-      </Link>
-      <Link href="/staff/menu" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+      </NextLink>
+      <NextLink href="/staff/menu" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
         <Pizza className="w-5 h-5" />
         <span>Daftar Menu</span>
-      </Link>
-      <Link href="/staff/tables" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+      </NextLink>
+      <NextLink href="/staff/tables" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
         <Grid className="w-5 h-5" />
         <span>Meja Reservasi</span>
-      </Link>
+      </NextLink>
+      <NextLink href="/staff/settings" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+        <Settings className="w-5 h-5" />
+        <span>Pengaturan</span>
+      </NextLink>
     </nav>
   );
 
@@ -272,28 +268,34 @@ export default function StaffDashboard() {
             <div className="flex flex-col h-full">
               <nav className="flex-1 space-y-2">
                 <SheetClose asChild>
-                  <Link href="/staff/dashboard" className="flex items-center gap-3 p-3 bg-primary text-white rounded-xl shadow-lg shadow-primary/20">
+                  <NextLink href="/staff/dashboard" className="flex items-center gap-3 p-3 bg-primary text-white rounded-xl shadow-lg shadow-primary/20">
                     <LayoutDashboard className="w-5 h-5" />
                     <span className="font-medium">Dashboard</span>
-                  </Link>
+                  </NextLink>
                 </SheetClose>
                 <SheetClose asChild>
-                  <Link href="/staff/bookings" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+                  <NextLink href="/staff/bookings" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
                     <CalendarDays className="w-5 h-5" />
                     <span>Jadwal Booking</span>
-                  </Link>
+                  </NextLink>
                 </SheetClose>
                 <SheetClose asChild>
-                  <Link href="/staff/menu" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+                  <NextLink href="/staff/menu" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
                     <Pizza className="w-5 h-5" />
                     <span>Daftar Menu</span>
-                  </Link>
+                  </NextLink>
                 </SheetClose>
                 <SheetClose asChild>
-                  <Link href="/staff/tables" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+                  <NextLink href="/staff/tables" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
                     <Grid className="w-5 h-5" />
                     <span>Meja Reservasi</span>
-                  </Link>
+                  </NextLink>
+                </SheetClose>
+                <SheetClose asChild>
+                  <NextLink href="/staff/settings" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+                    <Settings className="w-5 h-5" />
+                    <span>Pengaturan</span>
+                  </NextLink>
                 </SheetClose>
               </nav>
               <div className="mt-auto pb-8 border-t pt-4">
@@ -308,7 +310,6 @@ export default function StaffDashboard() {
       </header>
 
       <main className="flex-1 p-6 md:p-8 overflow-y-auto">
-        {/* Notification Permission Banner */}
         {notificationPermission !== 'granted' && (
           <div className="mb-8 p-4 bg-accent/10 border border-accent/30 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4 animate-in fade-in-0 slide-in-from-top-4">
             <div className="flex items-center gap-3">
@@ -341,10 +342,6 @@ export default function StaffDashboard() {
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
-            <Button size="icon" variant="outline" className="rounded-full relative border-border shrink-0">
-              <Bell className="w-5 h-5" />
-              <span className="absolute top-2 right-2 w-2 h-2 bg-accent rounded-full border-2 border-background" />
-            </Button>
           </div>
         </header>
 
@@ -367,22 +364,6 @@ export default function StaffDashboard() {
                 />
               </CardContent>
             </Card>
-
-            <Card className="bg-primary text-white shadow-xl">
-              <CardHeader>
-                <CardTitle className="text-lg">Statistik Hari Ini</CardTitle>
-              </CardHeader>
-              <CardContent className="grid grid-cols-2 gap-4">
-                <div className="bg-white/10 p-4 rounded-xl text-center">
-                  <p className="text-[10px] opacity-70 mb-1 uppercase">Total</p>
-                  <p className="text-2xl font-bold">{filteredBookings.length}</p>
-                </div>
-                <div className="bg-white/10 p-4 rounded-xl text-center">
-                  <p className="text-[10px] opacity-70 mb-1 uppercase">Pending</p>
-                  <p className="text-2xl font-bold text-accent">{filteredBookings.filter(b => b.status === 'Pending').length}</p>
-                </div>
-              </CardContent>
-            </Card>
           </div>
 
           <div className="lg:col-span-8 space-y-6">
@@ -397,7 +378,7 @@ export default function StaffDashboard() {
                   <div key={booking.id} className="bg-card border border-border rounded-2xl p-6 hover:border-accent transition-all cursor-default">
                     <div className="flex items-center justify-between">
                       <div className="flex gap-4 items-center">
-                        <div className="w-12 h-12 bg-secondary rounded-xl flex items-center justify-center text-primary font-bold shrink-0">
+                        <div className="w-12 h-12 bg-secondary rounded-xl flex items-center justify-center text-primary font-bold shrink-0 text-xs">
                           {booking.tableIds && booking.tableIds.length > 0 ? booking.tableIds.join('+') : (booking.tableId || '?')}
                         </div>
                         <div>
@@ -418,9 +399,9 @@ export default function StaffDashboard() {
                   </div>
                 ))}
                 {!searchQuery && (
-                  <Link href="/staff/bookings" className="block text-center p-4 text-primary font-bold text-sm hover:underline">
+                  <NextLink href="/staff/bookings" className="block text-center p-4 text-primary font-bold text-sm hover:underline">
                     Lihat Jadwal & Okupansi Meja &rarr;
-                  </Link>
+                  </NextLink>
                 )}
               </div>
             ) : (
@@ -460,9 +441,9 @@ export default function StaffDashboard() {
           <DialogFooter className="flex-col sm:flex-row gap-2">
             <Button variant="outline" onClick={() => setShowWarning(false)} className="flex-1 rounded-full order-2 sm:order-1">Tutup</Button>
             <Button asChild className="flex-1 btn-primary rounded-full order-1 sm:order-2 font-bold shadow-lg">
-              <Link href="/staff/bookings" className="flex items-center gap-2 justify-center">
+              <NextLink href="/staff/bookings" className="flex items-center gap-2 justify-center">
                 Atur Meja Sekarang <ArrowRight className="w-4 h-4" />
-              </Link>
+              </NextLink>
             </Button>
           </DialogFooter>
         </DialogContent>

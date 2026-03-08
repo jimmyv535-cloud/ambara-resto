@@ -20,7 +20,8 @@ import {
   Settings2,
   Pizza,
   AlertTriangle,
-  Menu
+  Menu,
+  Settings
 } from 'lucide-react';
 import Link from 'next/link';
 import { format, parseISO } from 'date-fns';
@@ -73,7 +74,7 @@ export default function BookingsSchedulePage() {
     return allBookings.filter(b => b.date).map(b => parseISO(b.date));
   }, [allBookings]);
 
-  // Tables Query (for assignment and occupancy map)
+  // Tables Query
   const tablesQuery = useMemoFirebase(() => {
     if (!db) return null;
     return query(collection(db, 'tables'), orderBy('number', 'asc'));
@@ -96,7 +97,6 @@ export default function BookingsSchedulePage() {
     });
   }, [allBookings, selectedDate]);
 
-  // Identify unassigned bookings for the selected date
   const unassignedBookings = useMemo(() => {
     return filteredBookings.filter(b => 
       (!b.tableIds || b.tableIds.length === 0) && 
@@ -104,7 +104,6 @@ export default function BookingsSchedulePage() {
     );
   }, [filteredBookings]);
 
-  // Calculate table occupancy for the selected date
   const tableOccupancy = useMemo(() => {
     const occupancy: Record<string, { bookingName: string, status: string }> = {};
     filteredBookings.forEach(booking => {
@@ -195,12 +194,15 @@ export default function BookingsSchedulePage() {
         <Grid className="w-5 h-5" />
         <span>Meja Reservasi</span>
       </Link>
+      <Link href="/staff/settings" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+        <Settings className="w-5 h-5" />
+        <span>Pengaturan</span>
+      </Link>
     </nav>
   );
 
   return (
     <div className="min-h-screen bg-background flex flex-col md:flex-row">
-      {/* Desktop Sidebar */}
       <aside className="w-64 border-r border-border hidden md:flex flex-col p-6 bg-secondary/10">
         <div className="flex items-center gap-3 mb-10">
           <div className="bg-primary p-2 rounded-xl">
@@ -217,7 +219,6 @@ export default function BookingsSchedulePage() {
         </div>
       </aside>
 
-      {/* Mobile Top Header */}
       <header className="md:hidden flex items-center justify-between p-4 border-b bg-white sticky top-0 z-50">
         <div className="flex items-center gap-2">
           <UtensilsCrossed className="w-5 h-5 text-primary" />
@@ -261,6 +262,12 @@ export default function BookingsSchedulePage() {
                     <span>Meja Reservasi</span>
                   </Link>
                 </SheetClose>
+                <SheetClose asChild>
+                  <Link href="/staff/settings" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
+                    <Settings className="w-5 h-5" />
+                    <span>Pengaturan</span>
+                  </Link>
+                </SheetClose>
               </nav>
               <div className="mt-auto pb-8 border-t pt-4">
                 <Button variant="ghost" className="w-full justify-start text-red-500" onClick={handleLogout}>
@@ -279,7 +286,6 @@ export default function BookingsSchedulePage() {
           <p className="text-muted-foreground text-sm">Lihat dan kelola semua pesanan meja tamu.</p>
         </header>
 
-        {/* Section Okupasi Meja Full Lebar */}
         <div className="mb-10">
           <Card className="border-border shadow-sm overflow-hidden">
             <CardHeader className="bg-secondary/20 pb-4">
@@ -324,11 +330,6 @@ export default function BookingsSchedulePage() {
                     </div>
                   );
                 })}
-                {sortedTables.length === 0 && (
-                  <div className="col-span-full py-10 text-center text-muted-foreground text-sm italic">
-                    Belum ada data meja.
-                  </div>
-                )}
               </div>
             </CardContent>
           </Card>
@@ -353,16 +354,6 @@ export default function BookingsSchedulePage() {
                 />
               </CardContent>
             </Card>
-            
-            <Card className="bg-primary text-white shadow-xl overflow-hidden">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm uppercase tracking-widest opacity-80">Ringkasan Pesanan</CardTitle>
-              </CardHeader>
-              <CardContent className="pt-2">
-                <div className="text-4xl font-headline font-bold mb-1">{filteredBookings.length}</div>
-                <p className="text-xs opacity-70">Reservasi aktif pada tanggal terpilih.</p>
-              </CardContent>
-            </Card>
           </div>
 
           <div className="lg:col-span-8 space-y-6">
@@ -377,7 +368,7 @@ export default function BookingsSchedulePage() {
                 <AlertTriangle className="h-4 w-4 text-red-600" />
                 <AlertTitle className="font-bold">Meja Belum Ditetapkan!</AlertTitle>
                 <AlertDescription className="text-xs">
-                  Ada {unassignedBookings.length} reservasi pada tanggal ini yang belum mendapatkan alokasi nomor meja. Silakan klik ikon pengaturan meja di bawah.
+                  Ada {unassignedBookings.length} reservasi pada tanggal ini yang belum mendapatkan alokasi nomor meja.
                 </AlertDescription>
               </Alert>
             )}
@@ -398,60 +389,48 @@ export default function BookingsSchedulePage() {
                         <div className="flex gap-5 items-center">
                           <div className={cn(
                             "w-16 h-16 rounded-2xl flex flex-col items-center justify-center font-bold border shrink-0 shadow-sm",
-                            isUnassigned ? "bg-red-100 border-red-200 text-red-600" : 
-                            (booking.tableIds && booking.tableIds.length > 1 
-                              ? "bg-accent/10 border-accent/30 text-accent-foreground" 
-                              : "bg-secondary border-border text-primary")
+                            isUnassigned ? "bg-red-100 border-red-200 text-red-600" : "bg-secondary border-border text-primary"
                           )}>
-                            <span className="uppercase text-[8px] opacity-60">
-                              {booking.tableIds && booking.tableIds.length > 1 ? 'GABUNGAN' : 'MEJA'}
-                            </span>
+                            <span className="uppercase text-[8px] opacity-60">MEJA</span>
                             <span className="text-sm font-headline truncate px-1">
-                              {booking.tableIds && booking.tableIds.length > 0 
-                                ? booking.tableIds.join('+') 
-                                : (isUnassigned ? '??' : booking.tableId)}
+                              {booking.tableIds && booking.tableIds.length > 0 ? booking.tableIds.join('+') : (isUnassigned ? '??' : booking.tableId)}
                             </span>
                           </div>
                           <div className="min-w-0">
                             <h4 className="font-bold text-lg truncate flex items-center gap-2">
                               {booking.name}
-                              {isUnassigned && <Badge variant="destructive" className="text-[8px] px-1 py-0 h-4 bg-red-500">MEJA BELUM SET</Badge>}
                             </h4>
                             <div className="flex flex-wrap gap-y-1 gap-x-4 text-xs text-muted-foreground mt-1">
                               <span className="font-bold text-primary">{booking.time} WIB</span>
                               <span className="flex items-center gap-1"><Users className="w-3 h-3" /> {booking.guests} Tamu</span>
                               <span className="truncate">{booking.phone}</span>
                             </div>
+                            {booking.selectedItems && booking.selectedItems.length > 0 && (
+                              <div className="mt-2 pt-2 border-t border-dashed border-border flex flex-wrap gap-1">
+                                {booking.selectedItems.map((item: any, i: number) => (
+                                  <Badge key={i} variant="outline" className="text-[10px] bg-primary/5 text-primary border-primary/20">
+                                    {item.name} ({item.quantity}x)
+                                  </Badge>
+                                ))}
+                              </div>
+                            )}
                           </div>
                         </div>
                         
                         <div className="flex items-center justify-between sm:justify-end gap-3 border-t sm:border-none pt-4 sm:pt-0">
                           <Badge className={cn(
                             "rounded-full px-3 py-1 text-[10px] font-bold uppercase",
-                            booking.status === 'Confirmed' ? "bg-green-100 text-green-700" : 
-                            booking.status === 'Cancelled' ? "bg-red-100 text-red-700" : "bg-yellow-100 text-yellow-700"
+                            booking.status === 'Confirmed' ? "bg-green-100 text-green-700" : "bg-yellow-100 text-yellow-700"
                           )}>
                             {booking.status}
                           </Badge>
                           
                           <div className="flex gap-2">
-                            <Button 
-                              variant="outline" size="icon" className={cn(
-                                "rounded-full h-9 w-9 border-border transition-colors",
-                                isUnassigned ? "border-red-400 bg-red-50 text-red-600 animate-pulse hover:bg-red-100" : "hover:bg-accent hover:text-accent-foreground"
-                              )}
-                              onClick={() => openAssignDialog(booking)}
-                              title="Atur Meja"
-                            >
+                            <Button variant="outline" size="icon" className="rounded-full h-9 w-9" onClick={() => openAssignDialog(booking)}>
                               <Settings2 className="w-4 h-4" />
                             </Button>
-                            
                             {booking.status === 'Pending' && (
-                              <Button 
-                                variant="ghost" size="icon" className="text-green-600 rounded-full h-9 w-9 hover:bg-green-50"
-                                onClick={() => updateStatus(booking.id, 'Confirmed')}
-                                title="Konfirmasi"
-                              >
+                              <Button variant="ghost" size="icon" className="text-green-600 rounded-full h-9 w-9" onClick={() => updateStatus(booking.id, 'Confirmed')}>
                                 <CheckCircle2 className="w-5 h-5" />
                               </Button>
                             )}
@@ -475,32 +454,24 @@ export default function BookingsSchedulePage() {
         <DialogContent className="max-w-md w-[95vw] rounded-2xl">
           <DialogHeader>
             <DialogTitle className="text-2xl font-headline">Alokasi Meja</DialogTitle>
-            <DialogDescription>Pilih meja untuk reservasi <strong>{assigningBooking?.name}</strong>.</DialogDescription>
           </DialogHeader>
-
           <div className="py-6 max-h-[40vh] overflow-y-auto pr-2">
             <div className="grid grid-cols-3 gap-3">
-              {sortedTables.map((table: any) => {
-                const isOccupiedByOthers = tableOccupancy[table.number] && 
-                                           tableOccupancy[table.number].bookingName !== assigningBooking?.name;
-                return (
-                  <div 
-                    key={table.id}
-                    onClick={() => !isOccupiedByOthers && toggleTableSelection(table.number)}
-                    className={cn(
-                      "flex flex-col items-center justify-center p-3 rounded-xl border-2 transition-all",
-                      isOccupiedByOthers ? "opacity-30 grayscale cursor-not-allowed bg-secondary/50 border-transparent" : "cursor-pointer",
-                      selectedTables.includes(table.number) ? "border-accent bg-accent/10" : "border-border hover:border-accent/30"
-                    )}
-                  >
-                    <span className="text-[8px] font-bold opacity-60">MEJA</span>
-                    <span className="text-base font-headline font-bold text-primary">{table.number}</span>
-                  </div>
-                );
-              })}
+              {sortedTables.map((table: any) => (
+                <div 
+                  key={table.id}
+                  onClick={() => toggleTableSelection(table.number)}
+                  className={cn(
+                    "flex flex-col items-center justify-center p-3 rounded-xl border-2 cursor-pointer transition-all",
+                    selectedTables.includes(table.number) ? "border-accent bg-accent/10" : "border-border hover:border-accent/30"
+                  )}
+                >
+                  <span className="text-[8px] font-bold opacity-60">MEJA</span>
+                  <span className="text-base font-headline font-bold text-primary">{table.number}</span>
+                </div>
+              ))}
             </div>
           </div>
-
           <DialogFooter className="flex-row gap-2">
             <Button variant="outline" onClick={() => setAssigningBooking(null)} className="flex-1 rounded-full">Batal</Button>
             <Button onClick={saveTableAssignment} className="flex-1 btn-accent rounded-full font-bold">Simpan</Button>

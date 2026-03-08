@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,15 +15,17 @@ import {
   SelectValue,
   SelectSeparator 
 } from '@/components/ui/select';
-import { CalendarIcon, User, Phone, Clock, Users } from 'lucide-react';
+import { Card } from '@/components/ui/card';
+import { CalendarIcon, User, Phone, Clock, Users, ChevronRight, Utensils, Minus, Plus, ShoppingCart, ArrowLeft } from 'lucide-react';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
-import { useFirestore } from '@/firebase';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { useFirestore, useCollection, useMemoFirebase, useDoc } from '@/firebase';
+import { collection, addDoc, serverTimestamp, doc, query, orderBy } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import Image from 'next/image';
 import React from 'react';
 
 export default function BookingPage() {
@@ -31,14 +33,25 @@ export default function BookingPage() {
   const db = useFirestore();
   const [date, setDate] = useState<Date>();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [step, setStep] = useState<'details' | 'menu'>('details');
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
     guests: '2',
     time: '19:00'
   });
+  const [selectedItems, setSelectedItems] = useState<Record<string, { name: string, quantity: number, price: number }>>({});
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  // Fetch Booking Configuration
+  const configRef = useMemoFirebase(() => doc(db, 'settings', 'booking'), [db]);
+  const { data: bookingConfig } = useDoc(configRef);
+  const showMenuSelection = bookingConfig?.showMenuSelection ?? false;
+
+  // Fetch Menu Items
+  const menuQuery = useMemoFirebase(() => query(collection(db, 'menuItems'), orderBy('name', 'asc')), [db]);
+  const { data: menuItems } = useCollection(menuQuery);
+
+  const handleDetailsSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!date || !formData.name || !formData.phone) {
       toast({
@@ -49,22 +62,34 @@ export default function BookingPage() {
       return;
     }
 
+    if (showMenuSelection) {
+      setStep('menu');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      finalizeBooking();
+    }
+  };
+
+  const finalizeBooking = async () => {
     setIsSubmitting(true);
 
+    const itemsList = Object.values(selectedItems).filter(item => item.quantity > 0);
+    
     const bookingData = {
       name: formData.name,
       phone: formData.phone,
-      date: format(date, 'yyyy-MM-dd'),
+      date: date ? format(date, 'yyyy-MM-dd') : '',
       time: formData.time,
       guests: parseInt(formData.guests),
       tableId: 'General',
       status: 'Pending',
+      selectedItems: itemsList,
       createdAt: serverTimestamp()
     };
 
     try {
       const bookingsRef = collection(db, 'bookings');
-      addDoc(bookingsRef, bookingData)
+      await addDoc(bookingsRef, bookingData)
         .catch(async (error) => {
           const permissionError = new FirestorePermissionError({
             path: 'bookings',
@@ -74,11 +99,15 @@ export default function BookingPage() {
           errorEmitter.emit('permission-error', permissionError);
         });
 
-      const message = `Halo Ambara Resto, saya ingin konfirmasi reservasi:
+      let message = `Halo Ambara Resto, saya ingin konfirmasi reservasi:
 Nama: ${formData.name}
-Tanggal: ${format(date, 'EEEE, d MMMM yyyy', { locale: id })}
+Tanggal: ${date ? format(date, 'EEEE, d MMMM yyyy', { locale: id }) : ''}
 Waktu: ${formData.time}
 Jumlah Orang: ${formData.guests} orang`;
+
+      if (itemsList.length > 0) {
+        message += `\n\nPesanan Menu:\n` + itemsList.map(item => `- ${item.name} (${item.quantity}x)`).join('\n');
+      }
 
       const waUrl = `https://wa.me/+6285117218122?text=${encodeURIComponent(message)}`;
       
@@ -102,6 +131,20 @@ Jumlah Orang: ${formData.guests} orang`;
     }
   };
 
+  const updateItemQuantity = (id: string, name: string, price: number, delta: number) => {
+    setSelectedItems(prev => {
+      const current = prev[id] || { name, quantity: 0, price };
+      const newQuantity = Math.max(0, current.quantity + delta);
+      if (newQuantity === 0) {
+        const { [id]: _, ...rest } = prev;
+        return rest;
+      }
+      return { ...prev, [id]: { ...current, quantity: newQuantity } };
+    });
+  };
+
+  const totalItems = Object.values(selectedItems).reduce((sum, item) => sum + item.quantity, 0);
+
   const timeOptions = ["11:00", "13:00", "15:00", "17:00", "19:00", "21:00"];
   const guestOptions = Array.from({ length: 20 }, (_, i) => i + 1);
 
@@ -110,89 +153,120 @@ Jumlah Orang: ${formData.guests} orang`;
       <Navbar />
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-12">
-          <h1 className="font-headline text-4xl md:text-5xl font-bold gold-text mb-4">Reservasi Meja</h1>
-          <p className="text-muted-foreground">Lengkapi detail reservasi Anda di bawah ini.</p>
+          <h1 className="font-headline text-4xl md:text-5xl font-bold gold-text mb-4">
+            {step === 'details' ? 'Reservasi Meja' : 'Pilih Menu Pilihan'}
+          </h1>
+          <p className="text-muted-foreground">
+            {step === 'details' ? 'Lengkapi detail reservasi Anda di bawah ini.' : 'Tambahkan menu favorit Anda untuk disiapkan lebih awal.'}
+          </p>
         </div>
 
-        <div className="max-w-xl mx-auto">
-          <form onSubmit={handleSubmit} className="space-y-6 bg-card p-8 rounded-2xl border border-border shadow-sm">
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="name">Nama Lengkap</Label>
-                <div className="relative">
-                  <User className="absolute left-3 top-3 w-4 h-4 text-muted-foreground z-10" />
-                  <Input 
-                    id="name"
-                    placeholder="Masukkan nama Anda" 
-                    className="pl-10"
-                    value={formData.name}
-                    onChange={(e) => setFormData({...formData, name: e.target.value})}
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="phone">Nomor WhatsApp</Label>
-                <div className="relative">
-                  <Phone className="absolute left-3 top-3 w-4 h-4 text-muted-foreground z-10" />
-                  <Input 
-                    id="phone"
-                    placeholder="0812xxxx" 
-                    className="pl-10"
-                    value={formData.phone}
-                    onChange={(e) => setFormData({...formData, phone: e.target.value})}
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
+        {step === 'details' ? (
+          <div className="max-w-xl mx-auto">
+            <form onSubmit={handleDetailsSubmit} className="space-y-6 bg-card p-8 rounded-2xl border border-border shadow-sm">
+              <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label>Tanggal</Label>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <Button
-                        variant={"outline"}
-                        className={cn(
-                          "w-full justify-start text-left font-normal h-10",
-                          !date && "text-muted-foreground"
-                        )}
-                      >
-                        <CalendarIcon className="mr-2 h-4 w-4" />
-                        {date ? format(date, "dd/MM/yy") : <span>Pilih</span>}
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                      <Calendar
-                        mode="single"
-                        selected={date}
-                        onSelect={setDate}
-                        initialFocus
-                        disabled={(date) => date < new Date()}
-                      />
-                    </PopoverContent>
-                  </Popover>
-                </div>
-
-                <div className="space-y-2">
-                  <Label>Jam</Label>
+                  <Label htmlFor="name">Nama Lengkap</Label>
                   <div className="relative">
-                    <Clock className="absolute left-3 top-3 w-4 h-4 text-muted-foreground z-10" />
+                    <User className="absolute left-3 top-3 w-4 h-4 text-muted-foreground z-10" />
+                    <Input 
+                      id="name"
+                      placeholder="Masukkan nama Anda" 
+                      className="pl-10"
+                      value={formData.name}
+                      onChange={(e) => setFormData({...formData, name: e.target.value})}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="phone">Nomor WhatsApp</Label>
+                  <div className="relative">
+                    <Phone className="absolute left-3 top-3 w-4 h-4 text-muted-foreground z-10" />
+                    <Input 
+                      id="phone"
+                      placeholder="0812xxxx" 
+                      className="pl-10"
+                      value={formData.phone}
+                      onChange={(e) => setFormData({...formData, phone: e.target.value})}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Tanggal</Label>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <Button
+                          variant={"outline"}
+                          className={cn(
+                            "w-full justify-start text-left font-normal h-10",
+                            !date && "text-muted-foreground"
+                          )}
+                        >
+                          <CalendarIcon className="mr-2 h-4 w-4" />
+                          {date ? format(date, "dd/MM/yy") : <span>Pilih</span>}
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0" align="start">
+                        <Calendar
+                          mode="single"
+                          selected={date}
+                          onSelect={setDate}
+                          initialFocus
+                          disabled={(date) => date < new Date()}
+                        />
+                      </PopoverContent>
+                    </Popover>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>Jam</Label>
+                    <div className="relative">
+                      <Clock className="absolute left-3 top-3 w-4 h-4 text-muted-foreground z-10" />
+                      <Select 
+                        value={formData.time} 
+                        onValueChange={(val) => setFormData({...formData, time: val})}
+                      >
+                        <SelectTrigger className="pl-10">
+                          <SelectValue placeholder="Pilih Jam" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {timeOptions.map((time, idx) => (
+                            <React.Fragment key={time}>
+                              <SelectItem value={time} className="py-2.5 cursor-pointer">
+                                {time} WIB
+                              </SelectItem>
+                              {idx < timeOptions.length - 1 && <SelectSeparator className="opacity-100" />}
+                            </React.Fragment>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Jumlah Tamu</Label>
+                  <div className="relative">
+                    <Users className="absolute left-3 top-3 w-4 h-4 text-muted-foreground z-10" />
                     <Select 
-                      value={formData.time} 
-                      onValueChange={(val) => setFormData({...formData, time: val})}
+                      value={formData.guests} 
+                      onValueChange={(val) => setFormData({...formData, guests: val})}
                     >
                       <SelectTrigger className="pl-10">
-                        <SelectValue placeholder="Pilih Jam" />
+                        <SelectValue placeholder="Pilih Jumlah Orang" />
                       </SelectTrigger>
-                      <SelectContent>
-                        {timeOptions.map((time, idx) => (
-                          <React.Fragment key={time}>
-                            <SelectItem value={time} className="py-2.5 cursor-pointer">
-                              {time} WIB
+                      <SelectContent className="max-h-[300px]">
+                        {guestOptions.map((num, idx) => (
+                          <React.Fragment key={num}>
+                            <SelectItem value={num.toString()} className="py-2.5 cursor-pointer">
+                              {num} Orang
                             </SelectItem>
-                            {idx < timeOptions.length - 1 && <SelectSeparator className="opacity-100" />}
+                            {idx < guestOptions.length - 1 && <SelectSeparator className="opacity-100" />}
                           </React.Fragment>
                         ))}
                       </SelectContent>
@@ -201,41 +275,80 @@ Jumlah Orang: ${formData.guests} orang`;
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <Label>Jumlah Tamu</Label>
-                <div className="relative">
-                  <Users className="absolute left-3 top-3 w-4 h-4 text-muted-foreground z-10" />
-                  <Select 
-                    value={formData.guests} 
-                    onValueChange={(val) => setFormData({...formData, guests: val})}
-                  >
-                    <SelectTrigger className="pl-10">
-                      <SelectValue placeholder="Pilih Jumlah Orang" />
-                    </SelectTrigger>
-                    <SelectContent className="max-h-[300px]">
-                      {guestOptions.map((num, idx) => (
-                        <React.Fragment key={num}>
-                          <SelectItem value={num.toString()} className="py-2.5 cursor-pointer">
-                            {num} Orang
-                          </SelectItem>
-                          {idx < guestOptions.length - 1 && <SelectSeparator className="opacity-100" />}
-                        </React.Fragment>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+              <Button type="submit" className="w-full btn-accent h-12 text-lg shadow-md">
+                Lanjut ke Pilih Menu <ChevronRight className="ml-2 w-5 h-5" />
+              </Button>
+            </form>
+          </div>
+        ) : (
+          <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <div className="flex items-center justify-between mb-4">
+              <Button variant="ghost" onClick={() => setStep('details')} className="flex items-center gap-2 text-muted-foreground hover:text-foreground">
+                <ArrowLeft className="w-4 h-4" /> Kembali ke Detail
+              </Button>
+              <div className="flex items-center gap-2 bg-primary/10 px-4 py-2 rounded-full border border-primary/20">
+                <ShoppingCart className="w-4 h-4 text-primary" />
+                <span className="text-sm font-bold text-primary">{totalItems} Menu Terpilih</span>
               </div>
             </div>
 
-            <Button type="submit" className="w-full btn-accent h-12 text-lg shadow-md" disabled={isSubmitting}>
-              {isSubmitting ? "Memproses..." : "Konfirmasi & WhatsApp"}
-            </Button>
-            
-            <p className="text-[10px] text-muted-foreground text-center leading-relaxed">
-              Data Anda akan tersimpan di sistem kami dan kami akan menghubungi via WhatsApp untuk validasi meja.
-            </p>
-          </form>
-        </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {menuItems?.map((item: any) => (
+                <Card key={item.id} className="overflow-hidden group hover:border-accent transition-all duration-300">
+                  <div className="relative h-48 w-full">
+                    <Image 
+                      src={item.imageUrl} 
+                      alt={item.name} 
+                      fill 
+                      className="object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  </div>
+                  <div className="p-4 space-y-3">
+                    <h3 className="font-headline font-bold text-lg">{item.name}</h3>
+                    <p className="text-xs text-muted-foreground line-clamp-2 h-8">{item.description}</p>
+                    <div className="flex items-center justify-between pt-2">
+                      <div className="flex items-center gap-3 bg-secondary rounded-full p-1 border">
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="h-8 w-8 rounded-full hover:bg-background"
+                          onClick={() => updateItemQuantity(item.id, item.name, item.price, -1)}
+                        >
+                          <Minus className="w-3 h-3" />
+                        </Button>
+                        <span className="text-sm font-bold w-4 text-center">
+                          {selectedItems[item.id]?.quantity || 0}
+                        </span>
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="h-8 w-8 rounded-full hover:bg-background"
+                          onClick={() => updateItemQuantity(item.id, item.name, item.price, 1)}
+                        >
+                          <Plus className="w-3 h-3" />
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </Card>
+              ))}
+            </div>
+
+            <div className="sticky bottom-8 left-0 right-0 flex justify-center z-50">
+              <Button 
+                onClick={finalizeBooking} 
+                className="btn-accent h-14 px-12 text-xl shadow-2xl rounded-full flex items-center gap-3 font-bold"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? "Memproses..." : (
+                  <>
+                    Konfirmasi & WhatsApp <ChevronRight className="w-6 h-6" />
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
+        )}
       </div>
     </main>
   );
