@@ -84,44 +84,26 @@ export default function BookingPage() {
     if (!tables || !specificDateStr) return null;
     
     // 1. Total Restaurant Capacity
-    const totalTableCount = tables.length;
     const totalGuestCapacity = tables.reduce((sum, t) => sum + (t.capacity || 4), 0);
     
     // 2. Calculate Occupied Capacity on this date
-    let occupiedTableCount = 0;
     let occupiedGuestCapacity = 0;
     
     existingBookings?.forEach(b => {
       if (b.status !== 'Cancelled') {
         occupiedGuestCapacity += (b.guests || 0);
-        
-        // Estimate tables used
-        if (b.tableIds && Array.isArray(b.tableIds)) {
-          occupiedTableCount += b.tableIds.length;
-        } else if (b.tableId && b.tableId !== 'General') {
-          occupiedTableCount += 1;
-        } else {
-          // Heuristic for 'General' bookings: assume 1 table for every 4 guests
-          occupiedTableCount += Math.ceil((b.guests || 0) / 4);
-        }
       }
     });
 
     const requestedGuests = parseInt(formData.guests);
-    const requestedTablesNeeded = Math.ceil(requestedGuests / 4);
-    
-    const availableTables = Math.max(0, totalTableCount - occupiedTableCount);
     const availableCapacity = Math.max(0, totalGuestCapacity - occupiedGuestCapacity);
     
     // The request is insufficient if:
-    // - Tables needed > available tables
-    // - OR requested guests > available capacity
-    const isInsufficient = requestedTablesNeeded > availableTables || requestedGuests > availableCapacity;
+    // requested guests > available capacity
+    const isInsufficient = requestedGuests > availableCapacity;
     
     return {
-      availableTableCount: availableTables,
       availableGuestCapacity: availableCapacity,
-      tablesNeeded: requestedTablesNeeded,
       isInsufficient
     };
   }, [tables, existingBookings, specificDateStr, formData.guests]);
@@ -267,6 +249,30 @@ Jumlah Orang: ${formData.guests} orang`;
   const timeOptions = ["11:00", "13:00", "15:00", "17:00", "19:00", "21:00"];
   const guestOptions = Array.from({ length: 20 }, (_, i) => i + 1);
 
+  // Helper component for the Capacity Alert to avoid duplication logic
+  const CapacityAlert = () => (
+    date && availabilityInfo && (
+      <div className="animate-in fade-in slide-in-from-top-2 duration-300">
+        {availabilityInfo.isInsufficient ? (
+          <Alert variant="destructive" className="bg-red-50 border-red-200 text-red-800 rounded-xl">
+            <AlertTriangle className="h-4 w-4 text-red-600" />
+            <AlertTitle className="font-bold">Kapasitas Penuh</AlertTitle>
+            <AlertDescription className="text-xs">
+              Maaf, pada tanggal ini restoran sudah penuh. Kapasitas tersisa hanya untuk <strong>{availabilityInfo.availableGuestCapacity} orang</strong>.
+              <br/><br/>
+              Harap pilih tanggal lain atau hubungi kami melalui WhatsApp.
+            </AlertDescription>
+          </Alert>
+        ) : (
+          <div className="flex items-center gap-2 p-3 bg-green-50 text-green-700 rounded-xl border border-green-100 text-[10px] md:text-xs">
+            <CheckCircle2 className="w-4 h-4" />
+            <span>Tersedia kapasitas untuk <strong>{availabilityInfo.availableGuestCapacity} tamu</strong> lagi.</span>
+          </div>
+        )}
+      </div>
+    )
+  );
+
   return (
     <main className="min-h-screen bg-background pt-32 pb-20 px-6">
       <Navbar />
@@ -284,27 +290,8 @@ Jumlah Orang: ${formData.guests} orang`;
           <div className="max-w-xl mx-auto">
             <form onSubmit={handleDetailsSubmit} className="space-y-6 bg-card p-8 rounded-2xl border border-border shadow-sm">
               <div className="space-y-4">
-                {/* Availability Alert - Validasi kapasitas sebelum lanjut */}
-                {date && availabilityInfo && (
-                  <div className="animate-in fade-in slide-in-from-top-2 duration-300">
-                    {availabilityInfo.isInsufficient ? (
-                      <Alert variant="destructive" className="bg-red-50 border-red-200 text-red-800 rounded-xl">
-                        <AlertTriangle className="h-4 w-4 text-red-600" />
-                        <AlertTitle className="font-bold">Kapasitas Penuh</AlertTitle>
-                        <AlertDescription className="text-xs">
-                          Maaf, pada tanggal ini restoran sudah penuh. Kapasitas tersisa hanya untuk <strong>{availabilityInfo.availableGuestCapacity} orang</strong>.
-                          <br/><br/>
-                          Harap pilih tanggal lain atau hubungi kami melalui WhatsApp.
-                        </AlertDescription>
-                      </Alert>
-                    ) : (
-                      <div className="flex items-center gap-2 p-3 bg-green-50 text-green-700 rounded-xl border border-green-100 text-[10px] md:text-xs">
-                        <CheckCircle2 className="w-4 h-4" />
-                        <span>Tersedia kapasitas untuk <strong>{availabilityInfo.availableGuestCapacity} tamu</strong> lagi.</span>
-                      </div>
-                    )}
-                  </div>
-                )}
+                {/* 1. Availability Alert (Top Position) */}
+                <CapacityAlert />
 
                 <div className="space-y-2">
                   <Label htmlFor="name">Nama Lengkap</Label>
@@ -428,6 +415,9 @@ Jumlah Orang: ${formData.guests} orang`;
                     />
                   </div>
                 </div>
+
+                {/* 2. Availability Alert (Below Notes Position) */}
+                <CapacityAlert />
               </div>
 
               <Button 
