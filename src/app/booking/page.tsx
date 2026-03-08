@@ -16,7 +16,7 @@ import {
   SelectSeparator 
 } from '@/components/ui/select';
 import { Card } from '@/components/ui/card';
-import { CalendarIcon, User, Phone, Clock, Users, ChevronRight, Utensils, Minus, Plus, ShoppingCart, ArrowLeft } from 'lucide-react';
+import { CalendarIcon, User, Phone, Clock, Users, ChevronRight, Utensils, Minus, Plus, ShoppingCart, ArrowLeft, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
@@ -275,8 +275,16 @@ Jumlah Orang: ${formData.guests} orang`;
                 </div>
               </div>
 
-              <Button type="submit" className="w-full btn-accent h-12 text-lg shadow-md">
-                Lanjut ke Pilih Menu <ChevronRight className="ml-2 w-5 h-5" />
+              <Button type="submit" className="w-full btn-accent h-12 text-lg shadow-md font-bold" disabled={isSubmitting}>
+                {isSubmitting ? (
+                  <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Memproses...</>
+                ) : (
+                  showMenuSelection ? (
+                    <>Lanjut ke Pilih Menu <ChevronRight className="ml-2 w-5 h-5" /></>
+                  ) : (
+                    <>Konfirmasi & WhatsApp <ChevronRight className="ml-2 w-5 h-5" /></>
+                  )
+                )}
               </Button>
             </form>
           </div>
@@ -340,7 +348,9 @@ Jumlah Orang: ${formData.guests} orang`;
                 className="btn-accent h-14 px-12 text-xl shadow-2xl rounded-full flex items-center gap-3 font-bold"
                 disabled={isSubmitting}
               >
-                {isSubmitting ? "Memproses..." : (
+                {isSubmitting ? (
+                  <><Loader2 className="mr-2 h-6 w-6 animate-spin" /> Memproses...</>
+                ) : (
                   <>
                     Konfirmasi & WhatsApp <ChevronRight className="w-6 h-6" />
                   </>
