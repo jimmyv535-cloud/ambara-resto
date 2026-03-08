@@ -71,7 +71,6 @@ export default function BookingPage() {
   const { data: tables } = useCollection(tablesQuery);
 
   // Fetch Bookings for selected date to check availability
-  const dateStr = date ? format(date, 'yyyy-MM-01') : null; // We might need to check the whole month or specific date
   const specificDateStr = date ? format(date, 'yyyy-MM-dd') : null;
   
   const bookingsQuery = useMemoFirebase(() => {
@@ -80,41 +79,49 @@ export default function BookingPage() {
   }, [db, specificDateStr]);
   const { data: existingBookings } = useCollection(bookingsQuery);
 
-  // Availability Logic
+  // Availability Logic - Enhanced to detect shared capacity
   const availabilityInfo = useMemo(() => {
     if (!tables || !specificDateStr) return null;
     
-    // Get all tables used on this specific date
-    const occupiedTableIds = new Set<string>();
+    // 1. Total Restaurant Capacity
+    const totalTableCount = tables.length;
+    const totalGuestCapacity = tables.reduce((sum, t) => sum + (t.capacity || 4), 0);
+    
+    // 2. Calculate Occupied Capacity on this date
+    let occupiedTableCount = 0;
+    let occupiedGuestCapacity = 0;
+    
     existingBookings?.forEach(b => {
       if (b.status !== 'Cancelled') {
+        occupiedGuestCapacity += (b.guests || 0);
+        
+        // Estimate tables used
         if (b.tableIds && Array.isArray(b.tableIds)) {
-          b.tableIds.forEach((id: string) => occupiedTableIds.add(id));
+          occupiedTableCount += b.tableIds.length;
         } else if (b.tableId && b.tableId !== 'General') {
-          occupiedTableIds.add(b.tableId);
+          occupiedTableCount += 1;
+        } else {
+          // Heuristic for 'General' bookings: assume 1 table for every 4 guests
+          occupiedTableCount += Math.ceil((b.guests || 0) / 4);
         }
       }
     });
 
-    // Available tables are those not in occupied list
-    const availableTablesList = tables.filter(t => !occupiedTableIds.has(t.number));
-    const totalAvailableCount = availableTablesList.length;
-    
-    // Calculate total seating capacity of available tables
-    const totalCapacity = availableTablesList.reduce((sum, t) => sum + (t.capacity || 4), 0);
-    
     const requestedGuests = parseInt(formData.guests);
+    const requestedTablesNeeded = Math.ceil(requestedGuests / 4);
     
-    // Estimation: if guests > 4, we likely need more than 1 table (heuristic based on user example)
-    // For 10 people, tablesNeeded = ceil(10/4) = 3 tables.
-    const tablesNeeded = Math.ceil(requestedGuests / 4);
+    const availableTables = Math.max(0, totalTableCount - occupiedTableCount);
+    const availableCapacity = Math.max(0, totalGuestCapacity - occupiedGuestCapacity);
     
-    const isInsufficient = tablesNeeded > totalAvailableCount || requestedGuests > totalCapacity;
+    // The request is insufficient if:
+    // - Tables needed > available tables
+    // - OR requested guests > available capacity
+    const isInsufficient = requestedTablesNeeded > availableTables || requestedGuests > availableCapacity;
     
     return {
-      availableCount: totalAvailableCount,
-      totalCapacity,
-      tablesNeeded,
+      availableTableCount: availableTables,
+      availableGuestCapacity: availableCapacity,
+      tablesNeeded: requestedTablesNeeded,
       isInsufficient
     };
   }, [tables, existingBookings, specificDateStr, formData.guests]);
@@ -153,11 +160,11 @@ export default function BookingPage() {
       return;
     }
 
-    // Explicit block if tables are full
+    // Explicit block if tables or capacity are full
     if (availabilityInfo?.isInsufficient) {
       toast({
-        title: "Kapasitas Meja Penuh",
-        description: `Maaf, untuk tanggal tersebut hanya tersisa ${availabilityInfo.availableCount} meja. Harap pilih tanggal lain atau kurangi jumlah tamu.`,
+        title: "Kapasitas Penuh",
+        description: `Maaf, untuk tanggal tersebut kapasitas sudah tidak mencukupi untuk ${formData.guests} orang.`,
         variant: "destructive"
       });
       return;
@@ -277,7 +284,7 @@ Jumlah Orang: ${formData.guests} orang`;
           <div className="max-w-xl mx-auto">
             <form onSubmit={handleDetailsSubmit} className="space-y-6 bg-card p-8 rounded-2xl border border-border shadow-sm">
               <div className="space-y-4">
-                {/* Availability Alert - Informasikan meja penuh sebelum melanjutkan */}
+                {/* Availability Alert - Validasi kapasitas sebelum lanjut */}
                 {date && availabilityInfo && (
                   <div className="animate-in fade-in slide-in-from-top-2 duration-300">
                     {availabilityInfo.isInsufficient ? (
@@ -285,8 +292,7 @@ Jumlah Orang: ${formData.guests} orang`;
                         <AlertTriangle className="h-4 w-4 text-red-600" />
                         <AlertTitle className="font-bold">Kapasitas Penuh</AlertTitle>
                         <AlertDescription className="text-xs">
-                          Maaf, pada tanggal ini hanya tersisa <strong>{availabilityInfo.availableCount} meja</strong>. 
-                          Pemesanan untuk {formData.guests} orang membutuhkan setidaknya {availabilityInfo.tablesNeeded} meja.
+                          Maaf, pada tanggal ini restoran sudah penuh. Kapasitas tersisa hanya untuk <strong>{availabilityInfo.availableGuestCapacity} orang</strong>.
                           <br/><br/>
                           Harap pilih tanggal lain atau hubungi kami melalui WhatsApp.
                         </AlertDescription>
@@ -294,7 +300,7 @@ Jumlah Orang: ${formData.guests} orang`;
                     ) : (
                       <div className="flex items-center gap-2 p-3 bg-green-50 text-green-700 rounded-xl border border-green-100 text-[10px] md:text-xs">
                         <CheckCircle2 className="w-4 h-4" />
-                        <span>Tersedia <strong>{availabilityInfo.availableCount} meja</strong>. Aman untuk {formData.guests} orang.</span>
+                        <span>Tersedia kapasitas untuk <strong>{availabilityInfo.availableGuestCapacity} tamu</strong> lagi.</span>
                       </div>
                     )}
                   </div>
