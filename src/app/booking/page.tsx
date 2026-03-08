@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
+import { useRouter } from 'next/navigation';
 import { Navbar } from '@/components/layout/Navbar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -48,6 +49,7 @@ import React from 'react';
 export default function BookingPage() {
   const { toast } = useToast();
   const db = useFirestore();
+  const router = useRouter();
   const [date, setDate] = useState<Date>();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [step, setStep] = useState<'details' | 'menu'>('details');
@@ -157,8 +159,10 @@ Jumlah Orang: ${formData.guests} orang`;
         description: "Data telah disimpan. Anda akan diarahkan ke WhatsApp untuk konfirmasi.",
       });
 
+      // Open WhatsApp in new tab and redirect current page to status check
       setTimeout(() => {
         window.open(waUrl, '_blank');
+        router.push('/#jadwal');
         setIsSubmitting(false);
       }, 1500);
 
