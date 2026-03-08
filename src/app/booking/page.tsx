@@ -20,6 +20,15 @@ import {
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { 
   CalendarIcon, 
   User, 
@@ -57,6 +66,7 @@ export default function BookingPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [step, setStep] = useState<'details' | 'menu'>('details');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [showFullDialog, setShowFullDialog] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
@@ -144,11 +154,7 @@ export default function BookingPage() {
 
     // Explicit block if tables or capacity are full
     if (availabilityInfo?.isInsufficient) {
-      toast({
-        title: "Kapasitas Penuh",
-        description: `Maaf, untuk tanggal tersebut kapasitas sudah tidak mencukupi untuk ${formData.guests} orang.`,
-        variant: "destructive"
-      });
+      setShowFullDialog(true);
       return;
     }
 
@@ -567,6 +573,28 @@ Jumlah Orang: ${formData.guests} orang`;
           </div>
         )}
       </div>
+
+      <AlertDialog open={showFullDialog} onOpenChange={setShowFullDialog}>
+        <AlertDialogContent className="rounded-2xl border-2 border-red-100">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2 text-red-600 font-headline text-2xl">
+              <AlertTriangle className="w-8 h-8" /> Kapasitas Penuh
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-base text-foreground mt-4">
+              Maaf, pada tanggal <strong>{date ? format(date, 'EEEE, d MMMM yyyy', { locale: id }) : '-'}</strong>, restoran kami sudah tidak memiliki cukup kapasitas untuk <strong>{formData.guests} orang</strong>.
+              <br /><br />
+              Kapasitas yang tersisa hanya untuk <strong>{availabilityInfo?.availableGuestCapacity || 0} tamu</strong> lagi.
+              <br /><br />
+              Silakan pilih tanggal lain atau kurangi jumlah tamu Anda.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction onClick={() => setShowFullDialog(false)} className="bg-red-600 hover:bg-red-700 text-white rounded-full px-8 font-bold">
+              Tutup & Perbaiki
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </main>
   );
 }
