@@ -396,6 +396,7 @@ export default function BookingMenuManagementPage() {
                             <SelectItem value="makanan">Makanan</SelectItem>
                             <SelectItem value="minuman">Minuman</SelectItem>
                             <SelectItem value="dessert">Dessert</SelectItem>
+                            <SelectItem value="tambahan">Tambahan</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
@@ -511,6 +512,7 @@ export default function BookingMenuManagementPage() {
                     <SelectItem value="makanan">Makanan</SelectItem>
                     <SelectItem value="minuman">Minuman</SelectItem>
                     <SelectItem value="dessert">Dessert</SelectItem>
+                    <SelectItem value="tambahan">Tambahan</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
