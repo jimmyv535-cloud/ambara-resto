@@ -23,7 +23,8 @@ import {
   AlertTriangle,
   Menu,
   Settings,
-  Utensils
+  Utensils,
+  FileDown
 } from 'lucide-react';
 import Link from 'next/link';
 import { format, parseISO } from 'date-fns';
@@ -32,6 +33,7 @@ import { cn } from '@/lib/utils';
 import { useUser, useAuth, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { collection, query, orderBy, doc, updateDoc } from 'firebase/firestore';
+import * as XLSX from 'xlsx';
 import {
   Dialog,
   DialogContent,
@@ -169,6 +171,59 @@ export default function BookingsSchedulePage() {
     );
   };
 
+  const exportToExcel = () => {
+    if (!filteredBookings || filteredBookings.length === 0) {
+      toast({
+        title: "Ekspor Gagal",
+        description: "Tidak ada data reservasi untuk diekspor pada tanggal ini.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    const exportData = filteredBookings.map(b => ({
+      'Nama Pelanggan': b.name,
+      'WhatsApp': b.phone,
+      'Tanggal': b.date,
+      'Jam': b.time,
+      'Jumlah Tamu': b.guests,
+      'Status': b.status,
+      'Nomor Meja': b.tableIds && b.tableIds.length > 0 ? b.tableIds.join(', ') : (b.tableId === 'General' ? 'Belum Diatur' : b.tableId),
+      'Pesanan Menu': b.selectedItems?.map((item: any) => `${item.name} (${item.quantity}x)`).join('; ') || '-',
+      'Total Harga': b.totalPrice || 0,
+      'Catatan': b.notes || '-',
+      'Waktu Booking': b.createdAt?.toDate ? format(b.createdAt.toDate(), 'yyyy-MM-dd HH:mm:ss') : '-'
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(exportData);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Reservasi");
+
+    // Adjust column widths
+    const maxWidths = [
+      { wch: 25 }, // Nama
+      { wch: 15 }, // WhatsApp
+      { wch: 12 }, // Tanggal
+      { wch: 10 }, // Jam
+      { wch: 12 }, // Tamu
+      { wch: 15 }, // Status
+      { wch: 15 }, // Meja
+      { wch: 40 }, // Menu
+      { wch: 15 }, // Harga
+      { wch: 30 }, // Catatan
+      { wch: 20 }, // Waktu Booking
+    ];
+    worksheet['!cols'] = maxWidths;
+
+    const fileName = `Laporan_Reservasi_${selectedDate ? format(selectedDate, 'yyyy-MM-dd') : 'Semua'}.xlsx`;
+    XLSX.writeFile(workbook, fileName);
+
+    toast({
+      title: "Ekspor Berhasil",
+      description: "File laporan Excel telah diunduh.",
+    });
+  };
+
   if (authLoading || !user) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-secondary/20">
@@ -292,9 +347,14 @@ export default function BookingsSchedulePage() {
       </header>
 
       <main className="flex-1 p-6 md:p-8 overflow-y-auto">
-        <header className="mb-8">
-          <h1 className="text-3xl font-bold text-foreground font-headline">Jadwal Reservasi</h1>
-          <p className="text-muted-foreground text-sm">Lihat dan kelola semua pesanan meja tamu.</p>
+        <header className="mb-8 flex flex-col sm:flex-row justify-between sm:items-end gap-4">
+          <div>
+            <h1 className="text-3xl font-bold text-foreground font-headline">Jadwal Reservasi</h1>
+            <p className="text-muted-foreground text-sm">Lihat dan kelola semua pesanan meja tamu.</p>
+          </div>
+          <Button onClick={exportToExcel} className="rounded-full bg-green-600 hover:bg-green-700 text-white font-bold flex items-center gap-2 px-6">
+            <FileDown className="w-4 h-4" /> Ekspor ke Excel
+          </Button>
         </header>
 
         <div className="mb-10">
