@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -27,7 +26,7 @@ import {
   FileDown
 } from 'lucide-react';
 import Link from 'next/link';
-import { format, parseISO } from 'date-fns';
+import { format, parseISO, startOfMonth, endOfMonth } from 'date-fns';
 import { id } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { useUser, useAuth, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
@@ -157,7 +156,7 @@ export default function BookingsSchedulePage() {
 
     toast({
       title: "Meja Diperbarui",
-      description: `Reservasi ${assigningBooking.name} telah dialokasikan ke meja: ${selectedTables.join(', ')}`,
+      description: `Alokasi meja berhasil disimpan.`,
     });
     
     setAssigningBooking(null);
@@ -175,7 +174,7 @@ export default function BookingsSchedulePage() {
     if (!allBookings || allBookings.length === 0 || !selectedDate) {
       toast({
         title: "Ekspor Gagal",
-        description: "Tidak ada data reservasi untuk diekspor.",
+        description: "Tidak ada data untuk diekspor.",
         variant: "destructive"
       });
       return;
@@ -213,22 +212,12 @@ export default function BookingsSchedulePage() {
     XLSX.utils.book_append_sheet(workbook, worksheet, "Reservasi");
 
     // Adjust column widths
-    const maxWidths = [
-      { wch: 25 }, // Nama
-      { wch: 15 }, // WhatsApp
-      { wch: 12 }, // Tanggal
-      { wch: 10 }, // Jam
-      { wch: 12 }, // Tamu
-      { wch: 15 }, // Status
-      { wch: 15 }, // Meja
-      { wch: 40 }, // Menu
-      { wch: 15 }, // Harga
-      { wch: 30 }, // Catatan
-      { wch: 20 }, // Waktu Booking
+    worksheet['!cols'] = [
+      { wch: 25 }, { wch: 15 }, { wch: 12 }, { wch: 10 }, { wch: 12 }, 
+      { wch: 15 }, { wch: 15 }, { wch: 40 }, { wch: 15 }, { wch: 30 }, { wch: 20 }
     ];
-    worksheet['!cols'] = maxWidths;
 
-    const fileName = `Laporan_Reservasi_Bulanan_${format(selectedDate, 'yyyy-MM')}.xlsx`;
+    const fileName = `Laporan_Reservasi_Bulanan_${targetMonth}.xlsx`;
     XLSX.writeFile(workbook, fileName);
 
     toast({
@@ -236,14 +225,6 @@ export default function BookingsSchedulePage() {
       description: `Laporan bulan ${format(selectedDate, 'MMMM yyyy', { locale: id })} telah diunduh.`,
     });
   };
-
-  if (authLoading || !user) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-secondary/20">
-        <Loader2 className="w-10 h-10 animate-spin text-primary" />
-      </div>
-    );
-  }
 
   const NavLinks = () => (
     <nav className="flex-1 space-y-2">
@@ -348,12 +329,6 @@ export default function BookingsSchedulePage() {
                   </Link>
                 </SheetClose>
               </nav>
-              <div className="mt-auto pb-8 border-t pt-4">
-                <Button variant="ghost" className="w-full justify-start text-red-500" onClick={handleLogout}>
-                  <LogOut className="w-5 h-5 mr-3" />
-                  Keluar Sistem
-                </Button>
-              </div>
             </div>
           </SheetContent>
         </Sheet>
@@ -363,7 +338,7 @@ export default function BookingsSchedulePage() {
         <header className="mb-8 flex flex-col sm:flex-row justify-between sm:items-end gap-4">
           <div>
             <h1 className="text-3xl font-bold text-foreground font-headline">Jadwal Reservasi</h1>
-            <p className="text-muted-foreground text-sm">Lihat dan kelola semua pesanan meja tamu.</p>
+            <p className="text-muted-foreground text-sm">Lihat ketersediaan meja dan kelola pesanan.</p>
           </div>
           <Button onClick={exportToExcel} className="rounded-full bg-green-600 hover:bg-green-700 text-white font-bold flex items-center gap-2 px-6">
             <FileDown className="w-4 h-4" /> Ekspor Excel Bulanan
@@ -452,7 +427,7 @@ export default function BookingsSchedulePage() {
                 <AlertTriangle className="h-4 w-4 text-red-600" />
                 <AlertTitle className="font-bold">Meja Belum Ditetapkan!</AlertTitle>
                 <AlertDescription className="text-xs">
-                  Ada {unassignedBookings.length} reservasi pada tanggal ini yang belum mendapatkan alokasi nomor meja.
+                  Ada {unassignedBookings.length} reservasi yang belum mendapatkan alokasi nomor meja.
                 </AlertDescription>
               </Alert>
             )}

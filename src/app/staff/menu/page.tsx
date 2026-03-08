@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
@@ -15,7 +14,6 @@ import {
   Pizza,
   ArrowRight,
   Upload,
-  Eye,
   X,
   Edit2,
   Menu,
@@ -25,7 +23,7 @@ import {
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -45,7 +43,6 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
-  DialogDescription,
 } from "@/components/ui/dialog";
 import {
   Sheet,
@@ -60,7 +57,7 @@ import { signOut } from 'firebase/auth';
 import { collection, addDoc, deleteDoc, doc, query, orderBy, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { useToast } from '@/hooks/use-toast';
-import { cn } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
 
 export default function FeaturedMenuPage() {
   const { user, isLoading: authLoading } = useUser();
@@ -133,11 +130,11 @@ export default function FeaturedMenuPage() {
   const handleAddMenu = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isAdmin) {
-      toast({ variant: "destructive", title: "Akses Ditolak", description: "Hanya Admin yang dapat mengelola menu." });
+      toast({ variant: "destructive", title: "Akses Ditolak", description: "Hanya Admin yang dapat mengelola menu unggulan." });
       return;
     }
     if (!selectedFile) {
-      toast({ variant: "destructive", title: "Foto Wajib", description: "Silakan pilih foto menu terlebih dahulu." });
+      toast({ variant: "destructive", title: "Foto Wajib", description: "Silakan pilih foto menu unggulan." });
       return;
     }
     setIsSubmitting(true);
@@ -145,22 +142,24 @@ export default function FeaturedMenuPage() {
       const storageRef = ref(storage, `menu-images/${Date.now()}-${selectedFile.name}`);
       const uploadResult = await uploadBytes(storageRef, selectedFile);
       const downloadUrl = await getDownloadURL(uploadResult.ref);
+      
       const menuData = {
         name: newMenu.name,
         imageUrl: downloadUrl,
         description: newMenu.description,
         isAvailable: true,
-        price: 0, 
-        categoryId: 'featured',
+        price: 0,
+        categoryId: 'Featured',
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       };
+      
       await addDoc(collection(db, 'menuItems'), menuData);
       setNewMenu({ name: '', description: '' });
       clearFileSelection();
-      toast({ title: "Berhasil", description: `${newMenu.name} telah ditambahkan.` });
+      toast({ title: "Berhasil", description: `${newMenu.name} ditambahkan ke Menu Unggulan.` });
     } catch (error: any) {
-      toast({ variant: "destructive", title: "Gagal", description: "Terjadi kesalahan saat menyimpan." });
+      toast({ variant: "destructive", title: "Gagal", description: "Terjadi kesalahan." });
     } finally {
       setIsSubmitting(false);
     }
@@ -191,7 +190,7 @@ export default function FeaturedMenuPage() {
         updatedAt: serverTimestamp()
       });
       setEditingMenu(null);
-      toast({ title: "Berhasil", description: "Menu telah diperbarui." });
+      toast({ title: "Berhasil", description: "Menu Unggulan telah diperbarui." });
     } catch (error: any) {
       toast({ variant: "destructive", title: "Gagal", description: "Terjadi kesalahan." });
     } finally {
@@ -271,7 +270,7 @@ export default function FeaturedMenuPage() {
             <Button variant="ghost" size="icon">
               <Menu className="w-6 h-6" />
             </Button>
-          </SheetTrigger>
+          </Trigger>
           <SheetContent side="left" className="w-72">
             <SheetHeader className="mb-8">
               <SheetTitle className="text-left font-headline text-2xl flex items-center gap-2 text-primary">
@@ -317,12 +316,6 @@ export default function FeaturedMenuPage() {
                   </Link>
                 </SheetClose>
               </nav>
-              <div className="mt-auto pb-8 border-t pt-4">
-                <Button variant="ghost" className="w-full justify-start text-red-500" onClick={handleLogout}>
-                  <LogOut className="w-5 h-5 mr-3" />
-                  Keluar Sistem
-                </Button>
-              </div>
             </div>
           </SheetContent>
         </Sheet>
@@ -332,13 +325,8 @@ export default function FeaturedMenuPage() {
         <header className="mb-10 flex flex-col sm:flex-row justify-between sm:items-end gap-4">
           <div>
             <h1 className="text-3xl font-bold font-headline">Menu Unggulan</h1>
-            <p className="text-muted-foreground text-sm">Kelola hidangan yang tampil di bagian "Menu Pilihan Kami" halaman utama.</p>
+            <p className="text-muted-foreground text-sm">Kelola hidangan pilihan yang tampil di halaman depan website.</p>
           </div>
-          <Button variant="outline" asChild className="rounded-full flex sm:w-auto">
-            <Link href="/#menu" target="_blank" className="flex items-center gap-2">
-              Lihat Web <ArrowRight className="w-4 h-4" />
-            </Link>
-          </Button>
         </header>
 
         <div className="grid lg:grid-cols-12 gap-8">
@@ -363,7 +351,7 @@ export default function FeaturedMenuPage() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label>Foto</Label>
+                      <Label>Foto Menu</Label>
                       {!previewUrl ? (
                         <div 
                           onClick={() => fileInputRef.current?.click()}
@@ -381,7 +369,7 @@ export default function FeaturedMenuPage() {
                       <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={(e) => handleFileChange(e)} />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="description">Deskripsi</Label>
+                      <Label htmlFor="description">Deskripsi Singkat</Label>
                       <Textarea 
                         id="description"
                         className="min-h-[80px]"
@@ -390,8 +378,8 @@ export default function FeaturedMenuPage() {
                         required
                       />
                     </div>
-                    <Button type="submit" className="w-full btn-accent" disabled={isSubmitting}>
-                      {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Simpan"}
+                    <Button type="submit" className="w-full btn-accent font-bold" disabled={isSubmitting}>
+                      {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : "Simpan Unggulan"}
                     </Button>
                   </form>
                 </CardContent>
@@ -452,7 +440,7 @@ export default function FeaturedMenuPage() {
               <Input id="edit-name" value={editForm.name} onChange={(e) => setEditForm({...editForm, name: e.target.value})} required />
             </div>
             <div className="space-y-2">
-              <Label>Foto</Label>
+              <Label>Foto Menu</Label>
               <div className="relative group rounded-xl overflow-hidden border border-border h-32 w-full bg-muted">
                 {editPreviewUrl && <Image src={editPreviewUrl} alt="Preview" fill className="object-cover" unoptimized />}
                 <div onClick={() => editFileInputRef.current?.click()} className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center cursor-pointer transition-opacity">
@@ -465,12 +453,12 @@ export default function FeaturedMenuPage() {
               <Label htmlFor="edit-description">Deskripsi</Label>
               <Textarea id="edit-description" value={editForm.description} onChange={(e) => setEditForm({...editForm, description: e.target.value})} required />
             </div>
-            <DialogFooter className="flex-row gap-2">
+            <div className="flex gap-2 pt-4">
               <Button type="button" variant="outline" onClick={() => setEditingMenu(null)} className="flex-1 rounded-full">Batal</Button>
               <Button type="submit" className="flex-1 btn-accent rounded-full font-bold" disabled={isSubmitting}>
-                {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Simpan"}
+                {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Simpan Perubahan"}
               </Button>
-            </DialogFooter>
+            </div>
           </form>
         </DialogContent>
       </Dialog>

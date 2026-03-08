@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -15,14 +14,13 @@ import {
   Menu,
   Save,
   CheckCircle2,
-  Utensils,
-  EyeOff
+  Utensils
 } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { useUser, useAuth, useFirestore, useDoc } from '@/firebase';
 import { signOut } from 'firebase/auth';
-import { doc, updateDoc, setDoc } from 'firebase/firestore';
+import { doc, setDoc } from 'firebase/firestore';
 import {
   Sheet,
   SheetContent,
@@ -105,14 +103,6 @@ export default function StaffSettingsPage() {
     }
   };
 
-  if (authLoading || !user) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-secondary/20">
-        <Loader2 className="w-10 h-10 animate-spin text-primary" />
-      </div>
-    );
-  }
-
   const NavLinks = () => (
     <nav className="flex-1 space-y-2">
       <Link href="/staff/dashboard" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
@@ -178,50 +168,7 @@ export default function StaffSettingsPage() {
               </SheetTitle>
             </SheetHeader>
             <div className="flex flex-col h-full">
-              <nav className="flex-1 space-y-2">
-                <SheetClose asChild>
-                  <Link href="/staff/dashboard" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
-                    <LayoutDashboard className="w-5 h-5" />
-                    <span>Dashboard</span>
-                  </Link>
-                </SheetClose>
-                <SheetClose asChild>
-                  <Link href="/staff/bookings" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
-                    <CalendarDays className="w-5 h-5" />
-                    <span>Jadwal Booking</span>
-                  </Link>
-                </SheetClose>
-                <SheetClose asChild>
-                  <Link href="/staff/booking-menu" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
-                    <Utensils className="w-5 h-5" />
-                    <span>Daftar Menu</span>
-                  </Link>
-                </SheetClose>
-                <SheetClose asChild>
-                  <Link href="/staff/menu" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
-                    <Pizza className="w-5 h-5" />
-                    <span>Menu Unggulan</span>
-                  </Link>
-                </SheetClose>
-                <SheetClose asChild>
-                  <Link href="/staff/tables" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
-                    <Grid className="w-5 h-5" />
-                    <span>Meja Reservasi</span>
-                  </Link>
-                </SheetClose>
-                <SheetClose asChild>
-                  <Link href="/staff/settings" className="flex items-center gap-3 p-3 bg-primary text-white rounded-xl shadow-lg shadow-primary/20">
-                    <Settings className="w-5 h-5" />
-                    <span className="font-medium">Pengaturan</span>
-                  </Link>
-                </SheetClose>
-              </nav>
-              <div className="mt-auto pb-8 border-t pt-4">
-                <Button variant="ghost" className="w-full justify-start text-red-500" onClick={handleLogout}>
-                  <LogOut className="w-5 h-5 mr-3" />
-                  Keluar Sistem
-                </Button>
-              </div>
+              <NavLinks />
             </div>
           </SheetContent>
         </Sheet>
@@ -230,7 +177,7 @@ export default function StaffSettingsPage() {
       <main className="flex-1 p-6 md:p-8 overflow-y-auto">
         <header className="mb-8">
           <h1 className="text-3xl font-bold text-foreground font-headline">Pengaturan Sistem</h1>
-          <p className="text-muted-foreground text-sm">Kelola fitur dan konfigurasi aplikasi Ambara Resto.</p>
+          <p className="text-muted-foreground text-sm">Kelola konfigurasi fungsional aplikasi.</p>
         </header>
 
         <div className="max-w-2xl space-y-6">
@@ -240,15 +187,16 @@ export default function StaffSettingsPage() {
                 <UtensilsCrossed className="w-5 h-5 text-primary" /> Konfigurasi Reservasi
               </CardTitle>
               <CardDescription>
-                Atur alur dan tampilan tombol reservasi pada website utama.
+                Atur tampilan dan alur booking pada website.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
+              {/* Sembunyikan Tombol Reservasi is now on top */}
               <div className="flex items-center justify-between p-4 bg-secondary/30 rounded-2xl border border-border">
                 <div className="space-y-0.5">
                   <Label className="text-base">Sembunyikan Tombol Reservasi</Label>
                   <p className="text-xs text-muted-foreground">
-                    Menyembunyikan menu "Reservasi Sekarang" dan "Pesan Meja Sekarang" dari website.
+                    Menyembunyikan akses reservasi dari website utama.
                   </p>
                 </div>
                 <Switch 
@@ -262,7 +210,7 @@ export default function StaffSettingsPage() {
                 <div className="space-y-0.5">
                   <Label className="text-base">Fitur Pilih Menu</Label>
                   <p className="text-xs text-muted-foreground">
-                    Jika aktif, pelanggan akan diarahkan ke halaman menu saat booking.
+                    Pelanggan dapat memilih menu saat proses reservasi.
                   </p>
                 </div>
                 <Switch 
@@ -275,7 +223,7 @@ export default function StaffSettingsPage() {
               {!isAdminOrManager && (
                 <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-xl text-yellow-800 text-xs flex items-start gap-2">
                   <Settings className="w-4 h-4 shrink-0 mt-0.5" />
-                  Hanya akun Admin atau Manager yang diizinkan mengubah pengaturan ini.
+                  Hanya Admin atau Manager yang diizinkan mengubah pengaturan ini.
                 </div>
               )}
 
@@ -285,7 +233,7 @@ export default function StaffSettingsPage() {
                 disabled={isSubmitting || !isAdminOrManager || configLoading}
               >
                 {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
-                Simpan Perubahan
+                Simpan Pengaturan
               </Button>
             </CardContent>
           </Card>

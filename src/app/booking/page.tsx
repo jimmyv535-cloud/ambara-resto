@@ -89,27 +89,25 @@ export default function BookingPage() {
   }, [db, specificDateStr]);
   const { data: existingBookings } = useCollection(bookingsQuery);
 
-  // Availability Logic - Enhanced to detect shared capacity
+  // Availability Logic - Robust calculation based on total capacity
   const availabilityInfo = useMemo(() => {
     if (!tables || !specificDateStr) return null;
     
-    // 1. Total Restaurant Capacity
-    const totalGuestCapacity = tables.reduce((sum, t) => sum + (t.capacity || 4), 0);
+    // 1. Total Restaurant Capacity (Sum of all active tables capacity)
+    const totalGuestCapacity = tables.reduce((sum, t) => sum + (Number(t.capacity) || 4), 0);
     
     // 2. Calculate Occupied Capacity on this date
     let occupiedGuestCapacity = 0;
-    
     existingBookings?.forEach(b => {
       if (b.status !== 'Cancelled') {
-        occupiedGuestCapacity += (b.guests || 0);
+        occupiedGuestCapacity += (Number(b.guests) || 0);
       }
     });
 
-    const requestedGuests = parseInt(formData.guests);
+    const requestedGuests = parseInt(formData.guests) || 0;
     const availableCapacity = Math.max(0, totalGuestCapacity - occupiedGuestCapacity);
     
-    // The request is insufficient if:
-    // requested guests > available capacity
+    // The request is insufficient if requested guests > available capacity
     const isInsufficient = requestedGuests > availableCapacity;
     
     return {
@@ -152,7 +150,7 @@ export default function BookingPage() {
       return;
     }
 
-    // Explicit block if tables or capacity are full
+    // BLOCK and Show Pop-Up if capacity is insufficient
     if (availabilityInfo?.isInsufficient) {
       setShowFullDialog(true);
       return;
@@ -217,15 +215,15 @@ Jumlah Orang: ${formData.guests} orang`;
       
       toast({
         title: "Reservasi Berhasil",
-        description: "Data telah disimpan. Anda akan diarahkan ke WhatsApp untuk konfirmasi.",
+        description: "Data telah disimpan. Anda akan diarahkan ke WhatsApp.",
       });
 
-      // Open WhatsApp and Redirect
+      // Redirect and Open WhatsApp
       setTimeout(() => {
         window.open(waUrl, '_blank');
         router.push('/#jadwal');
         setIsSubmitting(false);
-      }, 1500);
+      }, 1000);
 
     } catch (error) {
       toast({
@@ -255,7 +253,7 @@ Jumlah Orang: ${formData.guests} orang`;
   const timeOptions = ["11:00", "13:00", "15:00", "17:00", "19:00", "21:00"];
   const guestOptions = Array.from({ length: 20 }, (_, i) => i + 1);
 
-  // Helper component for the Capacity Alert to avoid duplication logic
+  // Helper component for the Capacity Alert
   const CapacityAlert = () => (
     date && availabilityInfo && (
       <div className="animate-in fade-in slide-in-from-top-2 duration-300">
@@ -264,9 +262,9 @@ Jumlah Orang: ${formData.guests} orang`;
             <AlertTriangle className="h-4 w-4 text-red-600" />
             <AlertTitle className="font-bold">Kapasitas Penuh</AlertTitle>
             <AlertDescription className="text-xs">
-              Maaf, pada tanggal ini restoran sudah penuh. Kapasitas tersisa hanya untuk <strong>{availabilityInfo.availableGuestCapacity} orang</strong>.
+              Maaf, restoran kami hanya tersisa kapasitas untuk <strong>{availabilityInfo.availableGuestCapacity} orang</strong> lagi.
               <br/><br/>
-              Harap pilih tanggal lain atau hubungi kami melalui WhatsApp.
+              Harap pilih tanggal lain atau kurangi jumlah tamu.
             </AlertDescription>
           </Alert>
         ) : (
@@ -296,7 +294,7 @@ Jumlah Orang: ${formData.guests} orang`;
           <div className="max-w-xl mx-auto">
             <form onSubmit={handleDetailsSubmit} className="space-y-6 bg-card p-8 rounded-2xl border border-border shadow-sm">
               <div className="space-y-4">
-                {/* 1. Availability Alert (Top Position) */}
+                {/* Alert Top */}
                 <CapacityAlert />
 
                 <div className="space-y-2">
@@ -369,13 +367,10 @@ Jumlah Orang: ${formData.guests} orang`;
                           <SelectValue placeholder="Pilih Jam" />
                         </SelectTrigger>
                         <SelectContent>
-                          {timeOptions.map((time, idx) => (
-                            <React.Fragment key={time}>
-                              <SelectItem value={time} className="py-2.5 cursor-pointer">
-                                {time} WIB
-                              </SelectItem>
-                              {idx < timeOptions.length - 1 && <SelectSeparator className="opacity-100" />}
-                            </React.Fragment>
+                          {timeOptions.map((time) => (
+                            <SelectItem key={time} value={time} className="py-2.5 cursor-pointer">
+                              {time} WIB
+                            </SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
@@ -395,13 +390,10 @@ Jumlah Orang: ${formData.guests} orang`;
                         <SelectValue placeholder="Pilih Jumlah Orang" />
                       </SelectTrigger>
                       <SelectContent className="max-h-[300px]">
-                        {guestOptions.map((num, idx) => (
-                          <React.Fragment key={num}>
-                            <SelectItem value={num.toString()} className="py-2.5 cursor-pointer">
-                              {num} Orang
-                            </SelectItem>
-                            {idx < guestOptions.length - 1 && <SelectSeparator className="opacity-100" />}
-                          </React.Fragment>
+                        {guestOptions.map((num) => (
+                          <SelectItem key={num} value={num.toString()} className="py-2.5 cursor-pointer">
+                            {num} Orang
+                          </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
@@ -422,7 +414,7 @@ Jumlah Orang: ${formData.guests} orang`;
                   </div>
                 </div>
 
-                {/* 2. Availability Alert (Below Notes Position) */}
+                {/* Alert Bottom */}
                 <CapacityAlert />
               </div>
 
@@ -431,9 +423,9 @@ Jumlah Orang: ${formData.guests} orang`;
                 className={cn(
                   "w-full h-12 text-lg shadow-md font-bold transition-all",
                   availabilityInfo?.isInsufficient 
-                    ? "bg-muted text-muted-foreground cursor-not-allowed opacity-50" 
+                    ? "bg-muted text-muted-foreground opacity-50 cursor-not-allowed" 
                     : "btn-accent"
-                )} 
+                )}
                 disabled={isSubmitting || availabilityInfo?.isInsufficient}
               >
                 {isSubmitting ? (
@@ -526,9 +518,7 @@ Jumlah Orang: ${formData.guests} orang`;
                             className="h-8 w-8 rounded-full hover:bg-background"
                             onClick={() => updateItemQuantity(item.id, item.name, item.price, -1)}
                           >
-                            <div className="flex items-center justify-center">
-                              <Minus className="w-3 h-3" />
-                            </div>
+                            <Minus className="w-3 h-3" />
                           </Button>
                           <span className="text-sm font-bold w-4 text-center">
                             {selectedItems[item.id]?.quantity || 0}
@@ -539,9 +529,7 @@ Jumlah Orang: ${formData.guests} orang`;
                             className="h-8 w-8 rounded-full hover:bg-background"
                             onClick={() => updateItemQuantity(item.id, item.name, item.price, 1)}
                           >
-                            <div className="flex items-center justify-center">
-                              <Plus className="w-3 h-3" />
-                            </div>
+                            <Plus className="w-3 h-3" />
                           </Button>
                         </div>
                       </div>
@@ -550,7 +538,7 @@ Jumlah Orang: ${formData.guests} orang`;
                 ))
               ) : (
                 <div className="col-span-full py-20 text-center border-2 border-dashed border-border rounded-3xl">
-                  <p className="text-muted-foreground italic">Tidak ada menu ditemukan dalam kategori ini.</p>
+                  <p className="text-muted-foreground italic">Tidak ada menu ditemukan.</p>
                 </div>
               )}
             </div>
@@ -585,12 +573,12 @@ Jumlah Orang: ${formData.guests} orang`;
               <br /><br />
               Kapasitas yang tersisa hanya untuk <strong>{availabilityInfo?.availableGuestCapacity || 0} tamu</strong> lagi.
               <br /><br />
-              Silakan pilih tanggal lain atau kurangi jumlah tamu Anda.
+              Silakan pilih tanggal lain atau hubungi kami via WhatsApp untuk bantuan.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogAction onClick={() => setShowFullDialog(false)} className="bg-red-600 hover:bg-red-700 text-white rounded-full px-8 font-bold">
-              Tutup & Perbaiki
+              Tutup & Sesuaikan
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

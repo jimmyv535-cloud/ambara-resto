@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
@@ -20,13 +19,12 @@ import {
   Menu,
   Utensils,
   Settings,
-  DollarSign,
   ShieldCheck
 } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -140,7 +138,7 @@ export default function BookingMenuManagementPage() {
   const handleAddMenu = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isAdmin) {
-      toast({ variant: "destructive", title: "Akses Ditolak", description: "Hanya Admin yang dapat mengelola menu." });
+      toast({ variant: "destructive", title: "Akses Ditolak", description: "Hanya Admin yang dapat mengelola daftar menu." });
       return;
     }
     if (!selectedFile) {
@@ -218,17 +216,9 @@ export default function BookingMenuManagementPage() {
   const confirmDelete = async () => {
     if (!menuToDelete || !isAdmin) return;
     deleteDoc(doc(db, 'bookingMenuItems', menuToDelete.id))
-      .then(() => toast({ title: "Dihapus", description: `${menuToDelete.name} telah dihapus.` }))
+      .then(() => toast({ title: "Dihapus", description: "Menu telah dihapus." }))
       .finally(() => setMenuToDelete(null));
   };
-
-  if (authLoading || !user) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-secondary/20">
-        <Loader2 className="w-10 h-10 animate-spin text-primary" />
-      </div>
-    );
-  }
 
   const NavLinks = () => (
     <nav className="flex-1 space-y-2">
@@ -295,61 +285,16 @@ export default function BookingMenuManagementPage() {
               </SheetTitle>
             </SheetHeader>
             <div className="flex flex-col h-full">
-              <nav className="flex-1 space-y-2">
-                <SheetClose asChild>
-                  <Link href="/staff/dashboard" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
-                    <LayoutDashboard className="w-5 h-5" />
-                    <span>Dashboard</span>
-                  </Link>
-                </SheetClose>
-                <SheetClose asChild>
-                  <Link href="/staff/bookings" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
-                    <CalendarDays className="w-5 h-5" />
-                    <span>Jadwal Booking</span>
-                  </Link>
-                </SheetClose>
-                <SheetClose asChild>
-                  <Link href="/staff/booking-menu" className="flex items-center gap-3 p-3 bg-primary text-white rounded-xl shadow-lg shadow-primary/20">
-                    <Utensils className="w-5 h-5" />
-                    <span className="font-medium">Daftar Menu</span>
-                  </Link>
-                </SheetClose>
-                <SheetClose asChild>
-                  <Link href="/staff/menu" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
-                    <Pizza className="w-5 h-5" />
-                    <span>Menu Unggulan</span>
-                  </Link>
-                </SheetClose>
-                <SheetClose asChild>
-                  <Link href="/staff/tables" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
-                    <Grid className="w-5 h-5" />
-                    <span>Meja Reservasi</span>
-                  </Link>
-                </SheetClose>
-                <SheetClose asChild>
-                  <Link href="/staff/settings" className="flex items-center gap-3 p-3 text-muted-foreground hover:bg-secondary rounded-xl transition-all">
-                    <Settings className="w-5 h-5" />
-                    <span>Pengaturan</span>
-                  </Link>
-                </SheetClose>
-              </nav>
-              <div className="mt-auto pb-8 border-t pt-4">
-                <Button variant="ghost" className="w-full justify-start text-red-500" onClick={handleLogout}>
-                  <LogOut className="w-5 h-5 mr-3" />
-                  Keluar Sistem
-                </Button>
-              </div>
+              <NavLinks />
             </div>
           </SheetContent>
         </Sheet>
       </header>
 
       <main className="flex-1 p-6 md:p-8 overflow-y-auto">
-        <header className="mb-10 flex flex-col sm:flex-row justify-between sm:items-end gap-4">
-          <div>
-            <h1 className="text-3xl font-bold font-headline">Daftar Menu Booking</h1>
-            <p className="text-muted-foreground text-sm">Inventaris makanan/minuman yang dapat dipesan saat pelanggan melakukan reservasi.</p>
-          </div>
+        <header className="mb-10">
+          <h1 className="text-3xl font-bold font-headline">Daftar Menu Booking</h1>
+          <p className="text-muted-foreground text-sm">Inventaris menu yang tersedia untuk dipesan saat reservasi.</p>
         </header>
 
         <div className="grid lg:grid-cols-12 gap-8">
@@ -379,7 +324,6 @@ export default function BookingMenuManagementPage() {
                         <Input 
                           id="price"
                           type="number"
-                          placeholder="Cth: 25000" 
                           value={newMenu.price}
                           onChange={(e) => setNewMenu({...newMenu, price: e.target.value})}
                           required
@@ -420,7 +364,7 @@ export default function BookingMenuManagementPage() {
                       <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={(e) => handleFileChange(e)} />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="description">Keterangan Singkat</Label>
+                      <Label htmlFor="description">Keterangan</Label>
                       <Textarea 
                         id="description"
                         className="min-h-[80px]"
@@ -455,7 +399,7 @@ export default function BookingMenuManagementPage() {
                   <Card key={item.id} className="group hover:border-accent transition-all relative border-border shadow-sm overflow-hidden flex flex-col">
                     <div className="relative h-40 w-full">
                       <Image src={item.imageUrl} alt={item.name} fill className="object-cover" unoptimized />
-                      <div className="absolute top-2 left-2 flex gap-1">
+                      <div className="absolute top-2 left-2">
                         <Badge className="bg-white/90 text-primary hover:bg-white text-[9px] uppercase">{item.categoryId}</Badge>
                       </div>
                       <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
@@ -545,7 +489,7 @@ export default function BookingMenuManagementPage() {
         <AlertDialogContent className="w-[90vw] rounded-2xl">
           <AlertDialogHeader>
             <AlertDialogTitle>Hapus Menu?</AlertDialogTitle>
-            <AlertDialogDescription>Hidangan <strong>{menuToDelete?.name}</strong> akan dihapus permanen.</AlertDialogDescription>
+            <AlertDialogDescription>Tindakan ini permanen.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="flex-row gap-2">
             <AlertDialogCancel className="flex-1 rounded-full">Batal</AlertDialogCancel>
