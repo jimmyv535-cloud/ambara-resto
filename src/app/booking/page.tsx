@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/select';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { 
   CalendarIcon, 
   User, 
@@ -33,14 +34,16 @@ import {
   ArrowLeft, 
   Loader2,
   StickyNote,
-  Filter
+  Filter,
+  AlertTriangle,
+  CheckCircle2
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { useFirestore, useCollection, useMemoFirebase, useDoc } from '@/firebase';
-import { collection, addDoc, serverTimestamp, doc, query, orderBy } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, doc, query, orderBy, where } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import Image from 'next/image';
@@ -62,6 +65,53 @@ export default function BookingPage() {
     notes: ''
   });
   const [selectedItems, setSelectedItems] = useState<Record<string, { name: string, quantity: number, price: number }>>({});
+
+  // Fetch Tables to check availability
+  const tablesQuery = useMemoFirebase(() => query(collection(db, 'tables'), where('isActive', '==', true)), [db]);
+  const { data: tables } = useCollection(tablesQuery);
+
+  // Fetch Bookings for selected date to check availability
+  const dateStr = date ? format(date, 'yyyy-MM-dd') : null;
+  const bookingsQuery = useMemoFirebase(() => {
+    if (!dateStr) return null;
+    return query(collection(db, 'bookings'), where('date', '==', dateStr));
+  }, [db, dateStr]);
+  const { data: existingBookings } = useCollection(bookingsQuery);
+
+  // Availability Logic
+  const availabilityInfo = useMemo(() => {
+    if (!tables || !dateStr) return null;
+    
+    // Get all tables used on this date
+    const occupiedTableIds = new Set<string>();
+    existingBookings?.forEach(b => {
+      if (b.status !== 'Cancelled') {
+        if (b.tableIds && Array.isArray(b.tableIds)) {
+          b.tableIds.forEach((id: string) => occupiedTableIds.add(id));
+        } else if (b.tableId && b.tableId !== 'General') {
+          occupiedTableIds.add(b.tableId);
+        }
+      }
+    });
+
+    const availableTablesList = tables.filter(t => !occupiedTableIds.has(t.number));
+    const totalAvailableCount = availableTablesList.length;
+    
+    // Assuming 1 table can hold roughly 4 people on average if not specified
+    // Or use real table capacity
+    const totalCapacity = availableTablesList.reduce((sum, t) => sum + (t.capacity || 4), 0);
+    
+    const requestedGuests = parseInt(formData.guests);
+    // Simple logic: if guests > 4, we likely need more than 1 table
+    const tablesNeeded = Math.ceil(requestedGuests / 4);
+    
+    return {
+      availableCount: totalAvailableCount,
+      totalCapacity,
+      tablesNeeded,
+      isInsufficient: tablesNeeded > totalAvailableCount || requestedGuests > totalCapacity
+    };
+  }, [tables, existingBookings, dateStr, formData.guests]);
 
   // Fetch Booking Configuration
   const configRef = useMemoFirebase(() => doc(db, 'settings', 'booking'), [db]);
@@ -92,6 +142,15 @@ export default function BookingPage() {
       toast({
         title: "Data tidak lengkap",
         description: "Harap isi semua kolom wajib.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if (availabilityInfo?.isInsufficient) {
+      toast({
+        title: "Kapasitas Meja Penuh",
+        description: `Maaf, untuk tanggal tersebut hanya tersisa ${availabilityInfo.availableCount} meja.`,
         variant: "destructive"
       });
       return;
@@ -211,6 +270,27 @@ Jumlah Orang: ${formData.guests} orang`;
           <div className="max-w-xl mx-auto">
             <form onSubmit={handleDetailsSubmit} className="space-y-6 bg-card p-8 rounded-2xl border border-border shadow-sm">
               <div className="space-y-4">
+                {/* Availability Alert */}
+                {date && availabilityInfo && (
+                  <div className="animate-in fade-in slide-in-from-top-2 duration-300">
+                    {availabilityInfo.isInsufficient ? (
+                      <Alert variant="destructive" className="bg-red-50 border-red-200 text-red-800 rounded-xl">
+                        <AlertTriangle className="h-4 w-4 text-red-600" />
+                        <AlertTitle className="font-bold">Kapasitas Penuh</AlertTitle>
+                        <AlertDescription className="text-xs">
+                          Maaf, pada tanggal ini hanya tersisa <strong>{availabilityInfo.availableCount} meja</strong>. 
+                          Pemesanan untuk {formData.guests} orang membutuhkan setidaknya {availabilityInfo.tablesNeeded} meja.
+                        </AlertDescription>
+                      </Alert>
+                    ) : (
+                      <div className="flex items-center gap-2 p-3 bg-green-50 text-green-700 rounded-xl border border-green-100 text-[10px] md:text-xs">
+                        <CheckCircle2 className="w-4 h-4" />
+                        <span>Tersedia <strong>{availabilityInfo.availableCount} meja</strong> untuk tanggal ini. Aman untuk {formData.guests} orang.</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 <div className="space-y-2">
                   <Label htmlFor="name">Nama Lengkap</Label>
                   <div className="relative">
@@ -335,7 +415,14 @@ Jumlah Orang: ${formData.guests} orang`;
                 </div>
               </div>
 
-              <Button type="submit" className="w-full btn-accent h-12 text-lg shadow-md font-bold" disabled={isSubmitting}>
+              <Button 
+                type="submit" 
+                className={cn(
+                  "w-full h-12 text-lg shadow-md font-bold",
+                  availabilityInfo?.isInsufficient ? "bg-muted text-muted-foreground cursor-not-allowed" : "btn-accent"
+                )} 
+                disabled={isSubmitting || availabilityInfo?.isInsufficient}
+              >
                 {isSubmitting ? (
                   <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Memproses...</>
                 ) : (
