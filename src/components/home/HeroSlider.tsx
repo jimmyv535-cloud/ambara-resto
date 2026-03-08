@@ -1,11 +1,13 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
+import { useFirestore, useDoc } from '@/firebase';
+import { doc } from 'firebase/firestore';
 
 const slides = [
   {
@@ -26,7 +28,13 @@ const slides = [
 ];
 
 export function HeroSlider() {
+  const db = useFirestore();
   const [current, setCurrent] = useState(0);
+
+  // Fetch Booking Configuration for visibility control
+  const configRef = useMemo(() => doc(db, 'settings', 'booking'), [db]);
+  const { data: bookingConfig } = useDoc(configRef);
+  const hideReservationButtons = bookingConfig?.hideReservationButtons ?? false;
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -65,11 +73,13 @@ export function HeroSlider() {
               {slide.description}
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
-              <Link href="/booking">
-                <Button size="lg" className="btn-accent h-14 px-10 text-lg rounded-full">
-                  Pesan Meja Sekarang
-                </Button>
-              </Link>
+              {!hideReservationButtons && (
+                <Link href="/booking">
+                  <Button size="lg" className="btn-accent h-14 px-10 text-lg rounded-full">
+                    Pesan Meja Sekarang
+                  </Button>
+                </Link>
+              )}
               <Link href="#menu">
                 <Button 
                   size="lg" 

@@ -1,18 +1,27 @@
+
 'use client';
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Menu, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useFirestore, useDoc } from '@/firebase';
+import { doc } from 'firebase/firestore';
 
 export function Navbar() {
   const pathname = usePathname();
+  const db = useFirestore();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const isHomePage = pathname === '/';
+
+  // Fetch Booking Configuration for visibility control
+  const configRef = useMemo(() => doc(db, 'settings', 'booking'), [db]);
+  const { data: bookingConfig } = useDoc(configRef);
+  const hideReservationButtons = bookingConfig?.hideReservationButtons ?? false;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -65,9 +74,11 @@ export function Navbar() {
             </Link>
           ))}
           <div className="flex items-center gap-4">
-            <Link href="/booking">
-              <Button className="btn-accent rounded-full px-6">Reservasi Sekarang</Button>
-            </Link>
+            {!hideReservationButtons && (
+              <Link href="/booking">
+                <Button className="btn-accent rounded-full px-6">Reservasi Sekarang</Button>
+              </Link>
+            )}
             <Link href="/staff/login">
               <Button variant="ghost" className={cn(
                 "transition-colors",
@@ -103,9 +114,11 @@ export function Navbar() {
             </Link>
           ))}
           <hr className="border-border" />
-          <Link href="/booking" onClick={() => setIsMobileMenuOpen(false)}>
-            <Button className="w-full btn-accent">Reservasi Sekarang</Button>
-          </Link>
+          {!hideReservationButtons && (
+            <Link href="/booking" onClick={() => setIsMobileMenuOpen(false)}>
+              <Button className="w-full btn-accent">Reservasi Sekarang</Button>
+            </Link>
+          )}
           <Link href="/staff/login" onClick={() => setIsMobileMenuOpen(false)}>
             <Button variant="outline" className="w-full">Login Staf</Button>
           </Link>

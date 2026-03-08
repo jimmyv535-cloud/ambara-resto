@@ -15,7 +15,8 @@ import {
   Menu,
   Save,
   CheckCircle2,
-  Utensils
+  Utensils,
+  EyeOff
 } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
@@ -46,6 +47,7 @@ export default function StaffSettingsPage() {
   
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showMenuSelection, setShowMenuSelection] = useState(false);
+  const [hideReservationButtons, setHideReservationButtons] = useState(false);
 
   // Fetch Booking Configuration
   const configRef = React.useMemo(() => doc(db, 'settings', 'booking'), [db]);
@@ -54,6 +56,7 @@ export default function StaffSettingsPage() {
   useEffect(() => {
     if (config) {
       setShowMenuSelection(config.showMenuSelection ?? false);
+      setHideReservationButtons(config.hideReservationButtons ?? false);
     }
   }, [config]);
 
@@ -83,10 +86,13 @@ export default function StaffSettingsPage() {
 
     setIsSubmitting(true);
     try {
-      await setDoc(configRef, { showMenuSelection }, { merge: true });
+      await setDoc(configRef, { 
+        showMenuSelection,
+        hideReservationButtons 
+      }, { merge: true });
       toast({
         title: "Pengaturan Disimpan",
-        description: "Fitur alur booking telah diperbarui.",
+        description: "Konfigurasi sistem telah diperbarui.",
       });
     } catch (error) {
       toast({
@@ -231,10 +237,10 @@ export default function StaffSettingsPage() {
           <Card className="border-border shadow-sm">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <UtensilsCrossed className="w-5 h-5 text-primary" /> Alur Reservasi Online
+                <UtensilsCrossed className="w-5 h-5 text-primary" /> Konfigurasi Reservasi
               </CardTitle>
               <CardDescription>
-                Tentukan apakah pelanggan harus memilih menu saat melakukan booking atau hanya mengisi form saja.
+                Atur alur dan tampilan tombol reservasi pada website utama.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -242,12 +248,26 @@ export default function StaffSettingsPage() {
                 <div className="space-y-0.5">
                   <Label className="text-base">Fitur Pilih Menu</Label>
                   <p className="text-xs text-muted-foreground">
-                    Jika aktif, pelanggan akan diarahkan ke halaman menu setelah mengisi detail reservasi.
+                    Jika aktif, pelanggan akan diarahkan ke halaman menu saat booking.
                   </p>
                 </div>
                 <Switch 
                   checked={showMenuSelection} 
                   onCheckedChange={setShowMenuSelection} 
+                  disabled={!isAdminOrManager}
+                />
+              </div>
+
+              <div className="flex items-center justify-between p-4 bg-secondary/30 rounded-2xl border border-border">
+                <div className="space-y-0.5">
+                  <Label className="text-base">Sembunyikan Tombol Reservasi</Label>
+                  <p className="text-xs text-muted-foreground">
+                    Menyembunyikan menu "Reservasi Sekarang" dan "Pesan Meja Sekarang" dari website.
+                  </p>
+                </div>
+                <Switch 
+                  checked={hideReservationButtons} 
+                  onCheckedChange={setHideReservationButtons} 
                   disabled={!isAdminOrManager}
                 />
               </div>
