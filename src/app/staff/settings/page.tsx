@@ -246,20 +246,6 @@ export default function StaffSettingsPage() {
             <CardContent className="space-y-6">
               <div className="flex items-center justify-between p-4 bg-secondary/30 rounded-2xl border border-border">
                 <div className="space-y-0.5">
-                  <Label className="text-base">Fitur Pilih Menu</Label>
-                  <p className="text-xs text-muted-foreground">
-                    Jika aktif, pelanggan akan diarahkan ke halaman menu saat booking.
-                  </p>
-                </div>
-                <Switch 
-                  checked={showMenuSelection} 
-                  onCheckedChange={setShowMenuSelection} 
-                  disabled={!isAdminOrManager}
-                />
-              </div>
-
-              <div className="flex items-center justify-between p-4 bg-secondary/30 rounded-2xl border border-border">
-                <div className="space-y-0.5">
                   <Label className="text-base">Sembunyikan Tombol Reservasi</Label>
                   <p className="text-xs text-muted-foreground">
                     Menyembunyikan menu "Reservasi Sekarang" dan "Pesan Meja Sekarang" dari website.
@@ -268,6 +254,20 @@ export default function StaffSettingsPage() {
                 <Switch 
                   checked={hideReservationButtons} 
                   onCheckedChange={setHideReservationButtons} 
+                  disabled={!isAdminOrManager}
+                />
+              </div>
+
+              <div className="flex items-center justify-between p-4 bg-secondary/30 rounded-2xl border border-border">
+                <div className="space-y-0.5">
+                  <Label className="text-base">Fitur Pilih Menu</Label>
+                  <p className="text-xs text-muted-foreground">
+                    Jika aktif, pelanggan akan diarahkan ke halaman menu saat booking.
+                  </p>
+                </div>
+                <Switch 
+                  checked={showMenuSelection} 
+                  onCheckedChange={setShowMenuSelection} 
                   disabled={!isAdminOrManager}
                 />
               </div>
