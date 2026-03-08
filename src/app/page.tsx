@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Navbar } from '@/components/layout/Navbar';
 import { HeroSlider } from '@/components/home/HeroSlider';
 import { PhotosphereSection } from '@/components/home/PhotosphereSection';
@@ -32,13 +32,27 @@ import { query, collection, orderBy, limit } from 'firebase/firestore';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { format, parseISO } from 'date-fns';
 import { id } from 'date-fns/locale';
-import Script from 'next/script';
 import { cn } from '@/lib/utils';
 
 export default function Home() {
   const db = useFirestore();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
+
+  // Effect to handle TikTok script re-initialization on navigation
+  useEffect(() => {
+    const script = document.createElement('script');
+    script.src = "https://www.tiktok.com/embed.js";
+    script.async = true;
+    document.body.appendChild(script);
+
+    return () => {
+      // Clean up script on unmount if necessary
+      if (document.body.contains(script)) {
+        document.body.removeChild(script);
+      }
+    };
+  }, []);
 
   // Menu Items Query
   const menuQuery = useMemoFirebase(() => {
@@ -383,7 +397,6 @@ export default function Home() {
                   </section>
                 </blockquote>
               </div>
-              <Script async src="https://www.tiktok.com/embed.js" strategy="afterInteractive" />
             </div>
           </div>
         </div>
