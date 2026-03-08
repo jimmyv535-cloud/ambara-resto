@@ -31,7 +31,8 @@ import {
   ShoppingCart, 
   ArrowLeft, 
   Loader2,
-  StickyNote
+  StickyNote,
+  Filter
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
@@ -50,6 +51,7 @@ export default function BookingPage() {
   const [date, setDate] = useState<Date>();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [step, setStep] = useState<'details' | 'menu'>('details');
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
@@ -66,7 +68,21 @@ export default function BookingPage() {
 
   // Fetch Booking Menu Items
   const menuQuery = useMemoFirebase(() => query(collection(db, 'bookingMenuItems'), orderBy('name', 'asc')), [db]);
-  const { data: menuItems } = useCollection(menuQuery);
+  const { data: menuItems, isLoading: menuLoading } = useCollection(menuQuery);
+
+  // Filter menu items by category
+  const filteredMenuItems = useMemo(() => {
+    if (!menuItems) return [];
+    if (!selectedCategory) return menuItems;
+    return menuItems.filter(item => item.categoryId?.toLowerCase() === selectedCategory.toLowerCase());
+  }, [menuItems, selectedCategory]);
+
+  // Get unique categories from menu items
+  const categories = useMemo(() => {
+    if (!menuItems) return [];
+    const uniqueCats = Array.from(new Set(menuItems.map(item => item.categoryId))).filter(Boolean);
+    return uniqueCats.sort();
+  }, [menuItems]);
 
   const handleDetailsSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -330,11 +346,11 @@ Jumlah Orang: ${formData.guests} orang`;
           </div>
         ) : (
           <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <Button variant="ghost" onClick={() => setStep('details')} className="flex items-center gap-2 text-muted-foreground hover:text-foreground">
                 <ArrowLeft className="w-4 h-4" /> Kembali ke Detail
               </Button>
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-4 w-full sm:w-auto justify-end">
                 <div className="flex flex-col items-end">
                   <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Estimasi Total</span>
                   <span className="text-xl font-headline font-bold text-primary">Rp {totalItemsPrice.toLocaleString('id-ID')}</span>
@@ -346,52 +362,89 @@ Jumlah Orang: ${formData.guests} orang`;
               </div>
             </div>
 
+            {/* Category Filter Bar */}
+            <div className="flex items-center gap-4 py-2 overflow-x-auto no-scrollbar border-b border-border mb-4">
+              <div className="flex items-center gap-2 px-2 shrink-0 text-muted-foreground">
+                <Filter className="w-4 h-4" />
+                <span className="text-xs font-bold uppercase tracking-widest">Kategori:</span>
+              </div>
+              <Button 
+                variant={selectedCategory === null ? "default" : "outline"} 
+                size="sm" 
+                className="rounded-full px-6 h-8 text-xs font-bold"
+                onClick={() => setSelectedCategory(null)}
+              >
+                Semua
+              </Button>
+              {categories.map((cat) => (
+                <Button 
+                  key={cat} 
+                  variant={selectedCategory === cat ? "default" : "outline"} 
+                  size="sm" 
+                  className="rounded-full px-6 h-8 text-xs font-bold capitalize"
+                  onClick={() => setSelectedCategory(cat)}
+                >
+                  {cat}
+                </Button>
+              ))}
+            </div>
+
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {menuItems?.map((item: any) => (
-                <Card key={item.id} className="overflow-hidden group hover:border-accent transition-all duration-300 flex flex-col">
-                  <div className="relative h-48 w-full">
-                    <Image 
-                      src={item.imageUrl} 
-                      alt={item.name} 
-                      fill 
-                      className="object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute top-2 left-2">
-                      <Badge className="bg-white/90 text-primary hover:bg-white text-[9px] uppercase">{item.categoryId}</Badge>
-                    </div>
-                  </div>
-                  <div className="p-4 space-y-3 flex-1 flex flex-col">
-                    <div className="flex justify-between items-start gap-2">
-                      <h3 className="font-headline font-bold text-lg leading-tight">{item.name}</h3>
-                      <span className="text-sm font-bold text-primary shrink-0">Rp {item.price?.toLocaleString('id-ID')}</span>
-                    </div>
-                    <p className="text-xs text-muted-foreground line-clamp-2 h-8">{item.description}</p>
-                    <div className="flex items-center justify-center pt-2 mt-auto">
-                      <div className="flex items-center gap-4 bg-secondary rounded-full p-1 border">
-                        <Button 
-                          variant="ghost" 
-                          size="icon" 
-                          className="h-8 w-8 rounded-full hover:bg-background"
-                          onClick={() => updateItemQuantity(item.id, item.name, item.price, -1)}
-                        >
-                          <Minus className="w-3 h-3" />
-                        </Button>
-                        <span className="text-sm font-bold w-4 text-center">
-                          {selectedItems[item.id]?.quantity || 0}
-                        </span>
-                        <Button 
-                          variant="ghost" 
-                          size="icon" 
-                          className="h-8 w-8 rounded-full hover:bg-background"
-                          onClick={() => updateItemQuantity(item.id, item.name, item.price, 1)}
-                        >
-                          <Plus className="w-3 h-3" />
-                        </Button>
+              {menuLoading ? (
+                <div className="col-span-full py-20 text-center">
+                  <Loader2 className="w-10 h-10 animate-spin text-primary mx-auto" />
+                </div>
+              ) : filteredMenuItems.length > 0 ? (
+                filteredMenuItems.map((item: any) => (
+                  <Card key={item.id} className="overflow-hidden group hover:border-accent transition-all duration-300 flex flex-col">
+                    <div className="relative h-48 w-full">
+                      <Image 
+                        src={item.imageUrl} 
+                        alt={item.name} 
+                        fill 
+                        className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                      <div className="absolute top-2 left-2">
+                        <Badge className="bg-white/90 text-primary hover:bg-white text-[9px] uppercase border-none shadow-sm">{item.categoryId}</Badge>
                       </div>
                     </div>
-                  </div>
-                </Card>
-              ))}
+                    <div className="p-4 space-y-3 flex-1 flex flex-col">
+                      <div className="flex justify-between items-start gap-2">
+                        <h3 className="font-headline font-bold text-lg leading-tight">{item.name}</h3>
+                        <span className="text-sm font-bold text-primary shrink-0">Rp {item.price?.toLocaleString('id-ID')}</span>
+                      </div>
+                      <p className="text-xs text-muted-foreground line-clamp-2 h-8">{item.description}</p>
+                      <div className="flex items-center justify-center pt-2 mt-auto">
+                        <div className="flex items-center gap-4 bg-secondary rounded-full p-1 border">
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-8 w-8 rounded-full hover:bg-background"
+                            onClick={() => updateItemQuantity(item.id, item.name, item.price, -1)}
+                          >
+                            <Minus className="w-3 h-3" />
+                          </Button>
+                          <span className="text-sm font-bold w-4 text-center">
+                            {selectedItems[item.id]?.quantity || 0}
+                          </span>
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-8 w-8 rounded-full hover:bg-background"
+                            onClick={() => updateItemQuantity(item.id, item.name, item.price, 1)}
+                          >
+                            <Plus className="w-3 h-3" />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  </Card>
+                ))
+              ) : (
+                <div className="col-span-full py-20 text-center border-2 border-dashed border-border rounded-3xl">
+                  <p className="text-muted-foreground italic">Tidak ada menu ditemukan dalam kategori ini.</p>
+                </div>
+              )}
             </div>
 
             <div className="sticky bottom-8 left-0 right-0 flex justify-center z-50">
