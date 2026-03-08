@@ -71,18 +71,20 @@ export default function BookingPage() {
   const { data: tables } = useCollection(tablesQuery);
 
   // Fetch Bookings for selected date to check availability
-  const dateStr = date ? format(date, 'yyyy-MM-dd') : null;
+  const dateStr = date ? format(date, 'yyyy-MM-01') : null; // We might need to check the whole month or specific date
+  const specificDateStr = date ? format(date, 'yyyy-MM-dd') : null;
+  
   const bookingsQuery = useMemoFirebase(() => {
-    if (!dateStr) return null;
-    return query(collection(db, 'bookings'), where('date', '==', dateStr));
-  }, [db, dateStr]);
+    if (!specificDateStr) return null;
+    return query(collection(db, 'bookings'), where('date', '==', specificDateStr));
+  }, [db, specificDateStr]);
   const { data: existingBookings } = useCollection(bookingsQuery);
 
   // Availability Logic
   const availabilityInfo = useMemo(() => {
-    if (!tables || !dateStr) return null;
+    if (!tables || !specificDateStr) return null;
     
-    // Get all tables used on this date
+    // Get all tables used on this specific date
     const occupiedTableIds = new Set<string>();
     existingBookings?.forEach(b => {
       if (b.status !== 'Cancelled') {
@@ -94,24 +96,28 @@ export default function BookingPage() {
       }
     });
 
+    // Available tables are those not in occupied list
     const availableTablesList = tables.filter(t => !occupiedTableIds.has(t.number));
     const totalAvailableCount = availableTablesList.length;
     
-    // Assuming 1 table can hold roughly 4 people on average if not specified
-    // Or use real table capacity
+    // Calculate total seating capacity of available tables
     const totalCapacity = availableTablesList.reduce((sum, t) => sum + (t.capacity || 4), 0);
     
     const requestedGuests = parseInt(formData.guests);
-    // Simple logic: if guests > 4, we likely need more than 1 table
+    
+    // Estimation: if guests > 4, we likely need more than 1 table (heuristic based on user example)
+    // For 10 people, tablesNeeded = ceil(10/4) = 3 tables.
     const tablesNeeded = Math.ceil(requestedGuests / 4);
+    
+    const isInsufficient = tablesNeeded > totalAvailableCount || requestedGuests > totalCapacity;
     
     return {
       availableCount: totalAvailableCount,
       totalCapacity,
       tablesNeeded,
-      isInsufficient: tablesNeeded > totalAvailableCount || requestedGuests > totalCapacity
+      isInsufficient
     };
-  }, [tables, existingBookings, dateStr, formData.guests]);
+  }, [tables, existingBookings, specificDateStr, formData.guests]);
 
   // Fetch Booking Configuration
   const configRef = useMemoFirebase(() => doc(db, 'settings', 'booking'), [db]);
@@ -147,10 +153,11 @@ export default function BookingPage() {
       return;
     }
 
+    // Explicit block if tables are full
     if (availabilityInfo?.isInsufficient) {
       toast({
         title: "Kapasitas Meja Penuh",
-        description: `Maaf, untuk tanggal tersebut hanya tersisa ${availabilityInfo.availableCount} meja.`,
+        description: `Maaf, untuk tanggal tersebut hanya tersisa ${availabilityInfo.availableCount} meja. Harap pilih tanggal lain atau kurangi jumlah tamu.`,
         variant: "destructive"
       });
       return;
@@ -173,7 +180,7 @@ export default function BookingPage() {
     const bookingData = {
       name: formData.name,
       phone: formData.phone,
-      date: date ? format(date, 'yyyy-MM-dd') : '',
+      date: specificDateStr,
       time: formData.time,
       guests: parseInt(formData.guests),
       notes: formData.notes,
@@ -218,7 +225,7 @@ Jumlah Orang: ${formData.guests} orang`;
         description: "Data telah disimpan. Anda akan diarahkan ke WhatsApp untuk konfirmasi.",
       });
 
-      // Open WhatsApp in new tab and redirect current page to status check
+      // Open WhatsApp and Redirect
       setTimeout(() => {
         window.open(waUrl, '_blank');
         router.push('/#jadwal');
@@ -270,7 +277,7 @@ Jumlah Orang: ${formData.guests} orang`;
           <div className="max-w-xl mx-auto">
             <form onSubmit={handleDetailsSubmit} className="space-y-6 bg-card p-8 rounded-2xl border border-border shadow-sm">
               <div className="space-y-4">
-                {/* Availability Alert */}
+                {/* Availability Alert - Informasikan meja penuh sebelum melanjutkan */}
                 {date && availabilityInfo && (
                   <div className="animate-in fade-in slide-in-from-top-2 duration-300">
                     {availabilityInfo.isInsufficient ? (
@@ -280,12 +287,14 @@ Jumlah Orang: ${formData.guests} orang`;
                         <AlertDescription className="text-xs">
                           Maaf, pada tanggal ini hanya tersisa <strong>{availabilityInfo.availableCount} meja</strong>. 
                           Pemesanan untuk {formData.guests} orang membutuhkan setidaknya {availabilityInfo.tablesNeeded} meja.
+                          <br/><br/>
+                          Harap pilih tanggal lain atau hubungi kami melalui WhatsApp.
                         </AlertDescription>
                       </Alert>
                     ) : (
                       <div className="flex items-center gap-2 p-3 bg-green-50 text-green-700 rounded-xl border border-green-100 text-[10px] md:text-xs">
                         <CheckCircle2 className="w-4 h-4" />
-                        <span>Tersedia <strong>{availabilityInfo.availableCount} meja</strong> untuk tanggal ini. Aman untuk {formData.guests} orang.</span>
+                        <span>Tersedia <strong>{availabilityInfo.availableCount} meja</strong>. Aman untuk {formData.guests} orang.</span>
                       </div>
                     )}
                   </div>
@@ -418,8 +427,10 @@ Jumlah Orang: ${formData.guests} orang`;
               <Button 
                 type="submit" 
                 className={cn(
-                  "w-full h-12 text-lg shadow-md font-bold",
-                  availabilityInfo?.isInsufficient ? "bg-muted text-muted-foreground cursor-not-allowed" : "btn-accent"
+                  "w-full h-12 text-lg shadow-md font-bold transition-all",
+                  availabilityInfo?.isInsufficient 
+                    ? "bg-muted text-muted-foreground cursor-not-allowed opacity-50" 
+                    : "btn-accent"
                 )} 
                 disabled={isSubmitting || availabilityInfo?.isInsufficient}
               >
@@ -513,7 +524,9 @@ Jumlah Orang: ${formData.guests} orang`;
                             className="h-8 w-8 rounded-full hover:bg-background"
                             onClick={() => updateItemQuantity(item.id, item.name, item.price, -1)}
                           >
-                            <Minus className="w-3 h-3" />
+                            <div className="flex items-center justify-center">
+                              <Minus className="w-3 h-3" />
+                            </div>
                           </Button>
                           <span className="text-sm font-bold w-4 text-center">
                             {selectedItems[item.id]?.quantity || 0}
@@ -524,7 +537,9 @@ Jumlah Orang: ${formData.guests} orang`;
                             className="h-8 w-8 rounded-full hover:bg-background"
                             onClick={() => updateItemQuantity(item.id, item.name, item.price, 1)}
                           >
-                            <Plus className="w-3 h-3" />
+                            <div className="flex items-center justify-center">
+                              <Plus className="w-3 h-3" />
+                            </div>
                           </Button>
                         </div>
                       </div>
