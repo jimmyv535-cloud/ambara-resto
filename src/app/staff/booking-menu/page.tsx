@@ -20,7 +20,8 @@ import {
   Menu,
   Utensils,
   Settings,
-  DollarSign
+  DollarSign,
+  ShieldCheck
 } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -391,6 +392,7 @@ export default function BookingMenuManagementPage() {
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
+                            <SelectItem value="paket">Paket</SelectItem>
                             <SelectItem value="makanan">Makanan</SelectItem>
                             <SelectItem value="minuman">Minuman</SelectItem>
                             <SelectItem value="dessert">Dessert</SelectItem>
@@ -505,6 +507,7 @@ export default function BookingMenuManagementPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
+                    <SelectItem value="paket">Paket</SelectItem>
                     <SelectItem value="makanan">Makanan</SelectItem>
                     <SelectItem value="minuman">Minuman</SelectItem>
                     <SelectItem value="dessert">Dessert</SelectItem>
